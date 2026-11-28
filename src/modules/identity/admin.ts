@@ -22,6 +22,13 @@ export interface Enrollment {
   department?: string;
 }
 
+export interface IdentityRepair {
+  id: number | string;
+  email: string;
+  subject: string;
+  reason: string;
+}
+
 async function enroll(tx: Tx, input: Enrollment) {
   const name = field(input.name, 'employee name');
   const email = emailAddress(input.email);
@@ -98,6 +105,69 @@ export function bootstrap(input: Enrollment, operator: string) {
       'administrator.bootstrap',
       String(id),
       'Operator: ' + field(operator, 'operator'),
+    );
+    return id;
+  });
+}
+
+export function repairAdministratorSubject(
+  input: IdentityRepair,
+  operator: string,
+) {
+  return identityWrite(async (tx) => {
+    const t = tx.orm.public;
+    if (!(await t.AuditLog.where({ action: 'administrator.bootstrap' }).first()))
+      throw new InputError('Bootstrap has not been completed.');
+    const id = userId(input.id);
+    const email = emailAddress(input.email);
+    const subject = subjectId(input.subject);
+    const reason = field(input.reason, 'reason', 240);
+    const actor = field(operator, 'operator');
+
+    const user = await t.User.where({ id }).first();
+    if (!user || !user.approved || user.email.toLowerCase() !== email) {
+      throw new InputError(
+        'Select an approved administrator account matching this company email.',
+      );
+    }
+    const employee = await t.Employee.where({ userId: id }).first();
+    if (!employee || !employee.active) {
+      throw new InputError(
+        'Target administrator must have an active employee profile.',
+      );
+    }
+    if (
+      !(await t.UserRole.where({ userId: id, roleKey: 'administrator' }).first())
+    ) {
+      throw new AccessError('Target account is not an administrator.');
+    }
+    const current = await t.ExternalIdentity.where({ userId: id }).first();
+    if (!current || current.issuer !== issuer) {
+      throw new InputError(
+        'No managed Google identity is linked to this administrator.',
+      );
+    }
+    if (current.subject === subject) {
+      throw new InputError(
+        'This Google subject is already linked to the administrator.',
+      );
+    }
+    if (await t.ExternalIdentity.where({ issuer, subject }).first()) {
+      throw new InputError(
+        'This Google subject is already linked to another account.',
+      );
+    }
+
+    await t.ExternalIdentity.where({ id: current.id }).update({ subject });
+    await t.Session.where({ userId: id })
+      .where((s) => s.revokedAt.isNull())
+      .updateAndCount({ revokedAt: new Date() });
+    await audit(
+      tx,
+      null,
+      'administrator.identity.repaired',
+      String(id),
+      `Operator: ${actor}; ${reason}`,
     );
     return id;
   });

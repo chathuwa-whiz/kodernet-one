@@ -1,11 +1,12 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { requireEmployee } from '@/modules/identity/request';
 export const metadata = { title: 'Dashboard' };
-export default async function Dashboard() {
+
+async function DashboardContent() {
   const employee = await requireEmployee();
   return (
     <>
-      <h1>Dashboard</h1>
       <p className="lede">Welcome, {employee.name}.</p>
       <section className="section">
         <h2>Your account</h2>
@@ -34,6 +35,23 @@ export default async function Dashboard() {
           </div>
         </section>
       )}
+    </>
+  );
+}
+
+export default function Dashboard() {
+  return (
+    <>
+      <h1>Dashboard</h1>
+      <Suspense
+        fallback={
+          <p className="loading" role="status">
+            Loading workspace…
+          </p>
+        }
+      >
+        <DashboardContent />
+      </Suspense>
     </>
   );
 }

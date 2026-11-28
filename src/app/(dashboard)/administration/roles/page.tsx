@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { requireEmployee, sessionToken } from '@/modules/identity/request';
 import { roleDirectory, pageNumber, pageSize } from '@/modules/identity/admin';
 import { permissions } from '@/modules/identity/policy';
@@ -5,7 +6,7 @@ import { AdminForm } from '@/components/shell/admin-form';
 import { Input, Operation, Pagination } from '@/components/shell/admin-fields';
 export const metadata = { title: 'Roles' };
 
-export default async function Roles({
+async function RolesContent({
   searchParams,
 }: {
   searchParams: Promise<{ page?: string }>;
@@ -15,8 +16,6 @@ export default async function Roles({
   const roles = await roleDirectory(await sessionToken(), page);
   return (
     <>
-      <h1>Roles</h1>
-      <p className="lede">Responsibilities and the permissions they grant.</p>
       <div className="table-wrap">
         <table>
           <caption className="sr-only">Role directory</caption>
@@ -70,6 +69,28 @@ export default async function Roles({
           <Operation />
         </AdminForm>
       )}
+    </>
+  );
+}
+
+export default function Roles({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  return (
+    <>
+      <h1>Roles</h1>
+      <p className="lede">Responsibilities and the permissions they grant.</p>
+      <Suspense
+        fallback={
+          <p className="loading" role="status">
+            Loading roles…
+          </p>
+        }
+      >
+        <RolesContent searchParams={searchParams} />
+      </Suspense>
     </>
   );
 }

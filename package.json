@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "identity:bootstrap": "node --conditions=react-server --import tsx scripts/bootstrap.ts",
+    "identity:repair": "node --conditions=react-server --import tsx scripts/repair-identity.ts",
     "test": "node scripts/test-db.mjs integration",
     "test:migration": "node scripts/test-db.mjs migration",
     "test:e2e": "node scripts/test-db.mjs browser",

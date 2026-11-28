@@ -1,10 +1,11 @@
+import { Suspense } from 'react';
 import { requireEmployee, sessionToken } from '@/modules/identity/request';
 import { directory, pageNumber, pageSize } from '@/modules/identity/admin';
 import { AdminForm } from '@/components/shell/admin-form';
 import { Input, Operation, Pagination } from '@/components/shell/admin-fields';
 export const metadata = { title: 'Users' };
 
-export default async function Users({
+async function UsersContent({
   searchParams,
 }: {
   searchParams: Promise<{ page?: string }>;
@@ -14,8 +15,6 @@ export default async function Users({
   const users = await directory(await sessionToken(), page);
   return (
     <>
-      <h1>Users</h1>
-      <p className="lede">Workforce accounts and access.</p>
       <div className="table-wrap">
         <table>
           <caption className="sr-only">Workforce accounts</caption>
@@ -102,6 +101,28 @@ export default async function Users({
           </label>
         </AdminForm>
       )}
+    </>
+  );
+}
+
+export default function Users({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  return (
+    <>
+      <h1>Users</h1>
+      <p className="lede">Workforce accounts and access.</p>
+      <Suspense
+        fallback={
+          <p className="loading" role="status">
+            Loading users…
+          </p>
+        }
+      >
+        <UsersContent searchParams={searchParams} />
+      </Suspense>
     </>
   );
 }

@@ -7,11 +7,13 @@ import {
   administer,
   bootstrap,
   directory,
+  repairAdministratorSubject,
   roleDirectory,
 } from '../src/modules/identity/admin';
 import { consumeAttempt, exchange } from '../src/modules/identity/google';
 import {
   AccessError,
+  InputError,
   issuer,
   verifiedSubject,
 } from '../src/modules/identity/policy';
@@ -219,6 +221,132 @@ test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) =
         await db.orm.public.Session.where({ digest: firstToken }).first(),
         null,
       );
+    },
+  );
+  await t.test(
+    'administrator identity repair updates subject, revokes sessions, preserves access, and audits',
+    async () => {
+      const activeIsFirst = Boolean(await principal(db, firstToken));
+      const activeAdmin = activeIsFirst
+        ? { id: firstActor.id, email: first.email, subject: first.subject }
+        : { id: user.id, email: staff.email, subject: staff.subject };
+      const suspendedAdmin = activeIsFirst
+        ? { id: user.id, email: staff.email, subject: staff.subject }
+        : { id: firstActor.id, email: first.email, subject: first.subject };
+
+      const currentAdmin = await signIn(activeAdmin.subject);
+      assert.ok(currentAdmin);
+      const actorBefore = await principal(db, currentAdmin);
+      assert.ok(actorBefore);
+      assert.equal(actorBefore.id, activeAdmin.id);
+
+      await assert.rejects(
+        repairAdministratorSubject(
+          {
+            id: suspendedAdmin.id,
+            email: suspendedAdmin.email,
+            subject: 'repaired-suspended',
+            reason: 'Suspended admin should fail',
+          },
+          'fixture-operator',
+        ),
+        InputError,
+      );
+      await assert.rejects(
+        repairAdministratorSubject(
+          {
+            id: activeAdmin.id,
+            email: 'wrong@kodernet.com',
+            subject: 'repaired-subject',
+            reason: 'Mismatched email should fail',
+          },
+          'fixture-operator',
+        ),
+        InputError,
+      );
+      await assert.rejects(
+        repairAdministratorSubject(
+          {
+            id: activeAdmin.id,
+            email: activeAdmin.email,
+            subject: suspendedAdmin.subject,
+            reason: 'Duplicate subject should fail',
+          },
+          'fixture-operator',
+        ),
+        InputError,
+      );
+      await assert.rejects(
+        repairAdministratorSubject(
+          {
+            id: activeAdmin.id,
+            email: activeAdmin.email,
+            subject: activeAdmin.subject,
+            reason: 'No-op subject should fail',
+          },
+          'fixture-operator',
+        ),
+        InputError,
+      );
+
+      const nonAdmin = {
+        name: 'Support Employee',
+        email: 'support@kodernet.com',
+        subject: 'fixture-support',
+      };
+      await administer(
+        currentAdmin,
+        { kind: 'approve', input: nonAdmin },
+        'Approve non-admin for repair guard test',
+      );
+      const nonAdminUser = await db.orm.public.User.where({
+        email: nonAdmin.email,
+      }).firstOrThrow();
+      await assert.rejects(
+        repairAdministratorSubject(
+          {
+            id: nonAdminUser.id,
+            email: nonAdmin.email,
+            subject: 'repaired-support',
+            reason: 'Non-admin should fail',
+          },
+          'fixture-operator',
+        ),
+        AccessError,
+      );
+
+      const repairedId = await repairAdministratorSubject(
+        {
+          id: activeAdmin.id,
+          email: activeAdmin.email,
+          subject: 'repaired-admin-subject',
+          reason: 'Correct wrong bootstrap Google subject',
+        },
+        'fixture-operator',
+      );
+      assert.equal(repairedId, activeAdmin.id);
+      assert.equal(await principal(db, currentAdmin), null);
+      assert.equal(await signIn(activeAdmin.subject), null);
+
+      const repairedToken = await signIn('repaired-admin-subject');
+      assert.ok(repairedToken);
+      const actorAfter = await principal(db, repairedToken);
+      assert.ok(actorAfter);
+      assert.equal(actorAfter.id, actorBefore.id);
+      assert.deepEqual(actorAfter.roles.sort(), actorBefore.roles.sort());
+      assert.deepEqual(
+        actorAfter.permissions.sort(),
+        actorBefore.permissions.sort(),
+      );
+
+      const auditEntry = await db.orm.public.AuditLog.where({
+        action: 'administrator.identity.repaired',
+        target: String(activeAdmin.id),
+      }).first();
+      assert.ok(auditEntry);
+      assert.equal(auditEntry.actorId, null);
+      assert.ok(auditEntry.reason.includes('fixture-operator'));
+      assert.ok(auditEntry.reason.includes('Correct wrong bootstrap Google subject'));
     },
   );
 });
