@@ -35,6 +35,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "phone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {},
@@ -48,6 +55,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "phone": {
+                  "column": "phone"
                 }
               },
               "namespaceId": "public",
@@ -83,6 +93,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [],
@@ -106,7 +121,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a62d15a094e80be7b342d75e0538935972b9699c76dabb5339940dd50d17a889"
+    "storageHash": "ff182ac239264ad5c8539c19c350b32d6f1e18e785875e42a0301cde744f70e3"
   },
   "capabilities": {
     "postgres": {

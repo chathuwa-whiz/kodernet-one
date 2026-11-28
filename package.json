@@ -7,8 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma skills sync || exit 0",
-    "contract:emit": "prisma contract emit"
+    "db:generate": "prisma contract emit",
+    "db:init": "prisma db init",
+    "db:plan": "prisma migration plan",
+    "db:migrate": "prisma db migrate",
+    "postinstall": "prisma skills sync || exit 0"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
