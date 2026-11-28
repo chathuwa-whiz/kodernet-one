@@ -1,8 +1,93 @@
 // use prisma-8
 
 model User {
-  id        Int                @id @default(autoincrement())
-  name      String?
-  email     String             @unique
-  phone     String?
+  id       Int @id @default(autoincrement())
+  name     String?
+  email    String @unique
+  phone    String?
+  approved Boolean @default(false)
+  employee Employee?
+  roles    UserRole[]
+}
+
+model Department {
+  id   Int @id @default(autoincrement())
+  name String @unique
+}
+
+model Employee {
+  id           Int @id @default(autoincrement())
+  userId       Int? @unique
+  user         User? @relation(fields: [userId], references: [id], onDelete: Restrict)
+  departmentId Int?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  active       Boolean @default(false)
+}
+
+model ExternalIdentity {
+  id      Int @id @default(autoincrement())
+  issuer  String
+  subject String
+  userId  Int @unique
+  user    User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@unique([issuer, subject])
+}
+
+model Role {
+  key         String @id
+  name        String @unique
+  grants      RolePermission[]
+}
+
+model Permission {
+  key  String @id
+}
+
+model UserRole {
+  userId  Int
+  roleKey String
+  user    User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role    Role @relation(fields: [roleKey], references: [key], onDelete: Restrict)
+  @@id([userId, roleKey])
+  @@index([roleKey])
+}
+
+model RolePermission {
+  roleKey String
+  permissionKey String
+  role Role @relation(fields: [roleKey], references: [key], onDelete: Restrict)
+  permission Permission @relation(fields: [permissionKey], references: [key], onDelete: Restrict)
+  @@id([roleKey, permissionKey])
+}
+
+model Session {
+  digest String @id
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  issuedAt DateTime @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model SignInAttempt {
+  digest String @id
+  state String
+  nonce String
+  verifier String
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id Int @id @default(autoincrement())
+  actorId Int?
+  actor User? @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action String
+  target String
+  reason String
+  correlationId String
+  createdAt DateTime @default(now())
+  @@index([createdAt])
 }

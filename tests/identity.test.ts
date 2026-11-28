@@ -1,0 +1,330 @@
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { generateKeyPairSync, sign as rsaSign } from 'node:crypto';
+import * as oidc from 'openid-client';
+import { db } from '../src/prisma/db';
+import {
+  administer,
+  bootstrap,
+  directory,
+  roleDirectory,
+} from '../src/modules/identity/admin';
+import { consumeAttempt, exchange } from '../src/modules/identity/google';
+import {
+  AccessError,
+  issuer,
+  verifiedSubject,
+} from '../src/modules/identity/policy';
+import {
+  digest,
+  principal,
+  revoke,
+  secret,
+  signIn,
+} from '../src/modules/identity/store';
+
+const testName = process.env.TEST_DATABASE_NAME;
+assert.ok(
+  testName &&
+    /^kodernet_test_[a-f0-9]{16}$/.test(testName) &&
+    new URL(process.env.DATABASE_URL!).pathname === '/' + testName,
+);
+after(() => db.close());
+
+test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) => {
+  const first = {
+    name: 'First Admin',
+    email: 'first@kodernet.com',
+    subject: 'fixture-first',
+  };
+  const result = await Promise.allSettled([
+    bootstrap(first, 'fixture'),
+    bootstrap(first, 'fixture'),
+  ]);
+  assert.equal(result.filter((r) => r.status === 'fulfilled').length, 1);
+  const firstToken = await signIn(first.subject);
+  assert.ok(firstToken);
+  const firstActor = await principal(db, firstToken);
+  assert.ok(firstActor);
+  assert.ok(firstActor.permissions.includes('users.approve'));
+  const staff = {
+    name: 'Sales Employee',
+    email: 'sales@kodernet.com',
+    subject: 'fixture-sales',
+  };
+  await administer(
+    firstToken,
+    { kind: 'approve', input: staff },
+    'Approved synthetic employee',
+  );
+  const user = await db.orm.public.User.where({
+    email: staff.email,
+  }).firstOrThrow();
+  const employeeToken = await signIn(staff.subject);
+  assert.ok(employeeToken);
+
+  await t.test(
+    'unknown subject using a reassigned company email cannot authenticate',
+    async () => {
+      assert.equal(await signIn('different-person'), null);
+      assert.equal(await principal(db, secret()), null);
+      await assert.rejects(directory(undefined, 1), AccessError);
+      await assert.rejects(directory(employeeToken, 1), AccessError);
+      assert.ok((await directory(firstToken, 1)).some((u) => u.id === user.id));
+    },
+  );
+  await t.test(
+    'cross-user changes and self changes require authority',
+    async () => {
+      await assert.rejects(
+        administer(
+          employeeToken,
+          {
+            kind: 'membership',
+            id: user.id,
+            role: 'administrator',
+            grant: true,
+          },
+          'Attempt',
+        ),
+        AccessError,
+      );
+      await assert.rejects(
+        administer(
+          firstToken,
+          { kind: 'status', id: firstActor.id, state: 'inactive' },
+          'Attempt',
+        ),
+        AccessError,
+      );
+      await assert.rejects(
+        administer(
+          firstToken,
+          {
+            kind: 'permission',
+            role: 'administrator',
+            permission: 'roles.manage',
+            grant: false,
+          },
+          'Attempt',
+        ),
+        AccessError,
+      );
+    },
+  );
+  await t.test(
+    'multiple roles compose permissions and role changes revoke sessions',
+    async () => {
+      for (const role of ['sales', 'support'])
+        await administer(
+          firstToken,
+          { kind: 'membership', id: user.id, role, grant: true },
+          'Assignment',
+        );
+      assert.equal(await principal(db, employeeToken), null);
+      await administer(
+        firstToken,
+        {
+          kind: 'permission',
+          role: 'sales',
+          permission: 'users.read',
+          grant: true,
+        },
+        'Directory access',
+      );
+      const token = await signIn(staff.subject);
+      assert.ok(token);
+      assert.deepEqual((await principal(db, token))?.roles.sort(), [
+        'sales',
+        'support',
+      ]);
+      assert.ok((await directory(token, 1)).length);
+      await assert.rejects(roleDirectory(token, 1), AccessError);
+      await administer(
+        firstToken,
+        {
+          kind: 'permission',
+          role: 'sales',
+          permission: 'users.read',
+          grant: false,
+        },
+        'Remove directory access',
+      );
+      assert.equal(await principal(db, token), null);
+    },
+  );
+  await t.test(
+    'suspension, inactivity, logout and expiry invalidate access',
+    async () => {
+      for (const state of ['suspended', 'inactive'] as const) {
+        await administer(
+          firstToken,
+          { kind: 'status', id: user.id, state },
+          'Offboarding test',
+        );
+        assert.equal(await signIn(staff.subject), null);
+        await administer(
+          firstToken,
+          { kind: 'status', id: user.id, state: 'active' },
+          'Return to workforce',
+        );
+      }
+      const token = await signIn(staff.subject);
+      assert.ok(token);
+      await revoke(token);
+      assert.equal(await principal(db, token), null);
+      const expired = await signIn(staff.subject);
+      assert.ok(expired);
+      await db.orm.public.Session.where({ digest: digest(expired) }).update({
+        expiresAt: new Date(0),
+      });
+      assert.equal(await principal(db, expired), null);
+    },
+  );
+  await t.test(
+    'competing administrator suspensions preserve one active administrator',
+    async () => {
+      await administer(
+        firstToken,
+        { kind: 'membership', id: user.id, role: 'administrator', grant: true },
+        'Second administrator',
+      );
+      const other = await signIn(staff.subject);
+      assert.ok(other);
+      const outcomes = await Promise.allSettled([
+        administer(
+          firstToken,
+          { kind: 'status', id: user.id, state: 'suspended' },
+          'Concurrent offboarding',
+        ),
+        administer(
+          other,
+          { kind: 'status', id: firstActor.id, state: 'suspended' },
+          'Concurrent offboarding',
+        ),
+      ]);
+      assert.equal(outcomes.filter((r) => r.status === 'fulfilled').length, 1);
+      assert.equal(
+        [await principal(db, firstToken), await principal(db, other)].filter(
+          Boolean,
+        ).length,
+        1,
+      );
+      assert.ok(
+        await db.orm.public.AuditLog.where({
+          action: 'employee.suspended',
+        }).first(),
+      );
+      assert.equal(
+        await db.orm.public.Session.where({ digest: firstToken }).first(),
+        null,
+      );
+    },
+  );
+});
+
+test('a browser attempt is consumed at most once and expires', async () => {
+  for (const expired of [false, true]) {
+    const token = secret();
+    await db.orm.public.SignInAttempt.create({
+      digest: digest(token),
+      state: 'state',
+      nonce: 'nonce',
+      verifier: 'verifier',
+      expiresAt: new Date(Date.now() + (expired ? -60000 : 60000)),
+    });
+    const claims = await Promise.all([
+      consumeAttempt(token),
+      consumeAttempt(token),
+    ]);
+    assert.equal(claims.filter(Boolean).length, expired ? 0 : 1);
+  }
+});
+
+test('OIDC code exchange enforces signed claims and browser binding', async (t) => {
+  const { publicKey, privateKey } = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+  });
+  const jwk = {
+    ...publicKey.export({ format: 'jwk' }),
+    kid: 'fixture',
+    alg: 'RS256',
+    use: 'sig',
+  };
+  const config = new oidc.Configuration(
+    {
+      issuer,
+      token_endpoint: issuer + '/token',
+      jwks_uri: issuer + '/keys',
+      id_token_signing_alg_values_supported: ['RS256'],
+    },
+    'test-client',
+    'fixture-secret',
+  );
+  oidc.enableNonRepudiationChecks(config);
+  const now = Math.floor(Date.now() / 1000);
+  const base = {
+    iss: issuer,
+    aud: 'test-client',
+    sub: 'subject',
+    iat: now,
+    exp: now + 3600,
+    nonce: 'bound-nonce',
+    email: 'staff@kodernet.com',
+    hd: 'kodernet.com',
+    email_verified: true,
+  };
+  const attempt = {
+    state: 'expected-state',
+    nonce: base.nonce,
+    verifier: oidc.randomPKCECodeVerifier(),
+  };
+  const callback = new URL(
+    'http://localhost:3000/api/auth/google/callback?code=fixture&state=expected-state',
+  );
+  let claims: Record<string, unknown> = base;
+  let invalidSignature = false;
+  config[oidc.customFetch] = async (url, options) => {
+    if (String(url).endsWith('/keys')) return Response.json({ keys: [jwk] });
+    assert.ok(String(url).endsWith('/token'));
+    assert.equal(
+      new URLSearchParams(String(options?.body)).get('code_verifier'),
+      attempt.verifier,
+    );
+    const part = (v: unknown) =>
+      Buffer.from(JSON.stringify(v)).toString('base64url');
+    const body = part({ alg: 'RS256', kid: 'fixture' }) + '.' + part(claims);
+    const signature = invalidSignature
+      ? 'AA'
+      : rsaSign('RSA-SHA256', Buffer.from(body), privateKey).toString(
+          'base64url',
+        );
+    return Response.json({
+      token_type: 'Bearer',
+      access_token: 'fixture',
+      id_token: body + '.' + signature,
+    });
+  };
+  assert.equal(await exchange(config, callback, attempt), 'subject');
+  for (const [key, value] of Object.entries({
+    iss: 'https://wrong.invalid',
+    aud: 'other',
+    exp: now - 3600,
+    nonce: 'wrong',
+    hd: 'wrong.invalid',
+    email_verified: false,
+    email: 'staff@other.invalid',
+  })) {
+    await t.test('rejects invalid ' + key, async () => {
+      claims = { ...base, [key]: value };
+      await assert.rejects(exchange(config, callback, attempt));
+    });
+  }
+  claims = base;
+  await assert.rejects(
+    exchange(config, callback, { ...attempt, state: 'wrong' }),
+  );
+  invalidSignature = true;
+  await assert.rejects(exchange(config, callback, attempt));
+  assert.throws(() => verifiedSubject({ ...base, hd: undefined }));
+});

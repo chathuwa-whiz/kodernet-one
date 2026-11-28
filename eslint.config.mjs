@@ -7,6 +7,9 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    "{.agents,.claude,.cursor,.devin}/skills/**",
+    "**/contract.d.ts",
+    "test-results/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
