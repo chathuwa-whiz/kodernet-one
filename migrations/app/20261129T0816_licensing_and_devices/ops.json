@@ -1,0 +1,1770 @@
+[
+  {
+    "id": "table.PosDailyStat",
+    "label": "Create table \"PosDailyStat\"",
+    "summary": "Creates table \"PosDailyStat\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PosDailyStat"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PosDailyStat\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosDailyStat\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PosDailyStat\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PosDailyStat\"",
+        "sql": "CREATE TABLE \"public\".\"PosDailyStat\" (\n  \"date\" date NOT NULL,\n  \"machineId\" text NOT NULL,\n  \"revenue\" numeric(14,2) DEFAULT '0.00'::numeric(14,2) NOT NULL,\n  \"salesCount\" int4 DEFAULT 0 NOT NULL,\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"machineId\", \"date\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PosDailyStat\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PosDailyStat\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PosDailyStat\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PosDeviceBranch",
+    "label": "Create table \"PosDeviceBranch\"",
+    "summary": "Creates table \"PosDeviceBranch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PosDeviceBranch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PosDeviceBranch\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceBranch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PosDeviceBranch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PosDeviceBranch\"",
+        "sql": "CREATE TABLE \"public\".\"PosDeviceBranch\" (\n  \"active\" bool DEFAULT true NOT NULL,\n  \"address\" text,\n  \"id\" SERIAL NOT NULL,\n  \"isDefault\" bool DEFAULT false NOT NULL,\n  \"machineId\" text NOT NULL,\n  \"name\" text,\n  \"phone\" text,\n  \"posBranchId\" text NOT NULL,\n  \"syncedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PosDeviceBranch\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceBranch\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PosDeviceBranch\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PosDeviceCommand",
+    "label": "Create table \"PosDeviceCommand\"",
+    "summary": "Creates table \"PosDeviceCommand\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PosDeviceCommand"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PosDeviceCommand\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceCommand\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PosDeviceCommand\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PosDeviceCommand\"",
+        "sql": "CREATE TABLE \"public\".\"PosDeviceCommand\" (\n  \"ackedAt\" timestamptz(3),\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" int4,\n  \"deliveredAt\" timestamptz(3),\n  \"id\" SERIAL NOT NULL,\n  \"machineId\" text NOT NULL,\n  \"payload\" jsonb,\n  \"result\" text,\n  \"status\" text DEFAULT 'pending' NOT NULL,\n  \"type\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PosDeviceCommand\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceCommand\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PosDeviceCommand\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PosDeviceUser",
+    "label": "Create table \"PosDeviceUser\"",
+    "summary": "Creates table \"PosDeviceUser\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PosDeviceUser"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PosDeviceUser\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceUser\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PosDeviceUser\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PosDeviceUser\"",
+        "sql": "CREATE TABLE \"public\".\"PosDeviceUser\" (\n  \"active\" bool DEFAULT true NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"lastLoginAt\" timestamptz(3),\n  \"machineId\" text NOT NULL,\n  \"name\" text,\n  \"posUserId\" text NOT NULL,\n  \"role\" text,\n  \"syncedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"username\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PosDeviceUser\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceUser\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PosDeviceUser\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PosInstallation",
+    "label": "Create table \"PosInstallation\"",
+    "summary": "Creates table \"PosInstallation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PosInstallation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PosInstallation\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosInstallation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PosInstallation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PosInstallation\"",
+        "sql": "CREATE TABLE \"public\".\"PosInstallation\" (\n  \"appVersion\" text,\n  \"arch\" text,\n  \"city\" text,\n  \"country\" text,\n  \"cpuModel\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"hostname\" text,\n  \"id\" SERIAL NOT NULL,\n  \"ipAddress\" text,\n  \"isLocked\" bool DEFAULT false NOT NULL,\n  \"lastHeartbeatAt\" timestamptz(3),\n  \"lastSeenAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"licenseKey\" text,\n  \"lockReason\" text,\n  \"machineId\" text NOT NULL,\n  \"nickname\" text,\n  \"osVersion\" text,\n  \"platform\" text,\n  \"totalRamGb\" numeric(6,1),\n  \"trialStartedAt\" timestamptz(3),\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PosInstallation\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PosInstallation\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PosInstallation\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PosInstallationStats",
+    "label": "Create table \"PosInstallationStats\"",
+    "summary": "Creates table \"PosInstallationStats\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PosInstallationStats"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PosInstallationStats\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosInstallationStats\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PosInstallationStats\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PosInstallationStats\"",
+        "sql": "CREATE TABLE \"public\".\"PosInstallationStats\" (\n  \"appVersion\" text,\n  \"branchCount\" int4 DEFAULT 0 NOT NULL,\n  \"customerCount\" int4 DEFAULT 0 NOT NULL,\n  \"dbSizeMb\" numeric(12,2),\n  \"diskFreeGb\" numeric(10,2),\n  \"diskTotalGb\" numeric(10,2),\n  \"lastBackupAt\" timestamptz(3),\n  \"machineId\" text NOT NULL,\n  \"posUserCount\" int4 DEFAULT 0 NOT NULL,\n  \"productCount\" int4 DEFAULT 0 NOT NULL,\n  \"ramUsedGb\" numeric(10,2),\n  \"revenueToday\" numeric(14,2) DEFAULT '0.00'::numeric(14,2) NOT NULL,\n  \"revenueTotal\" numeric(14,2) DEFAULT '0.00'::numeric(14,2) NOT NULL,\n  \"salesToday\" int4 DEFAULT 0 NOT NULL,\n  \"salesTotal\" int4 DEFAULT 0 NOT NULL,\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"uptimeSeconds\" int8,\n  PRIMARY KEY (\"machineId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PosInstallationStats\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PosInstallationStats\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PosInstallationStats\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PosLicense",
+    "label": "Create table \"PosLicense\"",
+    "summary": "Creates table \"PosLicense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PosLicense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PosLicense\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosLicense\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PosLicense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PosLicense\"",
+        "sql": "CREATE TABLE \"public\".\"PosLicense\" (\n  \"activatedAt\" timestamptz(3),\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" int4,\n  \"customerName\" text,\n  \"expiresAt\" timestamptz(3),\n  \"id\" SERIAL NOT NULL,\n  \"installmentsPaid\" int4 DEFAULT 0 NOT NULL,\n  \"isActive\" bool DEFAULT true NOT NULL,\n  \"key\" text NOT NULL,\n  \"machineId\" text,\n  \"notes\" text,\n  \"type\" text DEFAULT 'lifetime' NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PosLicense\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PosLicense\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PosLicense\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PosRemoteLog",
+    "label": "Create table \"PosRemoteLog\"",
+    "summary": "Creates table \"PosRemoteLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PosRemoteLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PosRemoteLog\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosRemoteLog\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PosRemoteLog\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PosRemoteLog\"",
+        "sql": "CREATE TABLE \"public\".\"PosRemoteLog\" (\n  \"category\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"level\" text DEFAULT 'info' NOT NULL,\n  \"machineId\" text NOT NULL,\n  \"message\" text NOT NULL,\n  \"meta\" jsonb,\n  \"posCreatedAt\" timestamptz(3),\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PosRemoteLog\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PosRemoteLog\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PosRemoteLog\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.PosDeviceBranch.PosDeviceBranch_machineId_posBranchId_key",
+    "label": "Add unique constraint on \"PosDeviceBranch\" (machineId, posBranchId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PosDeviceBranch_machineId_posBranchId_key",
+        "table": "PosDeviceBranch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PosDeviceBranch_machineId_posBranchId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PosDeviceBranch_machineId_posBranchId_key",
+          "public",
+          "\"public\".\"PosDeviceBranch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PosDeviceBranch_machineId_posBranchId_key\" on \"PosDeviceBranch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PosDeviceBranch_machineId_posBranchId_key\"",
+        "sql": "ALTER TABLE \"public\".\"PosDeviceBranch\" ADD CONSTRAINT \"PosDeviceBranch_machineId_posBranchId_key\" UNIQUE (\"machineId\", \"posBranchId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PosDeviceBranch_machineId_posBranchId_key\" exists on (machineId, posBranchId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PosDeviceBranch_machineId_posBranchId_key",
+          "public",
+          "\"public\".\"PosDeviceBranch\"",
+          "u",
+          "[\"machineId\",\"posBranchId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PosDeviceUser.PosDeviceUser_machineId_posUserId_key",
+    "label": "Add unique constraint on \"PosDeviceUser\" (machineId, posUserId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PosDeviceUser_machineId_posUserId_key",
+        "table": "PosDeviceUser"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PosDeviceUser_machineId_posUserId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PosDeviceUser_machineId_posUserId_key",
+          "public",
+          "\"public\".\"PosDeviceUser\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PosDeviceUser_machineId_posUserId_key\" on \"PosDeviceUser\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PosDeviceUser_machineId_posUserId_key\"",
+        "sql": "ALTER TABLE \"public\".\"PosDeviceUser\" ADD CONSTRAINT \"PosDeviceUser_machineId_posUserId_key\" UNIQUE (\"machineId\", \"posUserId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PosDeviceUser_machineId_posUserId_key\" exists on (machineId, posUserId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PosDeviceUser_machineId_posUserId_key",
+          "public",
+          "\"public\".\"PosDeviceUser\"",
+          "u",
+          "[\"machineId\",\"posUserId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PosInstallation.PosInstallation_machineId_key",
+    "label": "Add unique constraint on \"PosInstallation\" (machineId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PosInstallation_machineId_key",
+        "table": "PosInstallation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PosInstallation_machineId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PosInstallation_machineId_key",
+          "public",
+          "\"public\".\"PosInstallation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PosInstallation_machineId_key\" on \"PosInstallation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PosInstallation_machineId_key\"",
+        "sql": "ALTER TABLE \"public\".\"PosInstallation\" ADD CONSTRAINT \"PosInstallation_machineId_key\" UNIQUE (\"machineId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PosInstallation_machineId_key\" exists on (machineId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PosInstallation_machineId_key",
+          "public",
+          "\"public\".\"PosInstallation\"",
+          "u",
+          "[\"machineId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PosLicense.PosLicense_key_key",
+    "label": "Add unique constraint on \"PosLicense\" (key)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PosLicense_key_key",
+        "table": "PosLicense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PosLicense_key_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PosLicense_key_key",
+          "public",
+          "\"public\".\"PosLicense\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PosLicense_key_key\" on \"PosLicense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PosLicense_key_key\"",
+        "sql": "ALTER TABLE \"public\".\"PosLicense\" ADD CONSTRAINT \"PosLicense_key_key\" UNIQUE (\"key\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PosLicense_key_key\" exists on (key)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PosLicense_key_key",
+          "public",
+          "\"public\".\"PosLicense\"",
+          "u",
+          "[\"key\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosDailyStat.PosDailyStat_machineId_idx_285fc70b",
+    "label": "Create index \"PosDailyStat_machineId_idx_285fc70b\" on \"PosDailyStat\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosDailyStat_machineId_idx_285fc70b",
+        "table": "PosDailyStat"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosDailyStat_machineId_idx_285fc70b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosDailyStat_machineId_idx_285fc70b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosDailyStat_machineId_idx_285fc70b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosDailyStat_machineId_idx_285fc70b\"",
+        "sql": "CREATE INDEX \"PosDailyStat_machineId_idx_285fc70b\" ON \"public\".\"PosDailyStat\" (\"machineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosDailyStat_machineId_idx_285fc70b\" exists on \"PosDailyStat\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosDailyStat_machineId_idx_285fc70b\"",
+          "i",
+          "I",
+          "\"public\".\"PosDailyStat\"",
+          "btree",
+          "[\"machineId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosDeviceBranch.PosDeviceBranch_machineId_idx_285fc70b",
+    "label": "Create index \"PosDeviceBranch_machineId_idx_285fc70b\" on \"PosDeviceBranch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosDeviceBranch_machineId_idx_285fc70b",
+        "table": "PosDeviceBranch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosDeviceBranch_machineId_idx_285fc70b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceBranch_machineId_idx_285fc70b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosDeviceBranch_machineId_idx_285fc70b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosDeviceBranch_machineId_idx_285fc70b\"",
+        "sql": "CREATE INDEX \"PosDeviceBranch_machineId_idx_285fc70b\" ON \"public\".\"PosDeviceBranch\" (\"machineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosDeviceBranch_machineId_idx_285fc70b\" exists on \"PosDeviceBranch\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceBranch_machineId_idx_285fc70b\"",
+          "i",
+          "I",
+          "\"public\".\"PosDeviceBranch\"",
+          "btree",
+          "[\"machineId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosDeviceCommand.PosDeviceCommand_createdAt_idx_9575dbd7",
+    "label": "Create index \"PosDeviceCommand_createdAt_idx_9575dbd7\" on \"PosDeviceCommand\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosDeviceCommand_createdAt_idx_9575dbd7",
+        "table": "PosDeviceCommand"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosDeviceCommand_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceCommand_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosDeviceCommand_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosDeviceCommand_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"PosDeviceCommand_createdAt_idx_9575dbd7\" ON \"public\".\"PosDeviceCommand\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosDeviceCommand_createdAt_idx_9575dbd7\" exists on \"PosDeviceCommand\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceCommand_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"PosDeviceCommand\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosDeviceCommand.PosDeviceCommand_createdById_idx_8bf640ed",
+    "label": "Create index \"PosDeviceCommand_createdById_idx_8bf640ed\" on \"PosDeviceCommand\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosDeviceCommand_createdById_idx_8bf640ed",
+        "table": "PosDeviceCommand"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosDeviceCommand_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceCommand_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosDeviceCommand_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosDeviceCommand_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"PosDeviceCommand_createdById_idx_8bf640ed\" ON \"public\".\"PosDeviceCommand\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosDeviceCommand_createdById_idx_8bf640ed\" exists on \"PosDeviceCommand\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceCommand_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"PosDeviceCommand\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosDeviceCommand.PosDeviceCommand_machineId_idx_285fc70b",
+    "label": "Create index \"PosDeviceCommand_machineId_idx_285fc70b\" on \"PosDeviceCommand\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosDeviceCommand_machineId_idx_285fc70b",
+        "table": "PosDeviceCommand"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosDeviceCommand_machineId_idx_285fc70b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceCommand_machineId_idx_285fc70b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosDeviceCommand_machineId_idx_285fc70b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosDeviceCommand_machineId_idx_285fc70b\"",
+        "sql": "CREATE INDEX \"PosDeviceCommand_machineId_idx_285fc70b\" ON \"public\".\"PosDeviceCommand\" (\"machineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosDeviceCommand_machineId_idx_285fc70b\" exists on \"PosDeviceCommand\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceCommand_machineId_idx_285fc70b\"",
+          "i",
+          "I",
+          "\"public\".\"PosDeviceCommand\"",
+          "btree",
+          "[\"machineId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosDeviceCommand.PosDeviceCommand_machineId_status_idx_5a57f76b",
+    "label": "Create index \"PosDeviceCommand_machineId_status_idx_5a57f76b\" on \"PosDeviceCommand\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosDeviceCommand_machineId_status_idx_5a57f76b",
+        "table": "PosDeviceCommand"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosDeviceCommand_machineId_status_idx_5a57f76b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceCommand_machineId_status_idx_5a57f76b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosDeviceCommand_machineId_status_idx_5a57f76b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosDeviceCommand_machineId_status_idx_5a57f76b\"",
+        "sql": "CREATE INDEX \"PosDeviceCommand_machineId_status_idx_5a57f76b\" ON \"public\".\"PosDeviceCommand\" (\"machineId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosDeviceCommand_machineId_status_idx_5a57f76b\" exists on \"PosDeviceCommand\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceCommand_machineId_status_idx_5a57f76b\"",
+          "i",
+          "I",
+          "\"public\".\"PosDeviceCommand\"",
+          "btree",
+          "[\"machineId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosDeviceUser.PosDeviceUser_machineId_idx_285fc70b",
+    "label": "Create index \"PosDeviceUser_machineId_idx_285fc70b\" on \"PosDeviceUser\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosDeviceUser_machineId_idx_285fc70b",
+        "table": "PosDeviceUser"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosDeviceUser_machineId_idx_285fc70b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceUser_machineId_idx_285fc70b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosDeviceUser_machineId_idx_285fc70b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosDeviceUser_machineId_idx_285fc70b\"",
+        "sql": "CREATE INDEX \"PosDeviceUser_machineId_idx_285fc70b\" ON \"public\".\"PosDeviceUser\" (\"machineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosDeviceUser_machineId_idx_285fc70b\" exists on \"PosDeviceUser\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosDeviceUser_machineId_idx_285fc70b\"",
+          "i",
+          "I",
+          "\"public\".\"PosDeviceUser\"",
+          "btree",
+          "[\"machineId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosInstallation.PosInstallation_lastSeenAt_idx_b69845da",
+    "label": "Create index \"PosInstallation_lastSeenAt_idx_b69845da\" on \"PosInstallation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosInstallation_lastSeenAt_idx_b69845da",
+        "table": "PosInstallation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosInstallation_lastSeenAt_idx_b69845da\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosInstallation_lastSeenAt_idx_b69845da\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosInstallation_lastSeenAt_idx_b69845da\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosInstallation_lastSeenAt_idx_b69845da\"",
+        "sql": "CREATE INDEX \"PosInstallation_lastSeenAt_idx_b69845da\" ON \"public\".\"PosInstallation\" (\"lastSeenAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosInstallation_lastSeenAt_idx_b69845da\" exists on \"PosInstallation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosInstallation_lastSeenAt_idx_b69845da\"",
+          "i",
+          "I",
+          "\"public\".\"PosInstallation\"",
+          "btree",
+          "[\"lastSeenAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosInstallation.PosInstallation_licenseKey_idx_e7e2f8a0",
+    "label": "Create index \"PosInstallation_licenseKey_idx_e7e2f8a0\" on \"PosInstallation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosInstallation_licenseKey_idx_e7e2f8a0",
+        "table": "PosInstallation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosInstallation_licenseKey_idx_e7e2f8a0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosInstallation_licenseKey_idx_e7e2f8a0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosInstallation_licenseKey_idx_e7e2f8a0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosInstallation_licenseKey_idx_e7e2f8a0\"",
+        "sql": "CREATE INDEX \"PosInstallation_licenseKey_idx_e7e2f8a0\" ON \"public\".\"PosInstallation\" (\"licenseKey\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosInstallation_licenseKey_idx_e7e2f8a0\" exists on \"PosInstallation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosInstallation_licenseKey_idx_e7e2f8a0\"",
+          "i",
+          "I",
+          "\"public\".\"PosInstallation\"",
+          "btree",
+          "[\"licenseKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosLicense.PosLicense_createdById_idx_8bf640ed",
+    "label": "Create index \"PosLicense_createdById_idx_8bf640ed\" on \"PosLicense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosLicense_createdById_idx_8bf640ed",
+        "table": "PosLicense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosLicense_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosLicense_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosLicense_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosLicense_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"PosLicense_createdById_idx_8bf640ed\" ON \"public\".\"PosLicense\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosLicense_createdById_idx_8bf640ed\" exists on \"PosLicense\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosLicense_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"PosLicense\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosLicense.PosLicense_expiresAt_idx_6b6b8c10",
+    "label": "Create index \"PosLicense_expiresAt_idx_6b6b8c10\" on \"PosLicense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosLicense_expiresAt_idx_6b6b8c10",
+        "table": "PosLicense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosLicense_expiresAt_idx_6b6b8c10\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosLicense_expiresAt_idx_6b6b8c10\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosLicense_expiresAt_idx_6b6b8c10\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosLicense_expiresAt_idx_6b6b8c10\"",
+        "sql": "CREATE INDEX \"PosLicense_expiresAt_idx_6b6b8c10\" ON \"public\".\"PosLicense\" (\"expiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosLicense_expiresAt_idx_6b6b8c10\" exists on \"PosLicense\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosLicense_expiresAt_idx_6b6b8c10\"",
+          "i",
+          "I",
+          "\"public\".\"PosLicense\"",
+          "btree",
+          "[\"expiresAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosLicense.PosLicense_isActive_idx_77fe3ba1",
+    "label": "Create index \"PosLicense_isActive_idx_77fe3ba1\" on \"PosLicense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosLicense_isActive_idx_77fe3ba1",
+        "table": "PosLicense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosLicense_isActive_idx_77fe3ba1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosLicense_isActive_idx_77fe3ba1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosLicense_isActive_idx_77fe3ba1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosLicense_isActive_idx_77fe3ba1\"",
+        "sql": "CREATE INDEX \"PosLicense_isActive_idx_77fe3ba1\" ON \"public\".\"PosLicense\" (\"isActive\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosLicense_isActive_idx_77fe3ba1\" exists on \"PosLicense\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosLicense_isActive_idx_77fe3ba1\"",
+          "i",
+          "I",
+          "\"public\".\"PosLicense\"",
+          "btree",
+          "[\"isActive\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosLicense.PosLicense_machineId_idx_285fc70b",
+    "label": "Create index \"PosLicense_machineId_idx_285fc70b\" on \"PosLicense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosLicense_machineId_idx_285fc70b",
+        "table": "PosLicense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosLicense_machineId_idx_285fc70b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosLicense_machineId_idx_285fc70b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosLicense_machineId_idx_285fc70b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosLicense_machineId_idx_285fc70b\"",
+        "sql": "CREATE INDEX \"PosLicense_machineId_idx_285fc70b\" ON \"public\".\"PosLicense\" (\"machineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosLicense_machineId_idx_285fc70b\" exists on \"PosLicense\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosLicense_machineId_idx_285fc70b\"",
+          "i",
+          "I",
+          "\"public\".\"PosLicense\"",
+          "btree",
+          "[\"machineId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosRemoteLog.PosRemoteLog_level_createdAt_idx_85b9ef83",
+    "label": "Create index \"PosRemoteLog_level_createdAt_idx_85b9ef83\" on \"PosRemoteLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosRemoteLog_level_createdAt_idx_85b9ef83",
+        "table": "PosRemoteLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosRemoteLog_level_createdAt_idx_85b9ef83\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosRemoteLog_level_createdAt_idx_85b9ef83\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosRemoteLog_level_createdAt_idx_85b9ef83\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosRemoteLog_level_createdAt_idx_85b9ef83\"",
+        "sql": "CREATE INDEX \"PosRemoteLog_level_createdAt_idx_85b9ef83\" ON \"public\".\"PosRemoteLog\" (\"level\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosRemoteLog_level_createdAt_idx_85b9ef83\" exists on \"PosRemoteLog\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosRemoteLog_level_createdAt_idx_85b9ef83\"",
+          "i",
+          "I",
+          "\"public\".\"PosRemoteLog\"",
+          "btree",
+          "[\"level\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosRemoteLog.PosRemoteLog_machineId_createdAt_idx_2b757ba6",
+    "label": "Create index \"PosRemoteLog_machineId_createdAt_idx_2b757ba6\" on \"PosRemoteLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosRemoteLog_machineId_createdAt_idx_2b757ba6",
+        "table": "PosRemoteLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosRemoteLog_machineId_createdAt_idx_2b757ba6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosRemoteLog_machineId_createdAt_idx_2b757ba6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosRemoteLog_machineId_createdAt_idx_2b757ba6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosRemoteLog_machineId_createdAt_idx_2b757ba6\"",
+        "sql": "CREATE INDEX \"PosRemoteLog_machineId_createdAt_idx_2b757ba6\" ON \"public\".\"PosRemoteLog\" (\"machineId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosRemoteLog_machineId_createdAt_idx_2b757ba6\" exists on \"PosRemoteLog\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosRemoteLog_machineId_createdAt_idx_2b757ba6\"",
+          "i",
+          "I",
+          "\"public\".\"PosRemoteLog\"",
+          "btree",
+          "[\"machineId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosRemoteLog.PosRemoteLog_machineId_idx_285fc70b",
+    "label": "Create index \"PosRemoteLog_machineId_idx_285fc70b\" on \"PosRemoteLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosRemoteLog_machineId_idx_285fc70b",
+        "table": "PosRemoteLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosRemoteLog_machineId_idx_285fc70b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosRemoteLog_machineId_idx_285fc70b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosRemoteLog_machineId_idx_285fc70b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosRemoteLog_machineId_idx_285fc70b\"",
+        "sql": "CREATE INDEX \"PosRemoteLog_machineId_idx_285fc70b\" ON \"public\".\"PosRemoteLog\" (\"machineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosRemoteLog_machineId_idx_285fc70b\" exists on \"PosRemoteLog\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosRemoteLog_machineId_idx_285fc70b\"",
+          "i",
+          "I",
+          "\"public\".\"PosRemoteLog\"",
+          "btree",
+          "[\"machineId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PosDailyStat.PosDailyStat_machineId_fkey",
+    "label": "Add foreign key \"PosDailyStat_machineId_fkey\" on \"PosDailyStat\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PosDailyStat_machineId_fkey",
+        "table": "PosDailyStat"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PosDailyStat_machineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PosDailyStat_machineId_fkey",
+          "public",
+          "\"public\".\"PosDailyStat\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PosDailyStat_machineId_fkey\" on \"PosDailyStat\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PosDailyStat_machineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PosDailyStat\"\nADD CONSTRAINT \"PosDailyStat_machineId_fkey\"\nFOREIGN KEY (\"machineId\")\nREFERENCES \"public\".\"PosInstallation\" (\"machineId\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PosDailyStat_machineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PosDailyStat_machineId_fkey",
+          "public",
+          "\"public\".\"PosDailyStat\"",
+          "f",
+          "[\"machineId\"]",
+          "\"public\".\"PosInstallation\"",
+          "[\"machineId\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PosDeviceBranch.PosDeviceBranch_machineId_fkey",
+    "label": "Add foreign key \"PosDeviceBranch_machineId_fkey\" on \"PosDeviceBranch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PosDeviceBranch_machineId_fkey",
+        "table": "PosDeviceBranch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PosDeviceBranch_machineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PosDeviceBranch_machineId_fkey",
+          "public",
+          "\"public\".\"PosDeviceBranch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PosDeviceBranch_machineId_fkey\" on \"PosDeviceBranch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PosDeviceBranch_machineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PosDeviceBranch\"\nADD CONSTRAINT \"PosDeviceBranch_machineId_fkey\"\nFOREIGN KEY (\"machineId\")\nREFERENCES \"public\".\"PosInstallation\" (\"machineId\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PosDeviceBranch_machineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PosDeviceBranch_machineId_fkey",
+          "public",
+          "\"public\".\"PosDeviceBranch\"",
+          "f",
+          "[\"machineId\"]",
+          "\"public\".\"PosInstallation\"",
+          "[\"machineId\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PosDeviceCommand.PosDeviceCommand_machineId_fkey",
+    "label": "Add foreign key \"PosDeviceCommand_machineId_fkey\" on \"PosDeviceCommand\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PosDeviceCommand_machineId_fkey",
+        "table": "PosDeviceCommand"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PosDeviceCommand_machineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PosDeviceCommand_machineId_fkey",
+          "public",
+          "\"public\".\"PosDeviceCommand\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PosDeviceCommand_machineId_fkey\" on \"PosDeviceCommand\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PosDeviceCommand_machineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PosDeviceCommand\"\nADD CONSTRAINT \"PosDeviceCommand_machineId_fkey\"\nFOREIGN KEY (\"machineId\")\nREFERENCES \"public\".\"PosInstallation\" (\"machineId\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PosDeviceCommand_machineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PosDeviceCommand_machineId_fkey",
+          "public",
+          "\"public\".\"PosDeviceCommand\"",
+          "f",
+          "[\"machineId\"]",
+          "\"public\".\"PosInstallation\"",
+          "[\"machineId\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PosDeviceCommand.PosDeviceCommand_createdById_fkey",
+    "label": "Add foreign key \"PosDeviceCommand_createdById_fkey\" on \"PosDeviceCommand\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PosDeviceCommand_createdById_fkey",
+        "table": "PosDeviceCommand"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PosDeviceCommand_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PosDeviceCommand_createdById_fkey",
+          "public",
+          "\"public\".\"PosDeviceCommand\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PosDeviceCommand_createdById_fkey\" on \"PosDeviceCommand\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PosDeviceCommand_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PosDeviceCommand\"\nADD CONSTRAINT \"PosDeviceCommand_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PosDeviceCommand_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PosDeviceCommand_createdById_fkey",
+          "public",
+          "\"public\".\"PosDeviceCommand\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PosDeviceUser.PosDeviceUser_machineId_fkey",
+    "label": "Add foreign key \"PosDeviceUser_machineId_fkey\" on \"PosDeviceUser\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PosDeviceUser_machineId_fkey",
+        "table": "PosDeviceUser"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PosDeviceUser_machineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PosDeviceUser_machineId_fkey",
+          "public",
+          "\"public\".\"PosDeviceUser\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PosDeviceUser_machineId_fkey\" on \"PosDeviceUser\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PosDeviceUser_machineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PosDeviceUser\"\nADD CONSTRAINT \"PosDeviceUser_machineId_fkey\"\nFOREIGN KEY (\"machineId\")\nREFERENCES \"public\".\"PosInstallation\" (\"machineId\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PosDeviceUser_machineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PosDeviceUser_machineId_fkey",
+          "public",
+          "\"public\".\"PosDeviceUser\"",
+          "f",
+          "[\"machineId\"]",
+          "\"public\".\"PosInstallation\"",
+          "[\"machineId\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PosInstallationStats.PosInstallationStats_machineId_fkey",
+    "label": "Add foreign key \"PosInstallationStats_machineId_fkey\" on \"PosInstallationStats\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PosInstallationStats_machineId_fkey",
+        "table": "PosInstallationStats"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PosInstallationStats_machineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PosInstallationStats_machineId_fkey",
+          "public",
+          "\"public\".\"PosInstallationStats\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PosInstallationStats_machineId_fkey\" on \"PosInstallationStats\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PosInstallationStats_machineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PosInstallationStats\"\nADD CONSTRAINT \"PosInstallationStats_machineId_fkey\"\nFOREIGN KEY (\"machineId\")\nREFERENCES \"public\".\"PosInstallation\" (\"machineId\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PosInstallationStats_machineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PosInstallationStats_machineId_fkey",
+          "public",
+          "\"public\".\"PosInstallationStats\"",
+          "f",
+          "[\"machineId\"]",
+          "\"public\".\"PosInstallation\"",
+          "[\"machineId\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PosLicense.PosLicense_createdById_fkey",
+    "label": "Add foreign key \"PosLicense_createdById_fkey\" on \"PosLicense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PosLicense_createdById_fkey",
+        "table": "PosLicense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PosLicense_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PosLicense_createdById_fkey",
+          "public",
+          "\"public\".\"PosLicense\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PosLicense_createdById_fkey\" on \"PosLicense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PosLicense_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PosLicense\"\nADD CONSTRAINT \"PosLicense_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PosLicense_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PosLicense_createdById_fkey",
+          "public",
+          "\"public\".\"PosLicense\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PosRemoteLog.PosRemoteLog_machineId_fkey",
+    "label": "Add foreign key \"PosRemoteLog_machineId_fkey\" on \"PosRemoteLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PosRemoteLog_machineId_fkey",
+        "table": "PosRemoteLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PosRemoteLog_machineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PosRemoteLog_machineId_fkey",
+          "public",
+          "\"public\".\"PosRemoteLog\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PosRemoteLog_machineId_fkey\" on \"PosRemoteLog\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PosRemoteLog_machineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PosRemoteLog\"\nADD CONSTRAINT \"PosRemoteLog_machineId_fkey\"\nFOREIGN KEY (\"machineId\")\nREFERENCES \"public\".\"PosInstallation\" (\"machineId\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PosRemoteLog_machineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PosRemoteLog_machineId_fkey",
+          "public",
+          "\"public\".\"PosRemoteLog\"",
+          "f",
+          "[\"machineId\"]",
+          "\"public\".\"PosInstallation\"",
+          "[\"machineId\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

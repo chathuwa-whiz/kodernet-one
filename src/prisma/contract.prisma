@@ -8,6 +8,8 @@ model User {
   approved Boolean @default(false)
   employee Employee?
   roles    UserRole[]
+  createdLicenses PosLicense[]
+  issuedDeviceCommands PosDeviceCommand[]
 }
 
 model Department {
@@ -89,5 +91,153 @@ model AuditLog {
   reason String
   correlationId String
   createdAt DateTime @default(now())
+  @@index([createdAt])
+}
+
+model PosLicense {
+  id Int @id @default(autoincrement())
+  key String @unique
+  machineId String?
+  type String @default("lifetime")
+  activatedAt DateTime?
+  expiresAt DateTime?
+  isActive Boolean @default(true)
+  customerName String?
+  notes String?
+  installmentsPaid Int @default(0)
+  createdAt DateTime @default(now())
+  createdById Int?
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([machineId])
+  @@index([expiresAt])
+  @@index([isActive])
+}
+
+model PosInstallation {
+  id Int @id @default(autoincrement())
+  machineId String @unique
+  hostname String?
+  nickname String?
+  cpuModel String?
+  platform String?
+  osVersion String?
+  arch String?
+  totalRamGb Decimal(precision: 6, scale: 1)?
+  appVersion String?
+  ipAddress String?
+  country String?
+  city String?
+  trialStartedAt DateTime?
+  lastSeenAt DateTime @default(now())
+  lastHeartbeatAt DateTime?
+  licenseKey String?
+  isLocked Boolean @default(false)
+  lockReason String?
+  createdAt DateTime @default(now())
+
+  stats PosInstallationStats?
+  posUsers PosDeviceUser[]
+  branches PosDeviceBranch[]
+  dailyStats PosDailyStat[]
+  logs PosRemoteLog[]
+  commands PosDeviceCommand[]
+
+  @@index([lastSeenAt])
+  @@index([licenseKey])
+}
+
+model PosInstallationStats {
+  machineId String @id
+  installation PosInstallation @relation(fields: [machineId], references: [machineId], onDelete: Cascade)
+  dbSizeMb Decimal(precision: 12, scale: 2)?
+  diskFreeGb Decimal(precision: 10, scale: 2)?
+  diskTotalGb Decimal(precision: 10, scale: 2)?
+  ramUsedGb Decimal(precision: 10, scale: 2)?
+  uptimeSeconds BigInt(as: number)?
+  appVersion String?
+  lastBackupAt DateTime?
+  salesToday Int @default(0)
+  revenueToday Decimal(precision: 14, scale: 2) @default(0)
+  salesTotal Int @default(0)
+  revenueTotal Decimal(precision: 14, scale: 2) @default(0)
+  posUserCount Int @default(0)
+  branchCount Int @default(0)
+  productCount Int @default(0)
+  customerCount Int @default(0)
+  updatedAt DateTime @default(now())
+}
+
+model PosDeviceUser {
+  id Int @id @default(autoincrement())
+  machineId String
+  installation PosInstallation @relation(fields: [machineId], references: [machineId], onDelete: Cascade)
+  posUserId String
+  username String?
+  name String?
+  role String?
+  active Boolean @default(true)
+  lastLoginAt DateTime?
+  syncedAt DateTime @default(now())
+
+  @@unique([machineId, posUserId])
+}
+
+model PosDeviceBranch {
+  id Int @id @default(autoincrement())
+  machineId String
+  installation PosInstallation @relation(fields: [machineId], references: [machineId], onDelete: Cascade)
+  posBranchId String
+  name String?
+  address String?
+  phone String?
+  isDefault Boolean @default(false)
+  active Boolean @default(true)
+  syncedAt DateTime @default(now())
+
+  @@unique([machineId, posBranchId])
+}
+
+model PosDailyStat {
+  machineId String
+  installation PosInstallation @relation(fields: [machineId], references: [machineId], onDelete: Cascade)
+  date Date
+  salesCount Int @default(0)
+  revenue Decimal(precision: 14, scale: 2) @default(0)
+  updatedAt DateTime @default(now())
+
+  @@id([machineId, date])
+}
+
+model PosRemoteLog {
+  id Int @id @default(autoincrement())
+  machineId String
+  installation PosInstallation @relation(fields: [machineId], references: [machineId], onDelete: Cascade)
+  level String @default("info")
+  category String?
+  message String
+  meta Json(storage: jsonb)?
+  posCreatedAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([machineId, createdAt])
+  @@index([level, createdAt])
+}
+
+model PosDeviceCommand {
+  id Int @id @default(autoincrement())
+  machineId String
+  installation PosInstallation @relation(fields: [machineId], references: [machineId], onDelete: Cascade)
+  type String
+  payload Json(storage: jsonb)?
+  status String @default("pending")
+  result String?
+  createdById Int?
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  deliveredAt DateTime?
+  ackedAt DateTime?
+
+  @@index([machineId, status])
   @@index([createdAt])
 }

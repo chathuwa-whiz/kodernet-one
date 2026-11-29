@@ -23,7 +23,7 @@ export interface KodernetSystem {
   ownerRoles: string[];
   connectsTo: SystemId[];
   safeguards: string[];
-  route?: string;
+  route: string;
 }
 
 export const KODERNET_SYSTEMS: KodernetSystem[] = [
@@ -43,7 +43,7 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
       'Role and access updates revoke active sessions immediately.',
       'All onboarding, role grants and sign-in denials write to the audit trail.',
     ],
-    route: '/administration/users',
+    route: '/users',
   },
   {
     id: 'customers',
@@ -61,6 +61,7 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
       'Links external POS and license IDs explicitly rather than matching by name.',
       'Tracks unified account timelines across sales, billing and service.',
     ],
+    route: '/customers',
   },
   {
     id: 'sales',
@@ -78,6 +79,7 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
       'Enforces discount approvals and prevents duplicate order creation.',
       'Coordinates stock reservations and invoice issuance atomically.',
     ],
+    route: '/sales',
   },
   {
     id: 'products',
@@ -95,6 +97,7 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
       'Supports configurable software, hardware and service bundles.',
       'Maintains warranty terms and supplier references per SKU.',
     ],
+    route: '/products',
   },
   {
     id: 'inventory',
@@ -112,6 +115,7 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
       'Prevents negative stock balances and duplicate serial assignments.',
       'Links dispatched devices to customer installations and warranties.',
     ],
+    route: '/inventory',
   },
   {
     id: 'marketing',
@@ -129,6 +133,7 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
       'Records explicit attribution rules per campaign and referral partner.',
       'Tracks marketing budgets and campaign spend cleanly.',
     ],
+    route: '/marketing',
   },
   {
     id: 'people',
@@ -146,6 +151,7 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
       'Distinguishes employee identity accounts from performance records.',
       'Supports structured goals and human-reviewed incentive workflows.',
     ],
+    route: '/people',
   },
   {
     id: 'finance',
@@ -163,6 +169,7 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
       'Uses exact decimal currency precision (LKR) and immutable posted entries.',
       'Routes ambiguous statement matches to a reviewed exception queue.',
     ],
+    route: '/finance',
   },
   {
     id: 'licensing',
@@ -170,16 +177,17 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
     shortName: 'Licensing',
     summary: 'POS licenses, devices and activation status.',
     purpose:
-      'Connects read-only telemetry from the Kodernet POS license server to customer accounts, entitlement plans and device heartbeats.',
-    status: 'planned',
-    phase: 'Phase 5',
+      'Operates native POS key issuance, activation, installment entitlements, heartbeat telemetry and remote device commands inside Kodernet One.',
+    status: 'live',
+    phase: 'Active core',
     ownerRoles: ['support', 'sales', 'finance', 'management', 'administrator'],
     connectsTo: ['customers', 'sales', 'support', 'finance'],
     safeguards: [
-      'Keeps the POS license server database cleanly isolated via API integration.',
-      'Never exposes raw activation keys in browser props or logs.',
-      'Separates verified monetary payments from license installment counts.',
+      'Preserves backward-compatible POS endpoints without splitting tenant shop databases.',
+      'Masks activation keys in SSR props and audits every reveal, extension and command.',
+      'Separates operational installment extensions from verified monetary finance entries.',
     ],
+    route: '/licensing',
   },
   {
     id: 'support',
@@ -197,6 +205,7 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
       'Tracks service SLAs, escalation paths and handover records.',
       'Restricts customer telemetry fields strictly to diagnostic need.',
     ],
+    route: '/support',
   },
 ];
 
@@ -209,6 +218,12 @@ export function hasSystemRoleAccess(
     system.id === 'identity' &&
     (employeePermissions.includes('users.read') ||
       employeePermissions.includes('roles.read'))
+  ) {
+    return true;
+  }
+  if (
+    system.id === 'licensing' &&
+    employeePermissions.includes('licensing.read')
   ) {
     return true;
   }

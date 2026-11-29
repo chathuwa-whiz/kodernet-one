@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MonitorCheck,
   PanelLeft,
   Users,
   X,
@@ -55,19 +56,38 @@ function Navigation({
   close?: () => void;
 }) {
   const path = usePathname();
-  const searchParams = useSearchParams();
-  const activeSystem = searchParams.get('system');
 
-  const primaryLinks = [
+  const workspaceItems: {
+    label: string;
+    url: string;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+    live?: boolean;
+  }[] = [
     { label: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
-  ];
-  const adminLinks = [
     ...(employee.permissions.includes('users.read')
-      ? [{ label: 'Users', url: '/administration/users', icon: Users }]
+      ? [{ label: 'Users', url: '/users', icon: Users, live: true }]
       : []),
     ...(employee.permissions.includes('roles.read')
-      ? [{ label: 'Roles', url: '/administration/roles', icon: KeyRound }]
+      ? [{ label: 'Roles', url: '/roles', icon: KeyRound, live: true }]
       : []),
+    ...(employee.permissions.includes('licensing.read')
+      ? [
+          {
+            label: 'Licensing',
+            url: '/licensing',
+            icon: MonitorCheck,
+            live: true,
+          },
+        ]
+      : []),
+    ...KODERNET_SYSTEMS.filter(
+      (sys) => sys.id !== 'identity' && sys.id !== 'licensing',
+    ).map((sys) => ({
+      label: sys.shortName,
+      url: sys.route,
+      icon: SYSTEM_ICONS[sys.id],
+      live: sys.status === 'live',
+    })),
   ];
 
   function renderNavLink({
@@ -75,11 +95,13 @@ function Navigation({
     url,
     icon: Icon,
     active,
+    live,
   }: {
     label: string;
     url: string;
     icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
     active: boolean;
+    live?: boolean;
   }) {
     const link = (
       <Link
@@ -98,10 +120,23 @@ function Navigation({
         )}
       >
         <Icon
-          className={cn('size-[17px] shrink-0', active && 'text-brand-ink')}
+          className={cn(
+            'size-[17px] shrink-0',
+            active || live ? 'text-brand-ink' : '',
+          )}
           strokeWidth={1.75}
         />
-        {!collapsed && <span className="truncate">{label}</span>}
+        {!collapsed && (
+          <>
+            <span className="min-w-0 flex-1 truncate">{label}</span>
+            {live && (
+              <span
+                title="Live module"
+                className="size-1.5 shrink-0 rounded-full bg-brand-ink"
+              />
+            )}
+          </>
+        )}
       </Link>
     );
 
@@ -117,96 +152,16 @@ function Navigation({
   return (
     <nav
       aria-label="Workspace navigation"
-      className="flex flex-1 flex-col gap-5 overflow-y-auto px-2.5 py-4"
+      className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 py-4"
     >
-      <div className="space-y-1">
-        {primaryLinks.map((item) =>
-          renderNavLink({
-            ...item,
-            active: path === item.url && !activeSystem,
-          }),
-        )}
-      </div>
-
-      {adminLinks.length > 0 && (
-        <div className="space-y-1">
-          {!collapsed && (
-            <h2 className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">
-              Administration
-            </h2>
-          )}
-          {adminLinks.map((item) =>
-            renderNavLink({
-              ...item,
-              active: path === item.url,
-            }),
-          )}
-        </div>
+      {workspaceItems.map((item) =>
+        renderNavLink({
+          ...item,
+          active:
+            path === item.url ||
+            (item.url !== '/dashboard' && path.startsWith(`${item.url}/`)),
+        }),
       )}
-
-      <div className="space-y-1">
-        {!collapsed && (
-          <h2 className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">
-            Connected systems
-          </h2>
-        )}
-        <ul className="space-y-0.5">
-          {KODERNET_SYSTEMS.map((sys) => {
-            const Icon = SYSTEM_ICONS[sys.id];
-            const isSelected = path === '/dashboard' && activeSystem === sys.id;
-            const href = `/dashboard?system=${sys.id}`;
-            const linkEl = (
-              <Link
-                href={href}
-                onClick={close}
-                aria-label={sys.name}
-                title={sys.name}
-                className={cn(
-                  'flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[13px] transition-colors',
-                  collapsed ? 'justify-center px-0 py-2' : '',
-                  isSelected
-                    ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
-                    : 'text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
-                )}
-              >
-                <Icon
-                  className={cn(
-                    'size-4 shrink-0',
-                    sys.status === 'live' || isSelected ? 'text-brand-ink' : '',
-                  )}
-                  strokeWidth={1.7}
-                />
-                {!collapsed && (
-                  <>
-                    <span className="min-w-0 flex-1 truncate">
-                      {sys.shortName}
-                    </span>
-                    {sys.status === 'live' && (
-                      <span
-                        title="Live module"
-                        className="size-1.5 shrink-0 rounded-full bg-brand-ink"
-                      />
-                    )}
-                  </>
-                )}
-              </Link>
-            );
-
-            return (
-              <li key={sys.id}>
-                {collapsed ? (
-                  <Tooltip>
-                    <TooltipTrigger render={linkEl} />
-                    <TooltipContent side="right">{sys.name}</TooltipContent>
-                  </Tooltip>
-                ) : (
-                  linkEl
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </div>
     </nav>
   );
 }
@@ -222,14 +177,21 @@ export function Workspace({
   const dialog = useRef<HTMLDialogElement>(null);
   const profile = useRef<HTMLDetailsElement>(null);
   const path = usePathname();
-  const section = path.startsWith('/administration/')
-    ? 'Administration'
-    : 'Workspace';
-  const title = path.endsWith('/users')
+  const matchedSystem = KODERNET_SYSTEMS.find(
+    (s) => s.route === path || path.startsWith(`${s.route}/`),
+  );
+  const section = 'Workspace';
+  const title = path.startsWith('/users')
     ? 'Users'
-    : path.endsWith('/roles')
+    : path.startsWith('/roles')
       ? 'Roles'
-      : 'Dashboard';
+      : path.startsWith('/licensing/devices/')
+        ? 'Device console'
+        : path.startsWith('/licensing')
+          ? 'Licensing'
+          : matchedSystem
+            ? matchedSystem.shortName
+            : 'Dashboard';
 
   useEffect(() => {
     function dismiss(e: PointerEvent) {

@@ -263,7 +263,7 @@ export function WorkforceActivity({
         <div className="flex flex-wrap gap-2.5">
           {canReadUsers && (
             <Link
-              href="/administration/users"
+              href="/users"
               className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
               Manage staff directory
@@ -272,7 +272,7 @@ export function WorkforceActivity({
           )}
           {canReadRoles && (
             <Link
-              href="/administration/roles"
+              href="/roles"
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border bg-background px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
               Manage role matrix

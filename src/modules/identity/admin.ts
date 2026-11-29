@@ -89,11 +89,20 @@ export function bootstrap(input: Enrollment, operator: string) {
     for (const [key, name] of Object.entries(initialRoles))
       await tx.orm.public.Role.create({ key, name });
     for (const key of permissions) {
-      await tx.orm.public.Permission.create({ key });
-      await tx.orm.public.RolePermission.create({
-        roleKey: 'administrator',
-        permissionKey: key,
-      });
+      if (!(await tx.orm.public.Permission.where({ key }).first())) {
+        await tx.orm.public.Permission.create({ key });
+      }
+      if (
+        !(await tx.orm.public.RolePermission.where({
+          roleKey: 'administrator',
+          permissionKey: key,
+        }).first())
+      ) {
+        await tx.orm.public.RolePermission.create({
+          roleKey: 'administrator',
+          permissionKey: key,
+        });
+      }
     }
     await tx.orm.public.UserRole.create({
       userId: id,
@@ -274,6 +283,8 @@ export function administer(
           !(await t.Role.where({ key: roleKey }).first())
         )
           throw new InputError('Unknown role or permission.');
+        if (!(await t.Permission.where({ key: permissionKey }).first()))
+          await t.Permission.create({ key: permissionKey });
         const grant = t.RolePermission.where({ roleKey, permissionKey });
         if (command.grant && !(await grant.first()))
           await t.RolePermission.create({ roleKey, permissionKey });

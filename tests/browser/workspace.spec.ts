@@ -36,7 +36,7 @@ test('unknown managed employee is denied and anonymous requests are protected', 
   page,
   request,
 }) => {
-  await page.goto('/administration/users');
+  await page.goto('/users');
   await expect(page).toHaveURL(/\/sign-in$/);
   await googleSignIn(page, 'unlinked', 'unlinked@kodernet.com');
   await expect(
@@ -103,10 +103,18 @@ test('administrator onboards an employee, grants a role and signs out on mobile'
   const staff = await browser.newPage({ baseURL: 'http://127.0.0.1:3187' });
   await googleSignIn(staff, 'browser-staff', 'staff@kodernet.com');
   await expect(staff.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  const staffNav = staff.getByLabel('Workspace navigation').first();
   await expect(
-    staff.getByRole('link', { name: 'Users', exact: true }),
+    staffNav.getByRole('link', { name: 'Users', exact: true }),
   ).toHaveCount(0);
-  await staff.goto('/administration/users');
+  await expect(
+    staffNav.getByRole('link', { name: 'Licensing', exact: true }),
+  ).toHaveCount(0);
+  await staff.goto('/users');
+  await expect(staff).toHaveURL(/access-denied$/);
+  await staff.goto('/roles');
+  await expect(staff).toHaveURL(/access-denied$/);
+  await staff.goto('/licensing');
   await expect(staff).toHaveURL(/access-denied$/);
   await staff.close();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -133,6 +141,14 @@ test('interactive control center switches systems, probes health and fits every 
   await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 
+  const nav = page.getByLabel('Workspace navigation').first();
+  await expect(
+    nav.getByRole('heading', { name: 'Administration' }),
+  ).toHaveCount(0);
+  await expect(
+    nav.getByRole('heading', { name: 'Connected systems' }),
+  ).toHaveCount(0);
+
   const inspector = page.getByLabel('Selected system details');
   await expect(
     inspector.getByRole('heading', { name: 'Workforce & Access' }),
@@ -142,12 +158,13 @@ test('interactive control center switches systems, probes health and fits every 
   await expect(
     inspector.getByRole('heading', { name: 'Sales Pipeline' }),
   ).toBeVisible();
-  await expect(page).toHaveURL(/\?system=sales/);
-
-  await inspector.getByRole('button', { name: 'Finance', exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
   await expect(
-    inspector.getByRole('heading', { name: 'Finance Management' }),
-  ).toBeVisible();
+    inspector.getByRole('link', { name: /Open Sales/ }),
+  ).toHaveAttribute('href', '/sales');
+  await expect(
+    inspector.getByRole('link', { name: 'Finance', exact: true }),
+  ).toHaveAttribute('href', '/finance');
 
   await page.getByRole('button', { name: 'Check' }).click();
   await expect(page.getByText(/Connected \(\d+ ms\)/)).toBeVisible();
@@ -240,6 +257,14 @@ test('interactive control center switches systems, probes health and fits every 
       path: `${shotDir}/dashboard-390-sheet.png`,
     });
   }
+
+  // Navigate directly to a connected business module page at its clean top-level URL.
+  await page.getByRole('button', { name: 'Close' }).click().catch(() => {});
+  await page.goto('/sales');
+  await expect(page).toHaveURL(/\/sales$/);
+  await expect(
+    page.getByRole('heading', { name: 'Sales Pipeline' }),
+  ).toBeVisible();
 });
 
 test('interactive users directory inspects, assigns roles via inspector and fits every viewport', async ({
@@ -249,6 +274,7 @@ test('interactive users directory inspects, assigns roles via inspector and fits
   await page.setViewportSize({ width: 1440, height: 900 });
   await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
   await page.getByRole('link', { name: 'Users', exact: true }).click();
+  await expect(page).toHaveURL(/\/users$/);
   await expect(page.getByRole('heading', { name: 'Users' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Onboard employee' }).click();
@@ -345,6 +371,245 @@ test('interactive users directory inspects, assigns roles via inspector and fits
     await page.waitForTimeout(250);
     await page.screenshot({
       path: `${shotDir}/users-390-sheet.png`,
+    });
+  }
+});
+
+test('POS endpoints, licensing control center and device console work across viewports', async ({
+  page,
+  request,
+}) => {
+  // Exercise backward-compatible POS HTTP API endpoints with CORS headers.
+  const machineId = 'MACH-E2E-KANDY-01';
+  const regRes = await request.post('/api/register', {
+    data: {
+      machine_id: machineId,
+      hostname: 'KANDY-BAKERY-01',
+      cpu_model: 'Intel i5-12400',
+      platform: 'win32',
+      os_version: '10.0.22631',
+      arch: 'x64',
+      total_ram_gb: 16,
+      app_version: '2.0.15',
+      trial_started_at: '2026-11-28T08:00:00.000Z',
+    },
+  });
+  expect(regRes.status()).toBe(200);
+  expect(regRes.headers()['access-control-allow-origin']).toBe('*');
+
+  const hbInitial = await request.post('/api/heartbeat', {
+    data: {
+      machine_id: machineId,
+      health: {
+        db_size_mb: 34.5,
+        disk_free_gb: 128.4,
+        disk_total_gb: 256.0,
+        ram_used_gb: 5.2,
+        uptime_seconds: 93600,
+        app_version: '2.0.15',
+        last_backup_at: '2026-11-29T01:30:00.000Z',
+      },
+      stats: {
+        sales_today: 28,
+        revenue_today: 46500.75,
+        sales_total: 842,
+        revenue_total: 1420500.25,
+        product_count: 215,
+        customer_count: 96,
+      },
+      users: [
+        {
+          id: 1,
+          username: 'cashier1',
+          name: 'Ruwan Perera',
+          role: 'cashier',
+          active: true,
+        },
+      ],
+      branches: [
+        {
+          id: 'main',
+          name: 'Peradeniya Rd Branch',
+          address: '124 Peradeniya Rd, Kandy',
+          phone: '0812388900',
+          is_default: true,
+          active: true,
+        },
+      ],
+      daily: [{ date: '2026-11-29', sales_count: 28, revenue: 46500.75 }],
+    },
+  });
+  expect(hbInitial.status()).toBe(200);
+
+  const logsRes = await request.post('/api/logs', {
+    data: {
+      machine_id: machineId,
+      logs: [
+        {
+          level: 'warn',
+          category: 'printer',
+          message: 'Thermal receipt roll near end',
+          meta: { port: 'USB001' },
+        },
+      ],
+    },
+  });
+  expect(logsRes.status()).toBe(200);
+
+  // Sign in as admin and navigate via sidebar Licensing link.
+  await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page
+    .getByLabel('Workspace navigation')
+    .first()
+    .getByRole('link', { name: 'Licensing', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/licensing$/);
+  await expect(
+    page.getByRole('heading', { name: 'Licensing & Devices' }),
+  ).toBeVisible();
+  await expect(page.getByText('KANDY-BAKERY-01').first()).toBeVisible();
+
+  // Generate a new 1-year key via interactive dialog.
+  await page.getByRole('button', { name: 'Generate keys' }).click();
+  const genDialog = page.getByRole('dialog', { name: 'Generate POS license keys' });
+  await genDialog
+    .getByPlaceholder('e.g. Ceylon Bakehouse - Kandy')
+    .fill('Ceylon Bakehouse E2E');
+  await genDialog.getByRole('button', { name: 'Generate license keys' }).click();
+  const generatedCode = genDialog.locator('code').first();
+  await expect(generatedCode).toHaveText(/^BAKE-/);
+  const rawGeneratedKey = (await generatedCode.textContent())!.trim();
+  await genDialog.getByRole('button', { name: 'Close' }).click();
+
+  // Activate via POS HTTP endpoint on the registered machine.
+  const actRes = await request.post('/api/activate', {
+    data: { key: rawGeneratedKey, machine_id: machineId },
+  });
+  expect(actRes.status()).toBe(200);
+  const actBody = await actRes.json();
+  expect(actBody.success).toBe(true);
+
+  await page.reload();
+
+  // Switch to License keys tab, verify raw key is masked by default and reveals only on demand.
+  await page.getByRole('tab', { name: /License keys/ }).click();
+  expect(await page.content()).not.toContain(rawGeneratedKey);
+  await expect(
+    page.getByText(`BAKE-••••-••••-••••-${rawGeneratedKey.slice(-4)}`).first(),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Reveal key' }).click();
+  await expect(page.getByText(rawGeneratedKey)).toBeVisible();
+
+  // Capture desktop 1440px light & dark screenshots.
+  await page.getByRole('tab', { name: /Devices/ }).click();
+  await expect(page.getByText('Customer POS telemetry')).toBeVisible();
+
+  const desktopOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(desktopOverflow).toBe(false);
+
+  const shotDir = process.env.SCREENSHOT_DIR;
+  if (shotDir) {
+    await page.waitForTimeout(250);
+    await page.screenshot({
+      path: `${shotDir}/licensing-1440-light.png`,
+      fullPage: true,
+    });
+    await page
+      .getByRole('button', { name: 'Switch light or dark theme' })
+      .click();
+    await page.waitForTimeout(250);
+    await page.screenshot({
+      path: `${shotDir}/licensing-1440-dark.png`,
+      fullPage: true,
+    });
+    await page
+      .getByRole('button', { name: 'Switch light or dark theme' })
+      .click();
+  }
+
+  // Queue a broadcast message command from the desktop device inspector and ack it via POS endpoint.
+  const inspector = page.getByLabel('Selected terminal inspector');
+  await inspector.getByLabel('Command').selectOption('message');
+  await inspector
+    .getByPlaceholder('Write instructions to show on the POS terminal...')
+    .fill('Scheduled cloud check complete');
+  await inspector.getByRole('button', { name: /Queue broadcast message/ }).click();
+  await expect(inspector.getByText(/Queued "message" command/)).toBeVisible();
+
+  const hbCmds = await request.post('/api/heartbeat', {
+    data: { machine_id: machineId },
+  });
+  expect(hbCmds.status()).toBe(200);
+  const hbJson = await hbCmds.json();
+  expect(hbJson.commands.length).toBeGreaterThanOrEqual(1);
+  const cmdId = hbJson.commands[0].id;
+  const ackRes = await request.post('/api/commands/ack', {
+    data: {
+      machine_id: machineId,
+      command_id: cmdId,
+      success: true,
+      result: 'Displayed OK',
+    },
+  });
+  expect(ackRes.status()).toBe(200);
+
+  // Navigate to dedicated device console page and verify acked status + customer telemetry framing.
+  await page.getByRole('link', { name: 'Inspect', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/licensing\/devices\//);
+  await expect(
+    page.getByText('Customer shop figures, not Kodernet revenue'),
+  ).toBeVisible();
+  await expect(page.getByText('Acknowledged')).toBeVisible();
+
+  await page.getByRole('tab', { name: /Daily telemetry/ }).click();
+  await expect(page.getByText('2026-11-29')).toBeVisible();
+
+  await page.getByRole('tab', { name: /POS users & branches/ }).click();
+  await expect(page.getByText('Ruwan Perera')).toBeVisible();
+  await expect(page.getByText('Peradeniya Rd Branch (Default)')).toBeVisible();
+
+  // Back to /licensing to test 768px tablet & 390px mobile responsiveness + inspector sheet.
+  await page.getByRole('link', { name: 'Back to Licensing & Devices' }).click();
+  await expect(page).toHaveURL(/\/licensing$/);
+
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const tabletOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(tabletOverflow).toBe(false);
+  if (shotDir) {
+    await page.waitForTimeout(250);
+    await page.screenshot({
+      path: `${shotDir}/licensing-768-light.png`,
+      fullPage: true,
+    });
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(mobileOverflow).toBe(false);
+  if (shotDir) {
+    await page.waitForTimeout(250);
+    await page.screenshot({
+      path: `${shotDir}/licensing-390-light.png`,
+      fullPage: true,
+    });
+  }
+
+  await page.getByRole('button', { name: /KANDY-BAKERY-01/ }).first().click();
+  const mobileSheet = page.getByRole('dialog');
+  await expect(
+    mobileSheet.getByRole('heading', { name: 'Terminal inspector' }),
+  ).toBeVisible();
+  if (shotDir) {
+    await page.waitForTimeout(250);
+    await page.screenshot({
+      path: `${shotDir}/licensing-390-sheet.png`,
     });
   }
 });

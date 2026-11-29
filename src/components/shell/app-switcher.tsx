@@ -2,7 +2,13 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { LayoutDashboard, LayoutGrid, Users, KeyRound } from 'lucide-react';
+import {
+  KeyRound,
+  LayoutDashboard,
+  LayoutGrid,
+  MonitorCheck,
+  Users,
+} from 'lucide-react';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,14 +31,18 @@ export function AppSwitcher({ roles, permissions }: AppSwitcherProps) {
   const [open, setOpen] = useState(false);
   const canReadUsers = permissions.includes('users.read');
   const canReadRoles = permissions.includes('roles.read');
+  const canReadLicensing = permissions.includes('licensing.read');
 
   const liveShortcuts = [
-    { label: 'Control center', href: '/dashboard', icon: LayoutDashboard },
+    { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+    ...(canReadLicensing
+      ? [{ label: 'Licensing', href: '/licensing', icon: MonitorCheck }]
+      : []),
     ...(canReadUsers
-      ? [{ label: 'Staff directory', href: '/administration/users', icon: Users }]
+      ? [{ label: 'Users', href: '/users', icon: Users }]
       : []),
     ...(canReadRoles
-      ? [{ label: 'Role matrix', href: '/administration/roles', icon: KeyRound }]
+      ? [{ label: 'Roles', href: '/roles', icon: KeyRound }]
       : []),
   ];
 
@@ -88,7 +98,7 @@ export function AppSwitcher({ roles, permissions }: AppSwitcherProps) {
 
         <div className="rounded-xl bg-muted/30 p-2.5">
           <p className="mb-2 px-1 text-xs font-medium text-muted-foreground">
-            Connected business systems
+            All modules
           </p>
           <div className="grid grid-cols-3 gap-1">
             {KODERNET_SYSTEMS.map((sys) => {
@@ -98,7 +108,7 @@ export function AppSwitcher({ roles, permissions }: AppSwitcherProps) {
               return (
                 <Link
                   key={sys.id}
-                  href={`/dashboard?system=${sys.id}`}
+                  href={sys.route}
                   onClick={() => setOpen(false)}
                   className="group flex flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-center transition-colors hover:bg-muted/70"
                 >

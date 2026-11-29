@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3cc5b66fd8356b7e0464a375b36bfb7c0b189404eb97e9fa798b618b7c50b665'>;
+  StorageHashBase<'14c7879d5481dce9b611d3fc9ffe3e0caad99ae39148a341df9b45d37e3a7e14'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -340,6 +340,135 @@ export namespace Models {
     key: FieldOutputTypes['public']['Permission']['key'];
     readonly [RelationKeys]?: never;
   };
+  export type public_PosDailyStat = {
+    date: FieldOutputTypes['public']['PosDailyStat']['date'];
+    machineId: FieldOutputTypes['public']['PosDailyStat']['machineId'];
+    revenue: FieldOutputTypes['public']['PosDailyStat']['revenue'];
+    salesCount: FieldOutputTypes['public']['PosDailyStat']['salesCount'];
+    updatedAt: FieldOutputTypes['public']['PosDailyStat']['updatedAt'];
+    installation: public_PosInstallation;
+    readonly [RelationKeys]?: 'installation';
+  };
+  export type public_PosDeviceBranch = {
+    active: FieldOutputTypes['public']['PosDeviceBranch']['active'];
+    address: FieldOutputTypes['public']['PosDeviceBranch']['address'];
+    id: FieldOutputTypes['public']['PosDeviceBranch']['id'];
+    isDefault: FieldOutputTypes['public']['PosDeviceBranch']['isDefault'];
+    machineId: FieldOutputTypes['public']['PosDeviceBranch']['machineId'];
+    name: FieldOutputTypes['public']['PosDeviceBranch']['name'];
+    phone: FieldOutputTypes['public']['PosDeviceBranch']['phone'];
+    posBranchId: FieldOutputTypes['public']['PosDeviceBranch']['posBranchId'];
+    syncedAt: FieldOutputTypes['public']['PosDeviceBranch']['syncedAt'];
+    installation: public_PosInstallation;
+    readonly [RelationKeys]?: 'installation';
+  };
+  export type public_PosDeviceCommand = {
+    ackedAt: FieldOutputTypes['public']['PosDeviceCommand']['ackedAt'];
+    createdAt: FieldOutputTypes['public']['PosDeviceCommand']['createdAt'];
+    createdById: FieldOutputTypes['public']['PosDeviceCommand']['createdById'];
+    deliveredAt: FieldOutputTypes['public']['PosDeviceCommand']['deliveredAt'];
+    id: FieldOutputTypes['public']['PosDeviceCommand']['id'];
+    machineId: FieldOutputTypes['public']['PosDeviceCommand']['machineId'];
+    payload: FieldOutputTypes['public']['PosDeviceCommand']['payload'];
+    result: FieldOutputTypes['public']['PosDeviceCommand']['result'];
+    status: FieldOutputTypes['public']['PosDeviceCommand']['status'];
+    type: FieldOutputTypes['public']['PosDeviceCommand']['type'];
+    createdBy: public_User | null;
+    installation: public_PosInstallation;
+    readonly [RelationKeys]?: 'createdBy' | 'installation';
+  };
+  export type public_PosDeviceUser = {
+    active: FieldOutputTypes['public']['PosDeviceUser']['active'];
+    id: FieldOutputTypes['public']['PosDeviceUser']['id'];
+    lastLoginAt: FieldOutputTypes['public']['PosDeviceUser']['lastLoginAt'];
+    machineId: FieldOutputTypes['public']['PosDeviceUser']['machineId'];
+    name: FieldOutputTypes['public']['PosDeviceUser']['name'];
+    posUserId: FieldOutputTypes['public']['PosDeviceUser']['posUserId'];
+    role: FieldOutputTypes['public']['PosDeviceUser']['role'];
+    syncedAt: FieldOutputTypes['public']['PosDeviceUser']['syncedAt'];
+    username: FieldOutputTypes['public']['PosDeviceUser']['username'];
+    installation: public_PosInstallation;
+    readonly [RelationKeys]?: 'installation';
+  };
+  export type public_PosInstallation = {
+    appVersion: FieldOutputTypes['public']['PosInstallation']['appVersion'];
+    arch: FieldOutputTypes['public']['PosInstallation']['arch'];
+    city: FieldOutputTypes['public']['PosInstallation']['city'];
+    country: FieldOutputTypes['public']['PosInstallation']['country'];
+    cpuModel: FieldOutputTypes['public']['PosInstallation']['cpuModel'];
+    createdAt: FieldOutputTypes['public']['PosInstallation']['createdAt'];
+    hostname: FieldOutputTypes['public']['PosInstallation']['hostname'];
+    id: FieldOutputTypes['public']['PosInstallation']['id'];
+    ipAddress: FieldOutputTypes['public']['PosInstallation']['ipAddress'];
+    isLocked: FieldOutputTypes['public']['PosInstallation']['isLocked'];
+    lastHeartbeatAt: FieldOutputTypes['public']['PosInstallation']['lastHeartbeatAt'];
+    lastSeenAt: FieldOutputTypes['public']['PosInstallation']['lastSeenAt'];
+    licenseKey: FieldOutputTypes['public']['PosInstallation']['licenseKey'];
+    lockReason: FieldOutputTypes['public']['PosInstallation']['lockReason'];
+    machineId: FieldOutputTypes['public']['PosInstallation']['machineId'];
+    nickname: FieldOutputTypes['public']['PosInstallation']['nickname'];
+    osVersion: FieldOutputTypes['public']['PosInstallation']['osVersion'];
+    platform: FieldOutputTypes['public']['PosInstallation']['platform'];
+    totalRamGb: FieldOutputTypes['public']['PosInstallation']['totalRamGb'];
+    trialStartedAt: FieldOutputTypes['public']['PosInstallation']['trialStartedAt'];
+    branches: public_PosDeviceBranch[];
+    commands: public_PosDeviceCommand[];
+    dailyStats: public_PosDailyStat[];
+    logs: public_PosRemoteLog[];
+    posUsers: public_PosDeviceUser[];
+    stats: public_PosInstallationStats | null;
+    readonly [RelationKeys]?:
+      'branches' | 'commands' | 'dailyStats' | 'logs' | 'posUsers' | 'stats';
+  };
+  export type public_PosInstallationStats = {
+    appVersion: FieldOutputTypes['public']['PosInstallationStats']['appVersion'];
+    branchCount: FieldOutputTypes['public']['PosInstallationStats']['branchCount'];
+    customerCount: FieldOutputTypes['public']['PosInstallationStats']['customerCount'];
+    dbSizeMb: FieldOutputTypes['public']['PosInstallationStats']['dbSizeMb'];
+    diskFreeGb: FieldOutputTypes['public']['PosInstallationStats']['diskFreeGb'];
+    diskTotalGb: FieldOutputTypes['public']['PosInstallationStats']['diskTotalGb'];
+    lastBackupAt: FieldOutputTypes['public']['PosInstallationStats']['lastBackupAt'];
+    machineId: FieldOutputTypes['public']['PosInstallationStats']['machineId'];
+    posUserCount: FieldOutputTypes['public']['PosInstallationStats']['posUserCount'];
+    productCount: FieldOutputTypes['public']['PosInstallationStats']['productCount'];
+    ramUsedGb: FieldOutputTypes['public']['PosInstallationStats']['ramUsedGb'];
+    revenueToday: FieldOutputTypes['public']['PosInstallationStats']['revenueToday'];
+    revenueTotal: FieldOutputTypes['public']['PosInstallationStats']['revenueTotal'];
+    salesToday: FieldOutputTypes['public']['PosInstallationStats']['salesToday'];
+    salesTotal: FieldOutputTypes['public']['PosInstallationStats']['salesTotal'];
+    updatedAt: FieldOutputTypes['public']['PosInstallationStats']['updatedAt'];
+    uptimeSeconds: FieldOutputTypes['public']['PosInstallationStats']['uptimeSeconds'];
+    installation: public_PosInstallation;
+    readonly [RelationKeys]?: 'installation';
+  };
+  export type public_PosLicense = {
+    activatedAt: FieldOutputTypes['public']['PosLicense']['activatedAt'];
+    createdAt: FieldOutputTypes['public']['PosLicense']['createdAt'];
+    createdById: FieldOutputTypes['public']['PosLicense']['createdById'];
+    customerName: FieldOutputTypes['public']['PosLicense']['customerName'];
+    expiresAt: FieldOutputTypes['public']['PosLicense']['expiresAt'];
+    id: FieldOutputTypes['public']['PosLicense']['id'];
+    installmentsPaid: FieldOutputTypes['public']['PosLicense']['installmentsPaid'];
+    isActive: FieldOutputTypes['public']['PosLicense']['isActive'];
+    key: FieldOutputTypes['public']['PosLicense']['key'];
+    machineId: FieldOutputTypes['public']['PosLicense']['machineId'];
+    notes: FieldOutputTypes['public']['PosLicense']['notes'];
+    type: FieldOutputTypes['public']['PosLicense']['type'];
+    createdBy: public_User | null;
+    readonly [RelationKeys]?: 'createdBy';
+  };
+  export type public_PosRemoteLog = {
+    category: FieldOutputTypes['public']['PosRemoteLog']['category'];
+    createdAt: FieldOutputTypes['public']['PosRemoteLog']['createdAt'];
+    id: FieldOutputTypes['public']['PosRemoteLog']['id'];
+    level: FieldOutputTypes['public']['PosRemoteLog']['level'];
+    machineId: FieldOutputTypes['public']['PosRemoteLog']['machineId'];
+    message: FieldOutputTypes['public']['PosRemoteLog']['message'];
+    meta: FieldOutputTypes['public']['PosRemoteLog']['meta'];
+    posCreatedAt: FieldOutputTypes['public']['PosRemoteLog']['posCreatedAt'];
+    installation: public_PosInstallation;
+    readonly [RelationKeys]?: 'installation';
+  };
   export type public_Role = {
     key: FieldOutputTypes['public']['Role']['key'];
     name: FieldOutputTypes['public']['Role']['name'];
@@ -376,9 +505,11 @@ export namespace Models {
     id: FieldOutputTypes['public']['User']['id'];
     name: FieldOutputTypes['public']['User']['name'];
     phone: FieldOutputTypes['public']['User']['phone'];
+    createdLicenses: public_PosLicense[];
     employee: public_Employee | null;
+    issuedDeviceCommands: public_PosDeviceCommand[];
     roles: public_UserRole[];
-    readonly [RelationKeys]?: 'employee' | 'roles';
+    readonly [RelationKeys]?: 'createdLicenses' | 'employee' | 'issuedDeviceCommands' | 'roles';
   };
   export type public_UserRole = {
     roleKey: FieldOutputTypes['public']['UserRole']['roleKey'];
@@ -396,6 +527,14 @@ export declare const models: {
     Employee: Models.public_Employee;
     ExternalIdentity: Models.public_ExternalIdentity;
     Permission: Models.public_Permission;
+    PosDailyStat: Models.public_PosDailyStat;
+    PosDeviceBranch: Models.public_PosDeviceBranch;
+    PosDeviceCommand: Models.public_PosDeviceCommand;
+    PosDeviceUser: Models.public_PosDeviceUser;
+    PosInstallation: Models.public_PosInstallation;
+    PosInstallationStats: Models.public_PosInstallationStats;
+    PosLicense: Models.public_PosLicense;
+    PosRemoteLog: Models.public_PosRemoteLog;
     Role: Models.public_Role;
     RolePermission: Models.public_RolePermission;
     Session: Models.public_Session;
@@ -666,6 +805,951 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly PosDailyStat: {
+              columns: {
+                readonly date: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly machineId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly revenue: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0.00'>;
+                  };
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly salesCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['machineId', 'date'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'PosDailyStat_machineId_idx_285fc70b';
+                  readonly prefix: 'PosDailyStat_machineId_idx';
+                  readonly columns: readonly ['machineId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosDailyStat';
+                    readonly columns: readonly ['machineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosInstallation';
+                    readonly columns: readonly ['machineId'];
+                  };
+                },
+              ];
+            };
+            readonly PosDeviceBranch: {
+              columns: {
+                readonly active: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly address: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly isDefault: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly machineId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly phone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly posBranchId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly syncedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['machineId', 'posBranchId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'PosDeviceBranch_machineId_idx_285fc70b';
+                  readonly prefix: 'PosDeviceBranch_machineId_idx';
+                  readonly columns: readonly ['machineId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosDeviceBranch';
+                    readonly columns: readonly ['machineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosInstallation';
+                    readonly columns: readonly ['machineId'];
+                  };
+                },
+              ];
+            };
+            readonly PosDeviceCommand: {
+              columns: {
+                readonly ackedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deliveredAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly machineId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly payload: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly result: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
+                  };
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'PosDeviceCommand_createdAt_idx_9575dbd7';
+                  readonly prefix: 'PosDeviceCommand_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PosDeviceCommand_createdById_idx_8bf640ed';
+                  readonly prefix: 'PosDeviceCommand_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PosDeviceCommand_machineId_idx_285fc70b';
+                  readonly prefix: 'PosDeviceCommand_machineId_idx';
+                  readonly columns: readonly ['machineId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PosDeviceCommand_machineId_status_idx_5a57f76b';
+                  readonly prefix: 'PosDeviceCommand_machineId_status_idx';
+                  readonly columns: readonly ['machineId', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosDeviceCommand';
+                    readonly columns: readonly ['machineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosInstallation';
+                    readonly columns: readonly ['machineId'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosDeviceCommand';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly PosDeviceUser: {
+              columns: {
+                readonly active: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly lastLoginAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly machineId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly posUserId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly role: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly syncedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly username: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['machineId', 'posUserId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'PosDeviceUser_machineId_idx_285fc70b';
+                  readonly prefix: 'PosDeviceUser_machineId_idx';
+                  readonly columns: readonly ['machineId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosDeviceUser';
+                    readonly columns: readonly ['machineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosInstallation';
+                    readonly columns: readonly ['machineId'];
+                  };
+                },
+              ];
+            };
+            readonly PosInstallation: {
+              columns: {
+                readonly appVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly arch: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly city: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly country: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly cpuModel: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly hostname: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly ipAddress: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly isLocked: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly lastHeartbeatAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly lastSeenAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly licenseKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly lockReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly machineId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly nickname: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly osVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly platform: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly totalRamGb: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 6; readonly scale: 1 };
+                  readonly many: false;
+                };
+                readonly trialStartedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['machineId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'PosInstallation_lastSeenAt_idx_b69845da';
+                  readonly prefix: 'PosInstallation_lastSeenAt_idx';
+                  readonly columns: readonly ['lastSeenAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PosInstallation_licenseKey_idx_e7e2f8a0';
+                  readonly prefix: 'PosInstallation_licenseKey_idx';
+                  readonly columns: readonly ['licenseKey'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly PosInstallationStats: {
+              columns: {
+                readonly appVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly branchCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly customerCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly dbSizeMb: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly diskFreeGb: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly diskTotalGb: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly lastBackupAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly machineId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly posUserCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly productCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly ramUsedGb: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly revenueToday: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0.00'>;
+                  };
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly revenueTotal: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0.00'>;
+                  };
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly salesToday: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly salesTotal: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly uptimeSeconds: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8number@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['machineId'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosInstallationStats';
+                    readonly columns: readonly ['machineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosInstallation';
+                    readonly columns: readonly ['machineId'];
+                  };
+                },
+              ];
+            };
+            readonly PosLicense: {
+              columns: {
+                readonly activatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly customerName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly installmentsPaid: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly key: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly machineId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly notes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'lifetime'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['key'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'PosLicense_createdById_idx_8bf640ed';
+                  readonly prefix: 'PosLicense_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PosLicense_expiresAt_idx_6b6b8c10';
+                  readonly prefix: 'PosLicense_expiresAt_idx';
+                  readonly columns: readonly ['expiresAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PosLicense_isActive_idx_77fe3ba1';
+                  readonly prefix: 'PosLicense_isActive_idx';
+                  readonly columns: readonly ['isActive'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PosLicense_machineId_idx_285fc70b';
+                  readonly prefix: 'PosLicense_machineId_idx';
+                  readonly columns: readonly ['machineId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosLicense';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly PosRemoteLog: {
+              columns: {
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly level: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'info'>;
+                  };
+                  readonly many: false;
+                };
+                readonly machineId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly message: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly meta: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly posCreatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'PosRemoteLog_level_createdAt_idx_85b9ef83';
+                  readonly prefix: 'PosRemoteLog_level_createdAt_idx';
+                  readonly columns: readonly ['level', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PosRemoteLog_machineId_createdAt_idx_2b757ba6';
+                  readonly prefix: 'PosRemoteLog_machineId_createdAt_idx';
+                  readonly columns: readonly ['machineId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PosRemoteLog_machineId_idx_285fc70b';
+                  readonly prefix: 'PosRemoteLog_machineId_idx';
+                  readonly columns: readonly ['machineId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosRemoteLog';
+                    readonly columns: readonly ['machineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosInstallation';
+                    readonly columns: readonly ['machineId'];
+                  };
+                },
+              ];
             };
             readonly Role: {
               columns: {
@@ -988,6 +2072,38 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Permission';
     };
+    readonly PosDailyStat: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PosDailyStat';
+    };
+    readonly PosDeviceBranch: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PosDeviceBranch';
+    };
+    readonly PosDeviceCommand: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PosDeviceCommand';
+    };
+    readonly PosDeviceUser: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PosDeviceUser';
+    };
+    readonly PosInstallation: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PosInstallation';
+    };
+    readonly PosInstallationStats: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PosInstallationStats';
+    };
+    readonly PosLicense: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PosLicense';
+    };
+    readonly PosRemoteLog: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PosRemoteLog';
+    };
     readonly Role: { readonly namespace: 'public' & NamespaceId; readonly model: 'Role' };
     readonly RolePermission: {
       readonly namespace: 'public' & NamespaceId;
@@ -1194,6 +2310,813 @@ type ContractBase = Omit<
               readonly fields: { readonly key: { readonly column: 'key' } };
             };
           };
+          readonly PosDailyStat: {
+            readonly fields: {
+              readonly date: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly machineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly revenue: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                };
+              };
+              readonly salesCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly installation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosInstallation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PosDailyStat';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly date: { readonly column: 'date' };
+                readonly machineId: { readonly column: 'machineId' };
+                readonly revenue: { readonly column: 'revenue' };
+                readonly salesCount: { readonly column: 'salesCount' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly PosDeviceBranch: {
+            readonly fields: {
+              readonly active: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly address: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly isDefault: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly machineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly phone: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly posBranchId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly syncedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly installation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosInstallation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PosDeviceBranch';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly active: { readonly column: 'active' };
+                readonly address: { readonly column: 'address' };
+                readonly id: { readonly column: 'id' };
+                readonly isDefault: { readonly column: 'isDefault' };
+                readonly machineId: { readonly column: 'machineId' };
+                readonly name: { readonly column: 'name' };
+                readonly phone: { readonly column: 'phone' };
+                readonly posBranchId: { readonly column: 'posBranchId' };
+                readonly syncedAt: { readonly column: 'syncedAt' };
+              };
+            };
+          };
+          readonly PosDeviceCommand: {
+            readonly fields: {
+              readonly ackedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly deliveredAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly machineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly payload: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly result: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly createdBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly installation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosInstallation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PosDeviceCommand';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly ackedAt: { readonly column: 'ackedAt' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly deliveredAt: { readonly column: 'deliveredAt' };
+                readonly id: { readonly column: 'id' };
+                readonly machineId: { readonly column: 'machineId' };
+                readonly payload: { readonly column: 'payload' };
+                readonly result: { readonly column: 'result' };
+                readonly status: { readonly column: 'status' };
+                readonly type: { readonly column: 'type' };
+              };
+            };
+          };
+          readonly PosDeviceUser: {
+            readonly fields: {
+              readonly active: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly lastLoginAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly machineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly posUserId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly role: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly syncedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly username: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly installation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosInstallation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PosDeviceUser';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly active: { readonly column: 'active' };
+                readonly id: { readonly column: 'id' };
+                readonly lastLoginAt: { readonly column: 'lastLoginAt' };
+                readonly machineId: { readonly column: 'machineId' };
+                readonly name: { readonly column: 'name' };
+                readonly posUserId: { readonly column: 'posUserId' };
+                readonly role: { readonly column: 'role' };
+                readonly syncedAt: { readonly column: 'syncedAt' };
+                readonly username: { readonly column: 'username' };
+              };
+            };
+          };
+          readonly PosInstallation: {
+            readonly fields: {
+              readonly appVersion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly arch: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly city: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly country: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cpuModel: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly hostname: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly ipAddress: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isLocked: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly lastHeartbeatAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly lastSeenAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly licenseKey: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lockReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly machineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nickname: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly osVersion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly platform: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly totalRamGb: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 6; readonly scale: 1 };
+                };
+              };
+              readonly trialStartedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly branches: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosDeviceBranch';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+              readonly commands: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosDeviceCommand';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+              readonly dailyStats: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosDailyStat';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+              readonly logs: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosRemoteLog';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+              readonly posUsers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosDeviceUser';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+              readonly stats: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosInstallationStats';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PosInstallation';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly appVersion: { readonly column: 'appVersion' };
+                readonly arch: { readonly column: 'arch' };
+                readonly city: { readonly column: 'city' };
+                readonly country: { readonly column: 'country' };
+                readonly cpuModel: { readonly column: 'cpuModel' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly hostname: { readonly column: 'hostname' };
+                readonly id: { readonly column: 'id' };
+                readonly ipAddress: { readonly column: 'ipAddress' };
+                readonly isLocked: { readonly column: 'isLocked' };
+                readonly lastHeartbeatAt: { readonly column: 'lastHeartbeatAt' };
+                readonly lastSeenAt: { readonly column: 'lastSeenAt' };
+                readonly licenseKey: { readonly column: 'licenseKey' };
+                readonly lockReason: { readonly column: 'lockReason' };
+                readonly machineId: { readonly column: 'machineId' };
+                readonly nickname: { readonly column: 'nickname' };
+                readonly osVersion: { readonly column: 'osVersion' };
+                readonly platform: { readonly column: 'platform' };
+                readonly totalRamGb: { readonly column: 'totalRamGb' };
+                readonly trialStartedAt: { readonly column: 'trialStartedAt' };
+              };
+            };
+          };
+          readonly PosInstallationStats: {
+            readonly fields: {
+              readonly appVersion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly branchCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly customerCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly dbSizeMb: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                };
+              };
+              readonly diskFreeGb: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                };
+              };
+              readonly diskTotalGb: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                };
+              };
+              readonly lastBackupAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly machineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly posUserCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly productCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly ramUsedGb: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                };
+              };
+              readonly revenueToday: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                };
+              };
+              readonly revenueTotal: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 2 };
+                };
+              };
+              readonly salesToday: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly salesTotal: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly uptimeSeconds: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8number@1' };
+              };
+            };
+            readonly relations: {
+              readonly installation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosInstallation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PosInstallationStats';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly appVersion: { readonly column: 'appVersion' };
+                readonly branchCount: { readonly column: 'branchCount' };
+                readonly customerCount: { readonly column: 'customerCount' };
+                readonly dbSizeMb: { readonly column: 'dbSizeMb' };
+                readonly diskFreeGb: { readonly column: 'diskFreeGb' };
+                readonly diskTotalGb: { readonly column: 'diskTotalGb' };
+                readonly lastBackupAt: { readonly column: 'lastBackupAt' };
+                readonly machineId: { readonly column: 'machineId' };
+                readonly posUserCount: { readonly column: 'posUserCount' };
+                readonly productCount: { readonly column: 'productCount' };
+                readonly ramUsedGb: { readonly column: 'ramUsedGb' };
+                readonly revenueToday: { readonly column: 'revenueToday' };
+                readonly revenueTotal: { readonly column: 'revenueTotal' };
+                readonly salesToday: { readonly column: 'salesToday' };
+                readonly salesTotal: { readonly column: 'salesTotal' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly uptimeSeconds: { readonly column: 'uptimeSeconds' };
+              };
+            };
+          };
+          readonly PosLicense: {
+            readonly fields: {
+              readonly activatedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly customerName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly expiresAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly installmentsPaid: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly key: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly machineId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly notes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly createdBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PosLicense';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly activatedAt: { readonly column: 'activatedAt' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly customerName: { readonly column: 'customerName' };
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly id: { readonly column: 'id' };
+                readonly installmentsPaid: { readonly column: 'installmentsPaid' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly key: { readonly column: 'key' };
+                readonly machineId: { readonly column: 'machineId' };
+                readonly notes: { readonly column: 'notes' };
+                readonly type: { readonly column: 'type' };
+              };
+            };
+          };
+          readonly PosRemoteLog: {
+            readonly fields: {
+              readonly category: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly level: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly machineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly message: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly meta: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly posCreatedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly installation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosInstallation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PosRemoteLog';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly category: { readonly column: 'category' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly level: { readonly column: 'level' };
+                readonly machineId: { readonly column: 'machineId' };
+                readonly message: { readonly column: 'message' };
+                readonly meta: { readonly column: 'meta' };
+                readonly posCreatedAt: { readonly column: 'posCreatedAt' };
+              };
+            };
+          };
           readonly Role: {
             readonly fields: {
               readonly key: {
@@ -1392,6 +3315,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly createdLicenses: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosLicense';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['createdById'];
+                };
+              };
               readonly employee: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1402,6 +3336,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly issuedDeviceCommands: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosDeviceCommand';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['createdById'];
                 };
               };
               readonly roles: {

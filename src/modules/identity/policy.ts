@@ -8,6 +8,9 @@ export const permissions = [
   'roles.read',
   'roles.assign',
   'roles.manage',
+  'licensing.read',
+  'licensing.manage',
+  'devices.command',
 ] as const;
 export type Permission = (typeof permissions)[number];
 export const initialRoles = {

@@ -42,7 +42,7 @@ async function UsersContent({
       />
 
       {(canApprove || canAssignRoles || canSuspendUsers) && (
-        <section aria-label="Direct administration actions" className="space-y-3">
+        <section aria-label="Direct user actions" className="space-y-3">
           <div className="space-y-0.5">
             <h2 className="text-base font-medium text-foreground">
               Direct actions

@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -42,18 +41,17 @@ function SystemInspectorBody({
   system,
   roles,
   permissions,
-  onSelectSystem,
   inSheet = false,
 }: {
   system: KodernetSystem;
   roles: string[];
   permissions: string[];
-  onSelectSystem: (id: SystemId) => void;
   inSheet?: boolean;
 }) {
   const Icon = SYSTEM_ICONS[system.id];
   const canReadUsers = permissions.includes('users.read');
   const canReadRoles = permissions.includes('roles.read');
+  const canReadLicensing = permissions.includes('licensing.read');
   const roleMatched = hasSystemRoleAccess(system, roles, permissions);
   const connected = system.connectsTo
     .map((id) => KODERNET_SYSTEMS.find((s) => s.id === id))
@@ -118,10 +116,9 @@ function SystemInspectorBody({
           {connected.map((target) => {
             const TargetIcon = SYSTEM_ICONS[target.id];
             return (
-              <button
+              <Link
                 key={target.id}
-                type="button"
-                onClick={() => onSelectSystem(target.id)}
+                href={target.route}
                 className={cn(
                   'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-foreground transition-colors',
                   inSheet
@@ -138,7 +135,7 @@ function SystemInspectorBody({
                   )}
                 />
                 {target.shortName}
-              </button>
+              </Link>
             );
           })}
         </div>
@@ -174,26 +171,53 @@ function SystemInspectorBody({
               <div className="flex flex-wrap gap-2">
                 {canReadUsers && (
                   <Link
-                    href="/administration/users"
+                    href="/users"
                     className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand px-3.5 text-sm font-medium text-brand-foreground transition-opacity hover:opacity-90"
                   >
-                    Manage staff directory
+                    Open Users
                     <ArrowRight className="size-4" />
                   </Link>
                 )}
                 {canReadRoles && (
                   <Link
-                    href="/administration/roles"
+                    href="/roles"
                     className="inline-flex h-9 items-center gap-1.5 rounded-xl border bg-background px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
                   >
-                    Manage role matrix
+                    Open Roles
                   </Link>
                 )}
               </div>
             )}
           </div>
+        ) : system.id === 'licensing' ? (
+          <div className="space-y-3">
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {canReadLicensing
+                ? 'POS licensing, device health telemetry and remote terminal controls are live inside Kodernet One.'
+                : 'Your account requires the licensing.read permission to open customer license keys and POS devices.'}
+            </p>
+            {canReadLicensing ? (
+              <Link
+                href="/licensing"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand px-3.5 text-sm font-medium text-brand-foreground transition-opacity hover:opacity-90"
+              >
+                Open Licensing & Devices
+                <ArrowRight className="size-4" />
+              </Link>
+            ) : (
+              canReadRoles && (
+                <Link
+                  href="/roles"
+                  className="inline-flex items-center gap-1 pt-1 text-xs font-medium text-brand-ink underline underline-offset-4"
+                >
+                  Review role grants
+                  <ArrowRight className="size-3" />
+                </Link>
+              )
+            )}
+          </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-3">
             <p className="text-xs font-medium text-foreground">
               Scheduled module ({system.phase})
             </p>
@@ -201,15 +225,24 @@ function SystemInspectorBody({
               No synthetic metrics are shown before this module connects to live
               PostgreSQL tables. Access will follow your Kodernet One roles.
             </p>
-            {canReadRoles && (
+            <div className="flex flex-wrap items-center gap-3">
               <Link
-                href="/administration/roles"
-                className="inline-flex items-center gap-1 pt-1 text-xs font-medium text-brand-ink underline underline-offset-4"
+                href={system.route}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand px-3.5 text-sm font-medium text-brand-foreground transition-opacity hover:opacity-90"
               >
-                Review role grants
-                <ArrowRight className="size-3" />
+                Open {system.shortName}
+                <ArrowRight className="size-4" />
               </Link>
-            )}
+              {canReadRoles && (
+                <Link
+                  href="/roles"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-brand-ink underline underline-offset-4"
+                >
+                  Review role grants
+                  <ArrowRight className="size-3" />
+                </Link>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -218,20 +251,7 @@ function SystemInspectorBody({
 }
 
 export function ControlCenter({ roles, permissions }: ControlCenterProps) {
-  const searchParams = useSearchParams();
-  const urlSystem = searchParams.get('system') as SystemId | null;
-  const resolvedUrlSystem: SystemId = KODERNET_SYSTEMS.some(
-    (s) => s.id === urlSystem,
-  )
-    ? (urlSystem as SystemId)
-    : 'identity';
-
-  const [picked, setPicked] = useState<{
-    fromUrl: string | null;
-    id: SystemId;
-  } | null>(null);
-  const selectedId =
-    picked && picked.fromUrl === urlSystem ? picked.id : resolvedUrlSystem;
+  const [selectedId, setSelectedId] = useState<SystemId>('identity');
 
   const [filter, setFilter] = useState<FilterTab>('all');
   const [query, setQuery] = useState('');
@@ -257,14 +277,13 @@ export function ControlCenter({ roles, permissions }: ControlCenterProps) {
     KODERNET_SYSTEMS.find((s) => s.id === selectedId) ?? KODERNET_SYSTEMS[0];
 
   function handleSelectSystem(id: SystemId, openSheetOnSmallScreens = false) {
-    setPicked({ fromUrl: urlSystem, id });
-    if (typeof window !== 'undefined') {
-      const nextUrl = new URL(window.location.href);
-      nextUrl.searchParams.set('system', id);
-      window.history.replaceState(null, '', nextUrl.toString());
-      if (openSheetOnSmallScreens && window.innerWidth < 1024) {
-        setMobileSheetOpen(true);
-      }
+    setSelectedId(id);
+    if (
+      typeof window !== 'undefined' &&
+      openSheetOnSmallScreens &&
+      window.innerWidth < 1024
+    ) {
+      setMobileSheetOpen(true);
     }
   }
 
@@ -468,7 +487,6 @@ export function ControlCenter({ roles, permissions }: ControlCenterProps) {
             system={selectedSystem}
             roles={roles}
             permissions={permissions}
-            onSelectSystem={(id) => handleSelectSystem(id, false)}
           />
         </aside>
       </div>
@@ -486,7 +504,6 @@ export function ControlCenter({ roles, permissions }: ControlCenterProps) {
             system={selectedSystem}
             roles={roles}
             permissions={permissions}
-            onSelectSystem={(id) => handleSelectSystem(id, false)}
             inSheet
           />
         </SheetContent>

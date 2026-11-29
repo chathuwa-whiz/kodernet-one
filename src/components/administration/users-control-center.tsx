@@ -659,7 +659,7 @@ export function UsersControlCenter({
               )}
               {canReadRoles && (
                 <Link
-                  href="/administration/roles"
+                  href="/roles"
                   className="inline-flex h-9 items-center gap-1.5 rounded-xl border bg-background px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
                 >
                   Role matrix
@@ -864,7 +864,7 @@ export function UsersControlCenter({
             )}
 
             <Pagination
-              path="/administration/users"
+              path="/users"
               page={page}
               more={view.hasMore}
             />

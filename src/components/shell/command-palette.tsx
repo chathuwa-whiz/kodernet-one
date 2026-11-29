@@ -7,6 +7,7 @@ import {
   ArrowRight,
   KeyRound,
   LayoutDashboard,
+  MonitorCheck,
   Moon,
   Search,
   Sun,
@@ -78,6 +79,7 @@ export function CommandPalette({ roles, permissions }: CommandPaletteProps) {
   const items = useMemo<PaletteItem[]>(() => {
     const canReadUsers = permissions.includes('users.read');
     const canReadRoles = permissions.includes('roles.read');
+    const canReadLicensing = permissions.includes('licensing.read');
 
     const base: PaletteItem[] = [
       {
@@ -92,18 +94,35 @@ export function CommandPalette({ roles, permissions }: CommandPaletteProps) {
           router.push('/dashboard');
         },
       },
+      ...(canReadLicensing
+        ? [
+            {
+              id: 'nav-licensing',
+              label: 'Licensing & Devices',
+              description:
+                'Manage POS keys, customer hardware terminals and remote commands',
+              group: 'Workspace',
+              badge: 'Live',
+              icon: MonitorCheck,
+              run: () => {
+                setOpen(false);
+                router.push('/licensing');
+              },
+            },
+          ]
+        : []),
       ...(canReadUsers
         ? [
             {
               id: 'nav-users',
-              label: 'Staff user directory',
+              label: 'Users directory',
               description: 'Approve accounts, update status and assign roles',
-              group: 'Administration',
+              group: 'Workspace',
               badge: 'Live',
               icon: Users,
               run: () => {
                 setOpen(false);
-                router.push('/administration/users');
+                router.push('/users');
               },
             },
           ]
@@ -112,14 +131,14 @@ export function CommandPalette({ roles, permissions }: CommandPaletteProps) {
         ? [
             {
               id: 'nav-roles',
-              label: 'Role and permission matrix',
-              description: 'Manage workspace roles and administration grants',
-              group: 'Administration',
+              label: 'Roles & permissions',
+              description: 'Manage workspace roles and permission grants',
+              group: 'Workspace',
               badge: 'Live',
               icon: KeyRound,
               run: () => {
                 setOpen(false);
-                router.push('/administration/roles');
+                router.push('/roles');
               },
             },
           ]
@@ -128,7 +147,7 @@ export function CommandPalette({ roles, permissions }: CommandPaletteProps) {
         id: `sys-${sys.id}`,
         label: sys.name,
         description: sys.summary,
-        group: 'Kodernet Systems',
+        group: 'Modules',
         badge:
           sys.status === 'live'
             ? 'Live'
@@ -138,7 +157,7 @@ export function CommandPalette({ roles, permissions }: CommandPaletteProps) {
         icon: SYSTEM_ICONS[sys.id],
         run: () => {
           setOpen(false);
-          router.push(`/dashboard?system=${sys.id}`);
+          router.push(sys.route);
         },
       })),
       {

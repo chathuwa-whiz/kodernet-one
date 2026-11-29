@@ -69,8 +69,8 @@ export async function changeAccess(previous: string, form: FormData) {
     return 'Could not save this change. Check the values and try again.';
   }
   revalidatePath('/dashboard');
-  revalidatePath('/administration/users');
-  revalidatePath('/administration/roles');
+  revalidatePath('/users');
+  revalidatePath('/roles');
   return 'Change saved.';
 }
 

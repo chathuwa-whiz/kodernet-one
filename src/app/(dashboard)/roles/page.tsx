@@ -4,6 +4,7 @@ import { roleDirectory, pageNumber, pageSize } from '@/modules/identity/admin';
 import { permissions } from '@/modules/identity/policy';
 import { AdminForm } from '@/components/shell/admin-form';
 import { Input, Operation, Pagination } from '@/components/shell/admin-fields';
+
 export const metadata = { title: 'Roles' };
 
 async function RolesContent({
@@ -23,7 +24,7 @@ async function RolesContent({
             <tr>
               <th>Role</th>
               <th>Key</th>
-              <th>Administration permissions</th>
+              <th>Permissions</th>
             </tr>
           </thead>
           <tbody>
@@ -41,7 +42,7 @@ async function RolesContent({
         {!roles.length && <p className="empty">No roles on this page.</p>}
       </div>
       <Pagination
-        path="/administration/roles"
+        path="/roles"
         page={page}
         more={roles.length > pageSize}
       />
@@ -83,8 +84,7 @@ export default function Roles({
 }) {
   return (
     <>
-      <h1>Roles</h1>
-      <p className="lede">Responsibilities and the permissions they grant.</p>
+      <h1 className="sr-only">Roles</h1>
       <Suspense
         fallback={
           <p className="loading" role="status">
