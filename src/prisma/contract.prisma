@@ -241,3 +241,146 @@ model PosDeviceCommand {
   @@index([machineId, status])
   @@index([createdAt])
 }
+
+// Finance Management: observed funds (bank/source statements).
+// Imported statement rows are evidence of money observed on an account; they are
+// not payment claims, verified collections or ledger entries.
+
+enum FinanceAccountKind {
+  @@type("pg/text@1")
+  bank            = "bank"
+  payment_gateway = "payment_gateway"
+  cash            = "cash"
+}
+
+enum FinanceDirection {
+  @@type("pg/text@1")
+  credit = "credit"
+  debit  = "debit"
+}
+
+enum FinanceReviewStatus {
+  @@type("pg/text@1")
+  pending   = "pending"
+  reviewed  = "reviewed"
+  exception = "exception"
+}
+
+enum FinanceLineOutcome {
+  @@type("pg/text@1")
+  imported  = "imported"
+  duplicate = "duplicate"
+}
+
+model FinanceAccount {
+  id           Int @id @default(autoincrement())
+  code         String(storage: varchar, length: 32) @unique
+  name         String
+  kind         FinanceAccountKind
+  institution  String?
+  accountMask  String(storage: varchar, length: 4)?
+  currency     String(storage: char, length: 3) @default("LKR")
+  active       Boolean @default(true)
+  createdById  Int?
+  createdBy    User? @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt    DateTime @default(now())
+  imports      FinanceStatementImport[]
+  transactions FinanceBankTransaction[]
+
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "finance_account_currency")
+  @@check(expression: sql`code ~ '^[A-Z0-9][A-Z0-9-]{1,31}$'`, name: "finance_account_code")
+  @@check(expression: sql`"accountMask" IS NULL OR "accountMask" ~ '^[0-9]{4}$'`, name: "finance_account_mask")
+}
+
+model FinanceStatementImport {
+  id             Int @id @default(autoincrement())
+  accountId      Int
+  account        FinanceAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  fileName       String
+  fileSha256     String(storage: char, length: 64)
+  fileBytes      Int
+  format         String(storage: varchar, length: 32)
+  currency       String(storage: char, length: 3)
+  rowCount       Int
+  importedCount  Int
+  duplicateCount Int
+  flaggedCount   Int
+  creditTotal    Decimal(precision: 18, scale: 2)
+  debitTotal     Decimal(precision: 18, scale: 2)
+  periodStart    Date
+  periodEnd      Date
+  importedById   Int
+  importedBy     User @relation(fields: [importedById], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now())
+  lines          FinanceStatementLine[]
+  transactions   FinanceBankTransaction[]
+
+  @@unique([accountId, fileSha256])
+  @@index([createdAt])
+  @@check(expression: sql`"fileSha256" ~ '^[0-9a-f]{64}$'`, name: "finance_import_sha256")
+  @@check(expression: sql`"rowCount" > 0 AND "rowCount" = "importedCount" + "duplicateCount"`, name: "finance_import_counts")
+  @@check(expression: sql`"flaggedCount" >= 0 AND "flaggedCount" <= "importedCount"`, name: "finance_import_flagged")
+  @@check(expression: sql`"creditTotal" >= 0 AND "debitTotal" >= 0`, name: "finance_import_totals")
+  @@check(expression: sql`"periodStart" <= "periodEnd"`, name: "finance_import_period")
+}
+
+model FinanceBankTransaction {
+  id              Int @id @default(autoincrement())
+  accountId       Int
+  account         FinanceAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  importId        Int
+  statementImport FinanceStatementImport @relation(fields: [importId], references: [id], onDelete: Restrict)
+  sourceLine      Int
+  bookingDate     Date
+  valueDate       Date?
+  description     String
+  reference       String(storage: varchar, length: 128)?
+  direction       FinanceDirection
+  amount          Decimal(precision: 18, scale: 2)
+  currency        String(storage: char, length: 3)
+  balanceAfter    Decimal(precision: 18, scale: 2)?
+  fingerprint     String(storage: char, length: 64)
+  reviewStatus    FinanceReviewStatus @default(pending)
+  exceptionReason String?
+  version         Int @default(0)
+  createdAt       DateTime @default(now())
+  lines           FinanceStatementLine[]
+  reviews         FinanceTransactionReview[]
+
+  @@unique([accountId, reference])
+  @@index([accountId, bookingDate])
+  @@index([reviewStatus, bookingDate])
+  @@index([accountId, fingerprint])
+  @@index([importId])
+  @@check(expression: sql`amount > 0`, name: "finance_txn_amount_positive")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "finance_txn_currency")
+  @@check(expression: sql`"reviewStatus" <> 'exception' OR "exceptionReason" IS NOT NULL`, name: "finance_txn_exception_reason")
+}
+
+model FinanceStatementLine {
+  id            Int @id @default(autoincrement())
+  importId      Int
+  statementImport FinanceStatementImport @relation(fields: [importId], references: [id], onDelete: Restrict)
+  lineNumber    Int
+  rawText       String
+  outcome       FinanceLineOutcome
+  transactionId Int
+  transaction   FinanceBankTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  @@unique([importId, lineNumber])
+  @@index([transactionId])
+}
+
+model FinanceTransactionReview {
+  id            Int @id @default(autoincrement())
+  transactionId Int
+  transaction   FinanceBankTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  fromStatus    FinanceReviewStatus
+  toStatus      FinanceReviewStatus
+  note          String
+  actorId       Int
+  actor         User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+
+  @@index([transactionId, createdAt])
+}

@@ -80,8 +80,19 @@ function Navigation({
           },
         ]
       : []),
+    ...(employee.permissions.includes('finance.read')
+      ? [
+          {
+            label: 'Finance',
+            url: '/finance',
+            icon: SYSTEM_ICONS.finance,
+            live: true,
+          },
+        ]
+      : []),
     ...KODERNET_SYSTEMS.filter(
-      (sys) => sys.id !== 'identity' && sys.id !== 'licensing',
+      (sys) =>
+        sys.id !== 'identity' && sys.id !== 'licensing' && sys.id !== 'finance',
     ).map((sys) => ({
       label: sys.shortName,
       url: sys.route,

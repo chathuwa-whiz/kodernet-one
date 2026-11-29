@@ -1,0 +1,1579 @@
+[
+  {
+    "id": "table.FinanceAccount",
+    "label": "Create table \"FinanceAccount\"",
+    "summary": "Creates table \"FinanceAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "FinanceAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FinanceAccount\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceAccount\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"FinanceAccount\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FinanceAccount\"",
+        "sql": "CREATE TABLE \"public\".\"FinanceAccount\" (\n  \"accountMask\" character varying(4),\n  \"active\" bool DEFAULT true NOT NULL,\n  \"code\" character varying(32) NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" int4,\n  \"currency\" character(3) DEFAULT 'LKR' NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"institution\" text,\n  \"kind\" text NOT NULL,\n  \"name\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"FinanceAccount_kind_check_02bb31d5\" CHECK (\"kind\" IN ('bank', 'payment_gateway', 'cash')),\n  CONSTRAINT \"finance_account_code_9b8d009b\" CHECK (code ~ '^[A-Z0-9][A-Z0-9-]{1,31}$'),\n  CONSTRAINT \"finance_account_currency_c6d8a335\" CHECK (currency ~ '^[A-Z]{3}$'),\n  CONSTRAINT \"finance_account_mask_351f70a1\" CHECK (\"accountMask\" IS NULL OR \"accountMask\" ~ '^[0-9]{4}$')\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FinanceAccount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceAccount\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"FinanceAccount\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.FinanceBankTransaction",
+    "label": "Create table \"FinanceBankTransaction\"",
+    "summary": "Creates table \"FinanceBankTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "FinanceBankTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FinanceBankTransaction\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceBankTransaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"FinanceBankTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FinanceBankTransaction\"",
+        "sql": "CREATE TABLE \"public\".\"FinanceBankTransaction\" (\n  \"accountId\" int4 NOT NULL,\n  \"amount\" numeric(18,2) NOT NULL,\n  \"balanceAfter\" numeric(18,2),\n  \"bookingDate\" date NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"currency\" character(3) NOT NULL,\n  \"description\" text NOT NULL,\n  \"direction\" text NOT NULL,\n  \"exceptionReason\" text,\n  \"fingerprint\" character(64) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"importId\" int4 NOT NULL,\n  \"reference\" character varying(128),\n  \"reviewStatus\" text DEFAULT 'pending' NOT NULL,\n  \"sourceLine\" int4 NOT NULL,\n  \"valueDate\" date,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"FinanceBankTransaction_direction_check_088e6591\" CHECK (\"direction\" IN ('credit', 'debit')),\n  CONSTRAINT \"FinanceBankTransaction_reviewStatus_check_28488cda\" CHECK (\"reviewStatus\" IN ('pending', 'reviewed', 'exception')),\n  CONSTRAINT \"finance_txn_amount_positive_2612d8b9\" CHECK (amount > 0),\n  CONSTRAINT \"finance_txn_currency_c6d8a335\" CHECK (currency ~ '^[A-Z]{3}$'),\n  CONSTRAINT \"finance_txn_exception_reason_9cc821c2\" CHECK (\"reviewStatus\" <> 'exception' OR \"exceptionReason\" IS NOT NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FinanceBankTransaction\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceBankTransaction\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"FinanceBankTransaction\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.FinanceStatementImport",
+    "label": "Create table \"FinanceStatementImport\"",
+    "summary": "Creates table \"FinanceStatementImport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "FinanceStatementImport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FinanceStatementImport\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementImport\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"FinanceStatementImport\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FinanceStatementImport\"",
+        "sql": "CREATE TABLE \"public\".\"FinanceStatementImport\" (\n  \"accountId\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"creditTotal\" numeric(18,2) NOT NULL,\n  \"currency\" character(3) NOT NULL,\n  \"debitTotal\" numeric(18,2) NOT NULL,\n  \"duplicateCount\" int4 NOT NULL,\n  \"fileBytes\" int4 NOT NULL,\n  \"fileName\" text NOT NULL,\n  \"fileSha256\" character(64) NOT NULL,\n  \"flaggedCount\" int4 NOT NULL,\n  \"format\" character varying(32) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"importedById\" int4 NOT NULL,\n  \"importedCount\" int4 NOT NULL,\n  \"periodEnd\" date NOT NULL,\n  \"periodStart\" date NOT NULL,\n  \"rowCount\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"finance_import_counts_c548c4a4\" CHECK (\"rowCount\" > 0 AND \"rowCount\" = \"importedCount\" + \"duplicateCount\"),\n  CONSTRAINT \"finance_import_flagged_9e899e0a\" CHECK (\"flaggedCount\" >= 0 AND \"flaggedCount\" <= \"importedCount\"),\n  CONSTRAINT \"finance_import_period_3043af53\" CHECK (\"periodStart\" <= \"periodEnd\"),\n  CONSTRAINT \"finance_import_sha256_11f34be2\" CHECK (\"fileSha256\" ~ '^[0-9a-f]{64}$'),\n  CONSTRAINT \"finance_import_totals_4a39321e\" CHECK (\"creditTotal\" >= 0 AND \"debitTotal\" >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FinanceStatementImport\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementImport\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"FinanceStatementImport\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.FinanceStatementLine",
+    "label": "Create table \"FinanceStatementLine\"",
+    "summary": "Creates table \"FinanceStatementLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "FinanceStatementLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FinanceStatementLine\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"FinanceStatementLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FinanceStatementLine\"",
+        "sql": "CREATE TABLE \"public\".\"FinanceStatementLine\" (\n  \"id\" SERIAL NOT NULL,\n  \"importId\" int4 NOT NULL,\n  \"lineNumber\" int4 NOT NULL,\n  \"outcome\" text NOT NULL,\n  \"rawText\" text NOT NULL,\n  \"transactionId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"FinanceStatementLine_outcome_check_3f6af4eb\" CHECK (\"outcome\" IN ('imported', 'duplicate'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FinanceStatementLine\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementLine\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"FinanceStatementLine\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.FinanceTransactionReview",
+    "label": "Create table \"FinanceTransactionReview\"",
+    "summary": "Creates table \"FinanceTransactionReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "FinanceTransactionReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FinanceTransactionReview\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceTransactionReview\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"FinanceTransactionReview\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FinanceTransactionReview\"",
+        "sql": "CREATE TABLE \"public\".\"FinanceTransactionReview\" (\n  \"actorId\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"fromStatus\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"note\" text NOT NULL,\n  \"toStatus\" text NOT NULL,\n  \"transactionId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"FinanceTransactionReview_fromStatus_check_19a3b093\" CHECK (\"fromStatus\" IN ('pending', 'reviewed', 'exception')),\n  CONSTRAINT \"FinanceTransactionReview_toStatus_check_66e53908\" CHECK (\"toStatus\" IN ('pending', 'reviewed', 'exception'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FinanceTransactionReview\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceTransactionReview\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"FinanceTransactionReview\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.FinanceAccount.FinanceAccount_code_key",
+    "label": "Add unique constraint on \"FinanceAccount\" (code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "FinanceAccount_code_key",
+        "table": "FinanceAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"FinanceAccount_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceAccount_code_key",
+          "public",
+          "\"public\".\"FinanceAccount\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"FinanceAccount_code_key\" on \"FinanceAccount\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"FinanceAccount_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceAccount\" ADD CONSTRAINT \"FinanceAccount_code_key\" UNIQUE (\"code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"FinanceAccount_code_key\" exists on (code)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "FinanceAccount_code_key",
+          "public",
+          "\"public\".\"FinanceAccount\"",
+          "u",
+          "[\"code\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.FinanceBankTransaction.FinanceBankTransaction_accountId_reference_key",
+    "label": "Add unique constraint on \"FinanceBankTransaction\" (accountId, reference)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "FinanceBankTransaction_accountId_reference_key",
+        "table": "FinanceBankTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"FinanceBankTransaction_accountId_reference_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceBankTransaction_accountId_reference_key",
+          "public",
+          "\"public\".\"FinanceBankTransaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"FinanceBankTransaction_accountId_reference_key\" on \"FinanceBankTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"FinanceBankTransaction_accountId_reference_key\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceBankTransaction\" ADD CONSTRAINT \"FinanceBankTransaction_accountId_reference_key\" UNIQUE (\"accountId\", \"reference\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"FinanceBankTransaction_accountId_reference_key\" exists on (accountId, reference)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "FinanceBankTransaction_accountId_reference_key",
+          "public",
+          "\"public\".\"FinanceBankTransaction\"",
+          "u",
+          "[\"accountId\",\"reference\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.FinanceStatementImport.FinanceStatementImport_accountId_fileSha256_key",
+    "label": "Add unique constraint on \"FinanceStatementImport\" (accountId, fileSha256)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "FinanceStatementImport_accountId_fileSha256_key",
+        "table": "FinanceStatementImport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"FinanceStatementImport_accountId_fileSha256_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceStatementImport_accountId_fileSha256_key",
+          "public",
+          "\"public\".\"FinanceStatementImport\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"FinanceStatementImport_accountId_fileSha256_key\" on \"FinanceStatementImport\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"FinanceStatementImport_accountId_fileSha256_key\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceStatementImport\" ADD CONSTRAINT \"FinanceStatementImport_accountId_fileSha256_key\" UNIQUE (\"accountId\", \"fileSha256\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"FinanceStatementImport_accountId_fileSha256_key\" exists on (accountId, fileSha256)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "FinanceStatementImport_accountId_fileSha256_key",
+          "public",
+          "\"public\".\"FinanceStatementImport\"",
+          "u",
+          "[\"accountId\",\"fileSha256\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.FinanceStatementLine.FinanceStatementLine_importId_lineNumber_key",
+    "label": "Add unique constraint on \"FinanceStatementLine\" (importId, lineNumber)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "FinanceStatementLine_importId_lineNumber_key",
+        "table": "FinanceStatementLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"FinanceStatementLine_importId_lineNumber_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceStatementLine_importId_lineNumber_key",
+          "public",
+          "\"public\".\"FinanceStatementLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"FinanceStatementLine_importId_lineNumber_key\" on \"FinanceStatementLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"FinanceStatementLine_importId_lineNumber_key\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceStatementLine\" ADD CONSTRAINT \"FinanceStatementLine_importId_lineNumber_key\" UNIQUE (\"importId\", \"lineNumber\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"FinanceStatementLine_importId_lineNumber_key\" exists on (importId, lineNumber)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "FinanceStatementLine_importId_lineNumber_key",
+          "public",
+          "\"public\".\"FinanceStatementLine\"",
+          "u",
+          "[\"importId\",\"lineNumber\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceAccount.FinanceAccount_createdById_idx_8bf640ed",
+    "label": "Create index \"FinanceAccount_createdById_idx_8bf640ed\" on \"FinanceAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceAccount_createdById_idx_8bf640ed",
+        "table": "FinanceAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceAccount_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceAccount_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceAccount_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceAccount_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"FinanceAccount_createdById_idx_8bf640ed\" ON \"public\".\"FinanceAccount\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceAccount_createdById_idx_8bf640ed\" exists on \"FinanceAccount\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceAccount_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceAccount\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceBankTransaction.FinanceBankTransaction_accountId_bookingDate_idx_03866be3",
+    "label": "Create index \"FinanceBankTransaction_accountId_bookingDate_idx_03866be3\" on \"FinanceBankTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceBankTransaction_accountId_bookingDate_idx_03866be3",
+        "table": "FinanceBankTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceBankTransaction_accountId_bookingDate_idx_03866be3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceBankTransaction_accountId_bookingDate_idx_03866be3\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceBankTransaction_accountId_bookingDate_idx_03866be3\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceBankTransaction_accountId_bookingDate_idx_03866be3\"",
+        "sql": "CREATE INDEX \"FinanceBankTransaction_accountId_bookingDate_idx_03866be3\" ON \"public\".\"FinanceBankTransaction\" (\"accountId\", \"bookingDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceBankTransaction_accountId_bookingDate_idx_03866be3\" exists on \"FinanceBankTransaction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceBankTransaction_accountId_bookingDate_idx_03866be3\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceBankTransaction\"",
+          "btree",
+          "[\"accountId\",\"bookingDate\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceBankTransaction.FinanceBankTransaction_accountId_fingerprint_idx_cc474b25",
+    "label": "Create index \"FinanceBankTransaction_accountId_fingerprint_idx_cc474b25\" on \"FinanceBankTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceBankTransaction_accountId_fingerprint_idx_cc474b25",
+        "table": "FinanceBankTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceBankTransaction_accountId_fingerprint_idx_cc474b25\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceBankTransaction_accountId_fingerprint_idx_cc474b25\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceBankTransaction_accountId_fingerprint_idx_cc474b25\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceBankTransaction_accountId_fingerprint_idx_cc474b25\"",
+        "sql": "CREATE INDEX \"FinanceBankTransaction_accountId_fingerprint_idx_cc474b25\" ON \"public\".\"FinanceBankTransaction\" (\"accountId\", \"fingerprint\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceBankTransaction_accountId_fingerprint_idx_cc474b25\" exists on \"FinanceBankTransaction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceBankTransaction_accountId_fingerprint_idx_cc474b25\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceBankTransaction\"",
+          "btree",
+          "[\"accountId\",\"fingerprint\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceBankTransaction.FinanceBankTransaction_accountId_idx_cbfb3085",
+    "label": "Create index \"FinanceBankTransaction_accountId_idx_cbfb3085\" on \"FinanceBankTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceBankTransaction_accountId_idx_cbfb3085",
+        "table": "FinanceBankTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceBankTransaction_accountId_idx_cbfb3085\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceBankTransaction_accountId_idx_cbfb3085\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceBankTransaction_accountId_idx_cbfb3085\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceBankTransaction_accountId_idx_cbfb3085\"",
+        "sql": "CREATE INDEX \"FinanceBankTransaction_accountId_idx_cbfb3085\" ON \"public\".\"FinanceBankTransaction\" (\"accountId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceBankTransaction_accountId_idx_cbfb3085\" exists on \"FinanceBankTransaction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceBankTransaction_accountId_idx_cbfb3085\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceBankTransaction\"",
+          "btree",
+          "[\"accountId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceBankTransaction.FinanceBankTransaction_importId_idx_60e258d5",
+    "label": "Create index \"FinanceBankTransaction_importId_idx_60e258d5\" on \"FinanceBankTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceBankTransaction_importId_idx_60e258d5",
+        "table": "FinanceBankTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceBankTransaction_importId_idx_60e258d5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceBankTransaction_importId_idx_60e258d5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceBankTransaction_importId_idx_60e258d5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceBankTransaction_importId_idx_60e258d5\"",
+        "sql": "CREATE INDEX \"FinanceBankTransaction_importId_idx_60e258d5\" ON \"public\".\"FinanceBankTransaction\" (\"importId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceBankTransaction_importId_idx_60e258d5\" exists on \"FinanceBankTransaction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceBankTransaction_importId_idx_60e258d5\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceBankTransaction\"",
+          "btree",
+          "[\"importId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceBankTransaction.FinanceBankTransaction_reviewStatus_bookingDate_idx_e3899d5b",
+    "label": "Create index \"FinanceBankTransaction_reviewStatus_bookingDate_idx_e3899d5b\" on \"FinanceBankTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceBankTransaction_reviewStatus_bookingDate_idx_e3899d5b",
+        "table": "FinanceBankTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceBankTransaction_reviewStatus_bookingDate_idx_e3899d5b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceBankTransaction_reviewStatus_bookingDate_idx_e3899d5b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceBankTransaction_reviewStatus_bookingDate_idx_e3899d5b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceBankTransaction_reviewStatus_bookingDate_idx_e3899d5b\"",
+        "sql": "CREATE INDEX \"FinanceBankTransaction_reviewStatus_bookingDate_idx_e3899d5b\" ON \"public\".\"FinanceBankTransaction\" (\"reviewStatus\", \"bookingDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceBankTransaction_reviewStatus_bookingDate_idx_e3899d5b\" exists on \"FinanceBankTransaction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceBankTransaction_reviewStatus_bookingDate_idx_e3899d5b\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceBankTransaction\"",
+          "btree",
+          "[\"reviewStatus\",\"bookingDate\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceStatementImport.FinanceStatementImport_accountId_idx_cbfb3085",
+    "label": "Create index \"FinanceStatementImport_accountId_idx_cbfb3085\" on \"FinanceStatementImport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceStatementImport_accountId_idx_cbfb3085",
+        "table": "FinanceStatementImport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceStatementImport_accountId_idx_cbfb3085\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementImport_accountId_idx_cbfb3085\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceStatementImport_accountId_idx_cbfb3085\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceStatementImport_accountId_idx_cbfb3085\"",
+        "sql": "CREATE INDEX \"FinanceStatementImport_accountId_idx_cbfb3085\" ON \"public\".\"FinanceStatementImport\" (\"accountId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceStatementImport_accountId_idx_cbfb3085\" exists on \"FinanceStatementImport\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementImport_accountId_idx_cbfb3085\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceStatementImport\"",
+          "btree",
+          "[\"accountId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceStatementImport.FinanceStatementImport_createdAt_idx_9575dbd7",
+    "label": "Create index \"FinanceStatementImport_createdAt_idx_9575dbd7\" on \"FinanceStatementImport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceStatementImport_createdAt_idx_9575dbd7",
+        "table": "FinanceStatementImport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceStatementImport_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementImport_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceStatementImport_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceStatementImport_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"FinanceStatementImport_createdAt_idx_9575dbd7\" ON \"public\".\"FinanceStatementImport\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceStatementImport_createdAt_idx_9575dbd7\" exists on \"FinanceStatementImport\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementImport_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceStatementImport\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceStatementImport.FinanceStatementImport_importedById_idx_24dd5930",
+    "label": "Create index \"FinanceStatementImport_importedById_idx_24dd5930\" on \"FinanceStatementImport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceStatementImport_importedById_idx_24dd5930",
+        "table": "FinanceStatementImport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceStatementImport_importedById_idx_24dd5930\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementImport_importedById_idx_24dd5930\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceStatementImport_importedById_idx_24dd5930\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceStatementImport_importedById_idx_24dd5930\"",
+        "sql": "CREATE INDEX \"FinanceStatementImport_importedById_idx_24dd5930\" ON \"public\".\"FinanceStatementImport\" (\"importedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceStatementImport_importedById_idx_24dd5930\" exists on \"FinanceStatementImport\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementImport_importedById_idx_24dd5930\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceStatementImport\"",
+          "btree",
+          "[\"importedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceStatementLine.FinanceStatementLine_importId_idx_60e258d5",
+    "label": "Create index \"FinanceStatementLine_importId_idx_60e258d5\" on \"FinanceStatementLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceStatementLine_importId_idx_60e258d5",
+        "table": "FinanceStatementLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceStatementLine_importId_idx_60e258d5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementLine_importId_idx_60e258d5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceStatementLine_importId_idx_60e258d5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceStatementLine_importId_idx_60e258d5\"",
+        "sql": "CREATE INDEX \"FinanceStatementLine_importId_idx_60e258d5\" ON \"public\".\"FinanceStatementLine\" (\"importId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceStatementLine_importId_idx_60e258d5\" exists on \"FinanceStatementLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementLine_importId_idx_60e258d5\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceStatementLine\"",
+          "btree",
+          "[\"importId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceStatementLine.FinanceStatementLine_transactionId_idx_d3180832",
+    "label": "Create index \"FinanceStatementLine_transactionId_idx_d3180832\" on \"FinanceStatementLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceStatementLine_transactionId_idx_d3180832",
+        "table": "FinanceStatementLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceStatementLine_transactionId_idx_d3180832\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementLine_transactionId_idx_d3180832\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceStatementLine_transactionId_idx_d3180832\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceStatementLine_transactionId_idx_d3180832\"",
+        "sql": "CREATE INDEX \"FinanceStatementLine_transactionId_idx_d3180832\" ON \"public\".\"FinanceStatementLine\" (\"transactionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceStatementLine_transactionId_idx_d3180832\" exists on \"FinanceStatementLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceStatementLine_transactionId_idx_d3180832\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceStatementLine\"",
+          "btree",
+          "[\"transactionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceTransactionReview.FinanceTransactionReview_actorId_idx_a58f6b4b",
+    "label": "Create index \"FinanceTransactionReview_actorId_idx_a58f6b4b\" on \"FinanceTransactionReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceTransactionReview_actorId_idx_a58f6b4b",
+        "table": "FinanceTransactionReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceTransactionReview_actorId_idx_a58f6b4b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceTransactionReview_actorId_idx_a58f6b4b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceTransactionReview_actorId_idx_a58f6b4b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceTransactionReview_actorId_idx_a58f6b4b\"",
+        "sql": "CREATE INDEX \"FinanceTransactionReview_actorId_idx_a58f6b4b\" ON \"public\".\"FinanceTransactionReview\" (\"actorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceTransactionReview_actorId_idx_a58f6b4b\" exists on \"FinanceTransactionReview\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceTransactionReview_actorId_idx_a58f6b4b\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceTransactionReview\"",
+          "btree",
+          "[\"actorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceTransactionReview.FinanceTransactionReview_transactionId_createdAt_idx_2b3553d5",
+    "label": "Create index \"FinanceTransactionReview_transactionId_createdAt_idx_2b3553d5\" on \"FinanceTransactionReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceTransactionReview_transactionId_createdAt_idx_2b3553d5",
+        "table": "FinanceTransactionReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceTransactionReview_transactionId_createdAt_idx_2b3553d5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceTransactionReview_transactionId_createdAt_idx_2b3553d5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceTransactionReview_transactionId_createdAt_idx_2b3553d5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceTransactionReview_transactionId_createdAt_idx_2b3553d5\"",
+        "sql": "CREATE INDEX \"FinanceTransactionReview_transactionId_createdAt_idx_2b3553d5\" ON \"public\".\"FinanceTransactionReview\" (\"transactionId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceTransactionReview_transactionId_createdAt_idx_2b3553d5\" exists on \"FinanceTransactionReview\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceTransactionReview_transactionId_createdAt_idx_2b3553d5\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceTransactionReview\"",
+          "btree",
+          "[\"transactionId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceTransactionReview.FinanceTransactionReview_transactionId_idx_d3180832",
+    "label": "Create index \"FinanceTransactionReview_transactionId_idx_d3180832\" on \"FinanceTransactionReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceTransactionReview_transactionId_idx_d3180832",
+        "table": "FinanceTransactionReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceTransactionReview_transactionId_idx_d3180832\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceTransactionReview_transactionId_idx_d3180832\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceTransactionReview_transactionId_idx_d3180832\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceTransactionReview_transactionId_idx_d3180832\"",
+        "sql": "CREATE INDEX \"FinanceTransactionReview_transactionId_idx_d3180832\" ON \"public\".\"FinanceTransactionReview\" (\"transactionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceTransactionReview_transactionId_idx_d3180832\" exists on \"FinanceTransactionReview\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceTransactionReview_transactionId_idx_d3180832\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceTransactionReview\"",
+          "btree",
+          "[\"transactionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceAccount.FinanceAccount_createdById_fkey",
+    "label": "Add foreign key \"FinanceAccount_createdById_fkey\" on \"FinanceAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceAccount_createdById_fkey",
+        "table": "FinanceAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceAccount_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceAccount_createdById_fkey",
+          "public",
+          "\"public\".\"FinanceAccount\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceAccount_createdById_fkey\" on \"FinanceAccount\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceAccount_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceAccount\"\nADD CONSTRAINT \"FinanceAccount_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceAccount_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceAccount_createdById_fkey",
+          "public",
+          "\"public\".\"FinanceAccount\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceBankTransaction.FinanceBankTransaction_accountId_fkey",
+    "label": "Add foreign key \"FinanceBankTransaction_accountId_fkey\" on \"FinanceBankTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceBankTransaction_accountId_fkey",
+        "table": "FinanceBankTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceBankTransaction_accountId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceBankTransaction_accountId_fkey",
+          "public",
+          "\"public\".\"FinanceBankTransaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceBankTransaction_accountId_fkey\" on \"FinanceBankTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceBankTransaction_accountId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceBankTransaction\"\nADD CONSTRAINT \"FinanceBankTransaction_accountId_fkey\"\nFOREIGN KEY (\"accountId\")\nREFERENCES \"public\".\"FinanceAccount\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceBankTransaction_accountId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceBankTransaction_accountId_fkey",
+          "public",
+          "\"public\".\"FinanceBankTransaction\"",
+          "f",
+          "[\"accountId\"]",
+          "\"public\".\"FinanceAccount\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceBankTransaction.FinanceBankTransaction_importId_fkey",
+    "label": "Add foreign key \"FinanceBankTransaction_importId_fkey\" on \"FinanceBankTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceBankTransaction_importId_fkey",
+        "table": "FinanceBankTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceBankTransaction_importId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceBankTransaction_importId_fkey",
+          "public",
+          "\"public\".\"FinanceBankTransaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceBankTransaction_importId_fkey\" on \"FinanceBankTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceBankTransaction_importId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceBankTransaction\"\nADD CONSTRAINT \"FinanceBankTransaction_importId_fkey\"\nFOREIGN KEY (\"importId\")\nREFERENCES \"public\".\"FinanceStatementImport\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceBankTransaction_importId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceBankTransaction_importId_fkey",
+          "public",
+          "\"public\".\"FinanceBankTransaction\"",
+          "f",
+          "[\"importId\"]",
+          "\"public\".\"FinanceStatementImport\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceStatementImport.FinanceStatementImport_accountId_fkey",
+    "label": "Add foreign key \"FinanceStatementImport_accountId_fkey\" on \"FinanceStatementImport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceStatementImport_accountId_fkey",
+        "table": "FinanceStatementImport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceStatementImport_accountId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceStatementImport_accountId_fkey",
+          "public",
+          "\"public\".\"FinanceStatementImport\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceStatementImport_accountId_fkey\" on \"FinanceStatementImport\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceStatementImport_accountId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceStatementImport\"\nADD CONSTRAINT \"FinanceStatementImport_accountId_fkey\"\nFOREIGN KEY (\"accountId\")\nREFERENCES \"public\".\"FinanceAccount\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceStatementImport_accountId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceStatementImport_accountId_fkey",
+          "public",
+          "\"public\".\"FinanceStatementImport\"",
+          "f",
+          "[\"accountId\"]",
+          "\"public\".\"FinanceAccount\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceStatementImport.FinanceStatementImport_importedById_fkey",
+    "label": "Add foreign key \"FinanceStatementImport_importedById_fkey\" on \"FinanceStatementImport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceStatementImport_importedById_fkey",
+        "table": "FinanceStatementImport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceStatementImport_importedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceStatementImport_importedById_fkey",
+          "public",
+          "\"public\".\"FinanceStatementImport\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceStatementImport_importedById_fkey\" on \"FinanceStatementImport\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceStatementImport_importedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceStatementImport\"\nADD CONSTRAINT \"FinanceStatementImport_importedById_fkey\"\nFOREIGN KEY (\"importedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceStatementImport_importedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceStatementImport_importedById_fkey",
+          "public",
+          "\"public\".\"FinanceStatementImport\"",
+          "f",
+          "[\"importedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceStatementLine.FinanceStatementLine_importId_fkey",
+    "label": "Add foreign key \"FinanceStatementLine_importId_fkey\" on \"FinanceStatementLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceStatementLine_importId_fkey",
+        "table": "FinanceStatementLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceStatementLine_importId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceStatementLine_importId_fkey",
+          "public",
+          "\"public\".\"FinanceStatementLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceStatementLine_importId_fkey\" on \"FinanceStatementLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceStatementLine_importId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceStatementLine\"\nADD CONSTRAINT \"FinanceStatementLine_importId_fkey\"\nFOREIGN KEY (\"importId\")\nREFERENCES \"public\".\"FinanceStatementImport\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceStatementLine_importId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceStatementLine_importId_fkey",
+          "public",
+          "\"public\".\"FinanceStatementLine\"",
+          "f",
+          "[\"importId\"]",
+          "\"public\".\"FinanceStatementImport\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceStatementLine.FinanceStatementLine_transactionId_fkey",
+    "label": "Add foreign key \"FinanceStatementLine_transactionId_fkey\" on \"FinanceStatementLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceStatementLine_transactionId_fkey",
+        "table": "FinanceStatementLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceStatementLine_transactionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceStatementLine_transactionId_fkey",
+          "public",
+          "\"public\".\"FinanceStatementLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceStatementLine_transactionId_fkey\" on \"FinanceStatementLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceStatementLine_transactionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceStatementLine\"\nADD CONSTRAINT \"FinanceStatementLine_transactionId_fkey\"\nFOREIGN KEY (\"transactionId\")\nREFERENCES \"public\".\"FinanceBankTransaction\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceStatementLine_transactionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceStatementLine_transactionId_fkey",
+          "public",
+          "\"public\".\"FinanceStatementLine\"",
+          "f",
+          "[\"transactionId\"]",
+          "\"public\".\"FinanceBankTransaction\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceTransactionReview.FinanceTransactionReview_transactionId_fkey",
+    "label": "Add foreign key \"FinanceTransactionReview_transactionId_fkey\" on \"FinanceTransactionReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceTransactionReview_transactionId_fkey",
+        "table": "FinanceTransactionReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceTransactionReview_transactionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceTransactionReview_transactionId_fkey",
+          "public",
+          "\"public\".\"FinanceTransactionReview\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceTransactionReview_transactionId_fkey\" on \"FinanceTransactionReview\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceTransactionReview_transactionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceTransactionReview\"\nADD CONSTRAINT \"FinanceTransactionReview_transactionId_fkey\"\nFOREIGN KEY (\"transactionId\")\nREFERENCES \"public\".\"FinanceBankTransaction\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceTransactionReview_transactionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceTransactionReview_transactionId_fkey",
+          "public",
+          "\"public\".\"FinanceTransactionReview\"",
+          "f",
+          "[\"transactionId\"]",
+          "\"public\".\"FinanceBankTransaction\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceTransactionReview.FinanceTransactionReview_actorId_fkey",
+    "label": "Add foreign key \"FinanceTransactionReview_actorId_fkey\" on \"FinanceTransactionReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceTransactionReview_actorId_fkey",
+        "table": "FinanceTransactionReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceTransactionReview_actorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceTransactionReview_actorId_fkey",
+          "public",
+          "\"public\".\"FinanceTransactionReview\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceTransactionReview_actorId_fkey\" on \"FinanceTransactionReview\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceTransactionReview_actorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceTransactionReview\"\nADD CONSTRAINT \"FinanceTransactionReview_actorId_fkey\"\nFOREIGN KEY (\"actorId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceTransactionReview_actorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceTransactionReview_actorId_fkey",
+          "public",
+          "\"public\".\"FinanceTransactionReview\"",
+          "f",
+          "[\"actorId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]

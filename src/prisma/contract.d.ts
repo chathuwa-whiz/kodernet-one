@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'14c7879d5481dce9b611d3fc9ffe3e0caad99ae39148a341df9b45d37e3a7e14'>;
+  StorageHashBase<'a5e02b89b26896cdcfa089e7576346f4778570dafcfc742eb3e30389002c6955'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -269,7 +269,44 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
   : Encoded;
 type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 
-type FieldTypeOverrides = {};
+type FieldTypeOverrides = {
+  readonly public: {
+    readonly models: {
+      readonly FinanceAccount: {
+        readonly kind: {
+          readonly output: 'bank' | 'payment_gateway' | 'cash';
+          readonly input: 'bank' | 'payment_gateway' | 'cash';
+        };
+      };
+      readonly FinanceBankTransaction: {
+        readonly direction: {
+          readonly output: 'credit' | 'debit';
+          readonly input: 'credit' | 'debit';
+        };
+        readonly reviewStatus: {
+          readonly output: 'pending' | 'reviewed' | 'exception';
+          readonly input: 'pending' | 'reviewed' | 'exception';
+        };
+      };
+      readonly FinanceStatementLine: {
+        readonly outcome: {
+          readonly output: 'imported' | 'duplicate';
+          readonly input: 'imported' | 'duplicate';
+        };
+      };
+      readonly FinanceTransactionReview: {
+        readonly fromStatus: {
+          readonly output: 'pending' | 'reviewed' | 'exception';
+          readonly input: 'pending' | 'reviewed' | 'exception';
+        };
+        readonly toStatus: {
+          readonly output: 'pending' | 'reviewed' | 'exception';
+          readonly input: 'pending' | 'reviewed' | 'exception';
+        };
+      };
+    };
+  };
+};
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
   CodecTypes,
@@ -286,7 +323,42 @@ export type FieldInputTypes = FieldTypesFromDomain<
   'input',
   ContractBase['storage']['namespaces']
 >;
-type ColumnTypeOverrides = {};
+type ColumnTypeOverrides = {
+  readonly public: {
+    readonly FinanceAccount: {
+      readonly kind: {
+        readonly output: 'bank' | 'payment_gateway' | 'cash';
+        readonly input: 'bank' | 'payment_gateway' | 'cash';
+      };
+    };
+    readonly FinanceBankTransaction: {
+      readonly direction: {
+        readonly output: 'credit' | 'debit';
+        readonly input: 'credit' | 'debit';
+      };
+      readonly reviewStatus: {
+        readonly output: 'pending' | 'reviewed' | 'exception';
+        readonly input: 'pending' | 'reviewed' | 'exception';
+      };
+    };
+    readonly FinanceStatementLine: {
+      readonly outcome: {
+        readonly output: 'imported' | 'duplicate';
+        readonly input: 'imported' | 'duplicate';
+      };
+    };
+    readonly FinanceTransactionReview: {
+      readonly fromStatus: {
+        readonly output: 'pending' | 'reviewed' | 'exception';
+        readonly input: 'pending' | 'reviewed' | 'exception';
+      };
+      readonly toStatus: {
+        readonly output: 'pending' | 'reviewed' | 'exception';
+        readonly input: 'pending' | 'reviewed' | 'exception';
+      };
+    };
+  };
+};
 export type StorageColumnTypes = ColumnTypesFromStorage<
   ContractBase['storage'],
   CodecTypes,
@@ -335,6 +407,93 @@ export namespace Models {
     userId: FieldOutputTypes['public']['ExternalIdentity']['userId'];
     user: public_User;
     readonly [RelationKeys]?: 'user';
+  };
+  export type public_FinanceAccount = {
+    accountMask: FieldOutputTypes['public']['FinanceAccount']['accountMask'];
+    active: FieldOutputTypes['public']['FinanceAccount']['active'];
+    code: FieldOutputTypes['public']['FinanceAccount']['code'];
+    createdAt: FieldOutputTypes['public']['FinanceAccount']['createdAt'];
+    createdById: FieldOutputTypes['public']['FinanceAccount']['createdById'];
+    currency: FieldOutputTypes['public']['FinanceAccount']['currency'];
+    id: FieldOutputTypes['public']['FinanceAccount']['id'];
+    institution: FieldOutputTypes['public']['FinanceAccount']['institution'];
+    kind: FieldOutputTypes['public']['FinanceAccount']['kind'];
+    name: FieldOutputTypes['public']['FinanceAccount']['name'];
+    createdBy: public_User | null;
+    imports: public_FinanceStatementImport[];
+    transactions: public_FinanceBankTransaction[];
+    readonly [RelationKeys]?: 'createdBy' | 'imports' | 'transactions';
+  };
+  export type public_FinanceBankTransaction = {
+    accountId: FieldOutputTypes['public']['FinanceBankTransaction']['accountId'];
+    amount: FieldOutputTypes['public']['FinanceBankTransaction']['amount'];
+    balanceAfter: FieldOutputTypes['public']['FinanceBankTransaction']['balanceAfter'];
+    bookingDate: FieldOutputTypes['public']['FinanceBankTransaction']['bookingDate'];
+    createdAt: FieldOutputTypes['public']['FinanceBankTransaction']['createdAt'];
+    currency: FieldOutputTypes['public']['FinanceBankTransaction']['currency'];
+    description: FieldOutputTypes['public']['FinanceBankTransaction']['description'];
+    direction: FieldOutputTypes['public']['FinanceBankTransaction']['direction'];
+    exceptionReason: FieldOutputTypes['public']['FinanceBankTransaction']['exceptionReason'];
+    fingerprint: FieldOutputTypes['public']['FinanceBankTransaction']['fingerprint'];
+    id: FieldOutputTypes['public']['FinanceBankTransaction']['id'];
+    importId: FieldOutputTypes['public']['FinanceBankTransaction']['importId'];
+    reference: FieldOutputTypes['public']['FinanceBankTransaction']['reference'];
+    reviewStatus: FieldOutputTypes['public']['FinanceBankTransaction']['reviewStatus'];
+    sourceLine: FieldOutputTypes['public']['FinanceBankTransaction']['sourceLine'];
+    valueDate: FieldOutputTypes['public']['FinanceBankTransaction']['valueDate'];
+    version: FieldOutputTypes['public']['FinanceBankTransaction']['version'];
+    account: public_FinanceAccount;
+    lines: public_FinanceStatementLine[];
+    reviews: public_FinanceTransactionReview[];
+    statementImport: public_FinanceStatementImport;
+    readonly [RelationKeys]?: 'account' | 'lines' | 'reviews' | 'statementImport';
+  };
+  export type public_FinanceStatementImport = {
+    accountId: FieldOutputTypes['public']['FinanceStatementImport']['accountId'];
+    createdAt: FieldOutputTypes['public']['FinanceStatementImport']['createdAt'];
+    creditTotal: FieldOutputTypes['public']['FinanceStatementImport']['creditTotal'];
+    currency: FieldOutputTypes['public']['FinanceStatementImport']['currency'];
+    debitTotal: FieldOutputTypes['public']['FinanceStatementImport']['debitTotal'];
+    duplicateCount: FieldOutputTypes['public']['FinanceStatementImport']['duplicateCount'];
+    fileBytes: FieldOutputTypes['public']['FinanceStatementImport']['fileBytes'];
+    fileName: FieldOutputTypes['public']['FinanceStatementImport']['fileName'];
+    fileSha256: FieldOutputTypes['public']['FinanceStatementImport']['fileSha256'];
+    flaggedCount: FieldOutputTypes['public']['FinanceStatementImport']['flaggedCount'];
+    format: FieldOutputTypes['public']['FinanceStatementImport']['format'];
+    id: FieldOutputTypes['public']['FinanceStatementImport']['id'];
+    importedById: FieldOutputTypes['public']['FinanceStatementImport']['importedById'];
+    importedCount: FieldOutputTypes['public']['FinanceStatementImport']['importedCount'];
+    periodEnd: FieldOutputTypes['public']['FinanceStatementImport']['periodEnd'];
+    periodStart: FieldOutputTypes['public']['FinanceStatementImport']['periodStart'];
+    rowCount: FieldOutputTypes['public']['FinanceStatementImport']['rowCount'];
+    account: public_FinanceAccount;
+    importedBy: public_User;
+    lines: public_FinanceStatementLine[];
+    transactions: public_FinanceBankTransaction[];
+    readonly [RelationKeys]?: 'account' | 'importedBy' | 'lines' | 'transactions';
+  };
+  export type public_FinanceStatementLine = {
+    id: FieldOutputTypes['public']['FinanceStatementLine']['id'];
+    importId: FieldOutputTypes['public']['FinanceStatementLine']['importId'];
+    lineNumber: FieldOutputTypes['public']['FinanceStatementLine']['lineNumber'];
+    outcome: FieldOutputTypes['public']['FinanceStatementLine']['outcome'];
+    rawText: FieldOutputTypes['public']['FinanceStatementLine']['rawText'];
+    transactionId: FieldOutputTypes['public']['FinanceStatementLine']['transactionId'];
+    statementImport: public_FinanceStatementImport;
+    transaction: public_FinanceBankTransaction;
+    readonly [RelationKeys]?: 'statementImport' | 'transaction';
+  };
+  export type public_FinanceTransactionReview = {
+    actorId: FieldOutputTypes['public']['FinanceTransactionReview']['actorId'];
+    createdAt: FieldOutputTypes['public']['FinanceTransactionReview']['createdAt'];
+    fromStatus: FieldOutputTypes['public']['FinanceTransactionReview']['fromStatus'];
+    id: FieldOutputTypes['public']['FinanceTransactionReview']['id'];
+    note: FieldOutputTypes['public']['FinanceTransactionReview']['note'];
+    toStatus: FieldOutputTypes['public']['FinanceTransactionReview']['toStatus'];
+    transactionId: FieldOutputTypes['public']['FinanceTransactionReview']['transactionId'];
+    actor: public_User;
+    transaction: public_FinanceBankTransaction;
+    readonly [RelationKeys]?: 'actor' | 'transaction';
   };
   export type public_Permission = {
     key: FieldOutputTypes['public']['Permission']['key'];
@@ -526,6 +685,11 @@ export declare const models: {
     Department: Models.public_Department;
     Employee: Models.public_Employee;
     ExternalIdentity: Models.public_ExternalIdentity;
+    FinanceAccount: Models.public_FinanceAccount;
+    FinanceBankTransaction: Models.public_FinanceBankTransaction;
+    FinanceStatementImport: Models.public_FinanceStatementImport;
+    FinanceStatementLine: Models.public_FinanceStatementLine;
+    FinanceTransactionReview: Models.public_FinanceTransactionReview;
     Permission: Models.public_Permission;
     PosDailyStat: Models.public_PosDailyStat;
     PosDeviceBranch: Models.public_PosDeviceBranch;
@@ -783,6 +947,647 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ExternalIdentity';
                     readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly FinanceAccount: {
+              columns: {
+                readonly accountMask: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 4 };
+                  readonly many: false;
+                };
+                readonly active: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly code: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 32 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'pg/char';
+                  readonly codecId: 'sql/char@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/char@1', 'LKR'>;
+                  };
+                  readonly typeParams: { readonly length: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly institution: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['code'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'FinanceAccount_createdById_idx_8bf640ed';
+                  readonly prefix: 'FinanceAccount_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceAccount';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly FinanceBankTransaction: {
+              columns: {
+                readonly accountId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly amount: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly balanceAfter: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly bookingDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'pg/char';
+                  readonly codecId: 'sql/char@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly direction: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly exceptionReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly fingerprint: {
+                  readonly dataType: 'pg/char';
+                  readonly codecId: 'sql/char@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 64 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly importId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reference: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 128 };
+                  readonly many: false;
+                };
+                readonly reviewStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
+                  };
+                  readonly many: false;
+                };
+                readonly sourceLine: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly valueDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['accountId', 'reference'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'FinanceBankTransaction_accountId_bookingDate_idx_03866be3';
+                  readonly prefix: 'FinanceBankTransaction_accountId_bookingDate_idx';
+                  readonly columns: readonly ['accountId', 'bookingDate'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'FinanceBankTransaction_accountId_fingerprint_idx_cc474b25';
+                  readonly prefix: 'FinanceBankTransaction_accountId_fingerprint_idx';
+                  readonly columns: readonly ['accountId', 'fingerprint'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'FinanceBankTransaction_accountId_idx_cbfb3085';
+                  readonly prefix: 'FinanceBankTransaction_accountId_idx';
+                  readonly columns: readonly ['accountId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'FinanceBankTransaction_importId_idx_60e258d5';
+                  readonly prefix: 'FinanceBankTransaction_importId_idx';
+                  readonly columns: readonly ['importId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'FinanceBankTransaction_reviewStatus_bookingDate_idx_e3899d5b';
+                  readonly prefix: 'FinanceBankTransaction_reviewStatus_bookingDate_idx';
+                  readonly columns: readonly ['reviewStatus', 'bookingDate'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceBankTransaction';
+                    readonly columns: readonly ['accountId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceAccount';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceBankTransaction';
+                    readonly columns: readonly ['importId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceStatementImport';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly FinanceStatementImport: {
+              columns: {
+                readonly accountId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly creditTotal: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'pg/char';
+                  readonly codecId: 'sql/char@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 3 };
+                  readonly many: false;
+                };
+                readonly debitTotal: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly duplicateCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fileBytes: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fileName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fileSha256: {
+                  readonly dataType: 'pg/char';
+                  readonly codecId: 'sql/char@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 64 };
+                  readonly many: false;
+                };
+                readonly flaggedCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly format: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 32 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly importedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly importedCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly periodEnd: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly periodStart: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly rowCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['accountId', 'fileSha256'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'FinanceStatementImport_accountId_idx_cbfb3085';
+                  readonly prefix: 'FinanceStatementImport_accountId_idx';
+                  readonly columns: readonly ['accountId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'FinanceStatementImport_createdAt_idx_9575dbd7';
+                  readonly prefix: 'FinanceStatementImport_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'FinanceStatementImport_importedById_idx_24dd5930';
+                  readonly prefix: 'FinanceStatementImport_importedById_idx';
+                  readonly columns: readonly ['importedById'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceStatementImport';
+                    readonly columns: readonly ['accountId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceAccount';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceStatementImport';
+                    readonly columns: readonly ['importedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly FinanceStatementLine: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly importId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly lineNumber: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly outcome: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly rawText: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly transactionId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['importId', 'lineNumber'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'FinanceStatementLine_importId_idx_60e258d5';
+                  readonly prefix: 'FinanceStatementLine_importId_idx';
+                  readonly columns: readonly ['importId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'FinanceStatementLine_transactionId_idx_d3180832';
+                  readonly prefix: 'FinanceStatementLine_transactionId_idx';
+                  readonly columns: readonly ['transactionId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceStatementLine';
+                    readonly columns: readonly ['importId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceStatementImport';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceStatementLine';
+                    readonly columns: readonly ['transactionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceBankTransaction';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly FinanceTransactionReview: {
+              columns: {
+                readonly actorId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly fromStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly note: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly toStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly transactionId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'FinanceTransactionReview_actorId_idx_a58f6b4b';
+                  readonly prefix: 'FinanceTransactionReview_actorId_idx';
+                  readonly columns: readonly ['actorId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'FinanceTransactionReview_transactionId_createdAt_idx_2b3553d5';
+                  readonly prefix: 'FinanceTransactionReview_transactionId_createdAt_idx';
+                  readonly columns: readonly ['transactionId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'FinanceTransactionReview_transactionId_idx_d3180832';
+                  readonly prefix: 'FinanceTransactionReview_transactionId_idx';
+                  readonly columns: readonly ['transactionId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceTransactionReview';
+                    readonly columns: readonly ['transactionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceBankTransaction';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'FinanceTransactionReview';
+                    readonly columns: readonly ['actorId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -2048,6 +2853,24 @@ type ContractBase = Omit<
               ];
             };
           };
+          readonly valueSet: {
+            readonly FinanceAccountKind: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['bank', 'payment_gateway', 'cash'];
+            };
+            readonly FinanceDirection: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['credit', 'debit'];
+            };
+            readonly FinanceLineOutcome: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['imported', 'duplicate'];
+            };
+            readonly FinanceReviewStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['pending', 'reviewed', 'exception'];
+            };
+          };
         };
       };
     };
@@ -2067,6 +2890,26 @@ type ContractBase = Omit<
     readonly ExternalIdentity: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ExternalIdentity';
+    };
+    readonly FinanceAccount: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FinanceAccount';
+    };
+    readonly FinanceBankTransaction: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FinanceBankTransaction';
+    };
+    readonly FinanceStatementImport: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FinanceStatementImport';
+    };
+    readonly FinanceStatementLine: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FinanceStatementLine';
+    };
+    readonly FinanceTransactionReview: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'FinanceTransactionReview';
     };
     readonly Permission: {
       readonly namespace: 'public' & NamespaceId;
@@ -2293,6 +3136,584 @@ type ContractBase = Omit<
                 readonly issuer: { readonly column: 'issuer' };
                 readonly subject: { readonly column: 'subject' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly FinanceAccount: {
+            readonly fields: {
+              readonly accountMask: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 4 };
+                };
+              };
+              readonly active: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly code: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 32 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/char@1';
+                  readonly typeParams: { readonly length: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly institution: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly createdBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly imports: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FinanceStatementImport';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['accountId'];
+                };
+              };
+              readonly transactions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FinanceBankTransaction';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['accountId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'FinanceAccount';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly accountMask: { readonly column: 'accountMask' };
+                readonly active: { readonly column: 'active' };
+                readonly code: { readonly column: 'code' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly currency: { readonly column: 'currency' };
+                readonly id: { readonly column: 'id' };
+                readonly institution: { readonly column: 'institution' };
+                readonly kind: { readonly column: 'kind' };
+                readonly name: { readonly column: 'name' };
+              };
+            };
+          };
+          readonly FinanceBankTransaction: {
+            readonly fields: {
+              readonly accountId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                };
+              };
+              readonly balanceAfter: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                };
+              };
+              readonly bookingDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/char@1';
+                  readonly typeParams: { readonly length: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly direction: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly exceptionReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fingerprint: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/char@1';
+                  readonly typeParams: { readonly length: 64 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly importId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly reference: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 128 };
+                };
+              };
+              readonly reviewStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceLine: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly valueDate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly account: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FinanceAccount';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['accountId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly lines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FinanceStatementLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['transactionId'];
+                };
+              };
+              readonly reviews: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FinanceTransactionReview';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['transactionId'];
+                };
+              };
+              readonly statementImport: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FinanceStatementImport';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['importId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'FinanceBankTransaction';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly accountId: { readonly column: 'accountId' };
+                readonly amount: { readonly column: 'amount' };
+                readonly balanceAfter: { readonly column: 'balanceAfter' };
+                readonly bookingDate: { readonly column: 'bookingDate' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
+                readonly description: { readonly column: 'description' };
+                readonly direction: { readonly column: 'direction' };
+                readonly exceptionReason: { readonly column: 'exceptionReason' };
+                readonly fingerprint: { readonly column: 'fingerprint' };
+                readonly id: { readonly column: 'id' };
+                readonly importId: { readonly column: 'importId' };
+                readonly reference: { readonly column: 'reference' };
+                readonly reviewStatus: { readonly column: 'reviewStatus' };
+                readonly sourceLine: { readonly column: 'sourceLine' };
+                readonly valueDate: { readonly column: 'valueDate' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly FinanceStatementImport: {
+            readonly fields: {
+              readonly accountId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly creditTotal: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/char@1';
+                  readonly typeParams: { readonly length: 3 };
+                };
+              };
+              readonly debitTotal: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                };
+              };
+              readonly duplicateCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly fileBytes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly fileName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fileSha256: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/char@1';
+                  readonly typeParams: { readonly length: 64 };
+                };
+              };
+              readonly flaggedCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly format: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 32 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly importedById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly importedCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly periodEnd: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly periodStart: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly rowCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly account: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FinanceAccount';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['accountId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly importedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['importedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly lines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FinanceStatementLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['importId'];
+                };
+              };
+              readonly transactions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FinanceBankTransaction';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['importId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'FinanceStatementImport';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly accountId: { readonly column: 'accountId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly creditTotal: { readonly column: 'creditTotal' };
+                readonly currency: { readonly column: 'currency' };
+                readonly debitTotal: { readonly column: 'debitTotal' };
+                readonly duplicateCount: { readonly column: 'duplicateCount' };
+                readonly fileBytes: { readonly column: 'fileBytes' };
+                readonly fileName: { readonly column: 'fileName' };
+                readonly fileSha256: { readonly column: 'fileSha256' };
+                readonly flaggedCount: { readonly column: 'flaggedCount' };
+                readonly format: { readonly column: 'format' };
+                readonly id: { readonly column: 'id' };
+                readonly importedById: { readonly column: 'importedById' };
+                readonly importedCount: { readonly column: 'importedCount' };
+                readonly periodEnd: { readonly column: 'periodEnd' };
+                readonly periodStart: { readonly column: 'periodStart' };
+                readonly rowCount: { readonly column: 'rowCount' };
+              };
+            };
+          };
+          readonly FinanceStatementLine: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly importId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly lineNumber: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly outcome: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly rawText: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly transactionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly statementImport: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FinanceStatementImport';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['importId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly transaction: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FinanceBankTransaction';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['transactionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'FinanceStatementLine';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly importId: { readonly column: 'importId' };
+                readonly lineNumber: { readonly column: 'lineNumber' };
+                readonly outcome: { readonly column: 'outcome' };
+                readonly rawText: { readonly column: 'rawText' };
+                readonly transactionId: { readonly column: 'transactionId' };
+              };
+            };
+          };
+          readonly FinanceTransactionReview: {
+            readonly fields: {
+              readonly actorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly fromStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly note: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly toStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly transactionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly actor: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['actorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly transaction: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'FinanceBankTransaction';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['transactionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'FinanceTransactionReview';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly actorId: { readonly column: 'actorId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly fromStatus: { readonly column: 'fromStatus' };
+                readonly id: { readonly column: 'id' };
+                readonly note: { readonly column: 'note' };
+                readonly toStatus: { readonly column: 'toStatus' };
+                readonly transactionId: { readonly column: 'transactionId' };
               };
             };
           };
@@ -3413,6 +4834,58 @@ type ContractBase = Omit<
               };
             };
           };
+        };
+        readonly enum: {
+          readonly FinanceAccountKind: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'bank'; readonly value: 'bank' },
+              { readonly name: 'payment_gateway'; readonly value: 'payment_gateway' },
+              { readonly name: 'cash'; readonly value: 'cash' },
+            ];
+          };
+          readonly FinanceDirection: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'credit'; readonly value: 'credit' },
+              { readonly name: 'debit'; readonly value: 'debit' },
+            ];
+          };
+          readonly FinanceLineOutcome: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'imported'; readonly value: 'imported' },
+              { readonly name: 'duplicate'; readonly value: 'duplicate' },
+            ];
+          };
+          readonly FinanceReviewStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'pending'; readonly value: 'pending' },
+              { readonly name: 'reviewed'; readonly value: 'reviewed' },
+              { readonly name: 'exception'; readonly value: 'exception' },
+            ];
+          };
+        };
+        readonly enumMemberTypes?: {
+          readonly FinanceAccountKind: readonly [
+            { readonly name: 'bank'; readonly value: 'bank' },
+            { readonly name: 'payment_gateway'; readonly value: 'payment_gateway' },
+            { readonly name: 'cash'; readonly value: 'cash' },
+          ];
+          readonly FinanceDirection: readonly [
+            { readonly name: 'credit'; readonly value: 'credit' },
+            { readonly name: 'debit'; readonly value: 'debit' },
+          ];
+          readonly FinanceLineOutcome: readonly [
+            { readonly name: 'imported'; readonly value: 'imported' },
+            { readonly name: 'duplicate'; readonly value: 'duplicate' },
+          ];
+          readonly FinanceReviewStatus: readonly [
+            { readonly name: 'pending'; readonly value: 'pending' },
+            { readonly name: 'reviewed'; readonly value: 'reviewed' },
+            { readonly name: 'exception'; readonly value: 'exception' },
+          ];
         };
       };
     };

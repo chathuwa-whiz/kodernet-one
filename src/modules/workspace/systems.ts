@@ -159,15 +159,15 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
     shortName: 'Finance',
     summary: 'Receivables, payments and bank reconciliation.',
     purpose:
-      'Reconciles customer invoices, payment claims, imported Sri Lankan bank statements, allocations, expenses and reversals.',
-    status: 'planned',
-    phase: 'Phase 4',
+      'Records observed funds from imported bank and gateway statements with review and exception handling. Invoices, payment claims, matching and reconciliation follow once Sales is live.',
+    status: 'live',
+    phase: 'Statement import',
     ownerRoles: ['finance', 'management', 'administrator'],
     connectsTo: ['sales', 'customers', 'marketing', 'licensing'],
     safeguards: [
-      'Separates invoiced totals, claimed payments and verified bank receipts.',
-      'Uses exact decimal currency precision (LKR) and immutable posted entries.',
-      'Routes ambiguous statement matches to a reviewed exception queue.',
+      'Keeps observed statement funds separate from invoices, claims and verified collections.',
+      'Stores exact NUMERIC amounts with explicit currency (LKR default) and never rounds input.',
+      'Rejects repeated statement files and routes possible duplicates to an exception queue.',
     ],
     route: '/finance',
   },
@@ -219,6 +219,9 @@ export function hasSystemRoleAccess(
     (employeePermissions.includes('users.read') ||
       employeePermissions.includes('roles.read'))
   ) {
+    return true;
+  }
+  if (system.id === 'finance' && employeePermissions.includes('finance.read')) {
     return true;
   }
   if (

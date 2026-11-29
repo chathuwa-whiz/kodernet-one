@@ -18,17 +18,21 @@ The project is also a learning opportunity: explain significant implementation c
 
 Repository: `chathuwa-whiz/kodernet-one`. The architecture whiteboard is a historical business-design reference: https://www.tldraw.com/f/q_21_L3A-xXxj6AOAuLnU . Its .NET and SQL Server labels are obsolete. Repository code and current explicit requirements take precedence over historical diagrams.
 
-## 2. Verified baseline (2026-11-28)
+## 2. Verified baseline (2026-11-29)
 
 - Next.js 16.4.6 App Router, React 19.3.0, strict TypeScript, npm and `package-lock.json`.
-- Tailwind CSS 4.3.3 through `@tailwindcss/turbopack`, shadcn/ui `base-luma`, Base UI (`@base-ui/react`), Lucide, `cn`, `class-variance-authority` and CSS theme tokens. Do not assume Radix primitives or Tailwind v3 configuration.
+- Tailwind CSS 4.3.3 through `@tailwindcss/turbopack`, shadcn/ui `base-luma`, Base UI (`@base-ui/react`), Lucide, `cn`, `class-variance-authority` and CSS theme tokens in `src/app/globals.css`, with light and dark theme support.
 - PostgreSQL 17 in `compose.yaml`, bound locally to `127.0.0.1:5432`, database `kodernet_one`, named persistent volume. Prisma's local guide requires PostgreSQL 15+.
-- Prisma 8 contract-first runtime: manifest ranges `@prisma/orm-postgres ^8.0.0-rc.25`, `prisma ^8.0.0-rc.36`, `@prisma/cli-engine ^0.10.4`. Legacy `@prisma/client` and `@prisma/adapter-pg` 7.x are also present but are not the active database runtime. Check actual lockfile/installed versions; do not silently switch ORM generations or upgrade prereleases.
-- `next.config.ts` enables `cacheComponents` and `partialPrefetching`; consult installed Next.js documentation for current semantics.
-- `src/prisma/contract.prisma` currently defines only `User` (auto-incrementing integer ID, unique email, nullable name and phone). Do not claim a complete identity model or business schema exists.
-- `migrations/app/20261128T1722_baseline` and `20261128T1723_add_user_phone` exist, with snapshots and a `db` ref. Their presence does not prove that a running database has applied them.
-- `GET /api/health/db` currently queries `db.orm.public.User.all()` and returns connection status. Prefer a bounded, non-sensitive health probe when improving it; do not fetch an entire user table for health checks.
-- `src/app/page.tsx` and root metadata still contain starter content. Authentication, permissions, business modules, and automated test infrastructure are not yet implemented at this baseline. Google Cloud Identity is selected by the owner, not yet wired into the app.
+- Prisma 8 contract-first runtime: manifest ranges `@prisma/orm-postgres ^8.0.0-rc.25`, `prisma ^8.0.0-rc.36`, `@prisma/cli-engine ^0.10.4`. Legacy `@prisma/client` and `@prisma/adapter-pg` 7.x are also present in manifests but are not the active database runtime. Check actual lockfile/installed versions; do not silently switch ORM generations or upgrade prereleases.
+- `next.config.ts` enables `cacheComponents` and `partialPrefetching`; wrap dynamic Server Component trees calling `connection()`/`cookies()`/`searchParams` in `<Suspense>` and return `Cache-Control: no-store` on uncached API routes.
+- `src/prisma/contract.prisma` currently defines:
+  - Workforce identity & authorization models: `User`, `ExternalIdentity`, `Department`, `Employee`, `Role`, `Permission`, `RolePermission`, `UserRole`, `Session`, `SignInAttempt`, `AuditLog`.
+  - Native POS Licensing & Devices models: `PosLicense`, `PosInstallation`, `PosInstallationStats`, `PosDeviceUser`, `PosDeviceBranch`, `PosDailyStat`, `PosRemoteLog`, `PosDeviceCommand`.
+  - Finance observed-funds models: `FinanceAccount`, `FinanceStatementImport`, `FinanceStatementLine`, `FinanceBankTransaction`, `FinanceTransactionReview` (text enums `FinanceAccountKind`, `FinanceDirection`, `FinanceReviewStatus`, `FinanceLineOutcome`).
+- Migration graph: `20261128T1722_baseline` -> `20261128T1723_add_user_phone` -> `20261128T1815_workforce_identity` -> `20261129T0816_licensing_and_devices` (`14c7879…`) -> `20261129T0927_finance_observed_funds` (head contract hash `a5e02b89b26896cdcfa089e7576346f4778570dafcfc742eb3e30389002c6955`, additive only). The local dev database `kodernet_one` is migrated to `a5e02b8…` and the `db` ref matches it. Always verify target databases via `npx prisma migration status`.
+- `GET /api/health/db` runs a bounded non-sensitive check (`db.orm.public.User.select('id').first()`) with `connection()` and `Cache-Control: no-store`.
+- Google Cloud Identity OIDC (`openid-client` 6.9.1), protected App Router shell, RBAC (`/users`, `/roles`), the native **Licensing & Devices** module (`/licensing`, `/licensing/devices/[machineId]`, and 6 POS HTTP endpoints), and the first **Finance Management** slice (`/finance`: source accounts, CSV statement import, review/exception queue) are implemented. Planned business modules (`customers`, `sales`, `products`, `inventory`, `marketing`, `people`, `support`) have authenticated top-level overview pages without synthetic metrics.
+- Automated verification infrastructure is active under `scripts/test-db.mjs` (`npm test`, `npm run test:migration`, `npm run test:e2e`) using ephemeral `kodernet_test_*` PostgreSQL databases, Node's test runner (`node --test`), and Playwright.
 
 Reinspect the current tree, package scripts, contract and nearby files before each task; this baseline will age.
 
@@ -38,27 +42,41 @@ Run from the repository root. Use npm and the existing lockfile. Do not substitu
 
 ```sh
 npm ci
-# Configure local .env first (see below).
+# Configure local .env first (see .env.example).
 docker compose up -d postgres
 docker compose ps
 npm run dev
 npm run lint
 npx tsc --noEmit
 npm run build
+npm test
+npm run test:migration
+# On Windows where Chromium headless binary is absent, pass Chrome channel:
+# $env:PLAYWRIGHT_CHANNEL='chrome'; npm run test:e2e
 ```
 
-Existing database scripts:
+Existing project and database scripts:
 
 | Script | Actual command | Purpose |
 | --- | --- | --- |
-| `npm run db:generate` | `prisma contract emit` | Generate contract artifacts |
+| `npm run db:generate` | `prisma contract emit` | Generate contract artifacts (`contract.json`, `contract.d.ts`) |
 | `npm run db:init` | `prisma db init` | Initialize a new database only, following local docs |
 | `npm run db:plan` | `prisma migration plan` | Plan reviewed migrations from the correct graph origin |
 | `npm run db:migrate` | `prisma db migrate` | Apply reviewed migration path to an explicitly authorized database |
+| `npm run identity:bootstrap` | `node --conditions=react-server --import tsx scripts/bootstrap.ts` | First-administrator enrollment and initial role/permission seed |
+| `npm run identity:repair` | `node --conditions=react-server --import tsx scripts/repair-identity.ts` | Re-link administrator Google subject with audit trail |
+| `npm test` | `node scripts/test-db.mjs integration` | Run `tests/identity.test.ts`, `tests/licensing.test.ts` and `tests/finance.test.ts` on isolated test DBs |
+| `npm run test:migration` | `node scripts/test-db.mjs migration` | Replay incremental migrations & verify contract schema |
+| `npm run test:e2e` | `node scripts/test-db.mjs browser` | Seed fixture DB and run Playwright E2E suite (`tests/browser/workspace.spec.ts`; run `npm run build` first so `next start` serves latest UI) |
 
-Use `npx prisma migration status` and current CLI help/reference before choosing a migration operation. `npm ci` runs the existing `postinstall` (`prisma skills sync || exit 0`); check whether synchronization actually succeeded if relying on it. Never assume a test script exists; inspect `package.json` first. Do not run a production migration, seed, deployment or destructive command without explicit authorization. Do not use `docker compose down -v` to troubleshoot.
+Use `npx prisma migration status` and current CLI help/reference before choosing a migration operation. `npm ci` runs the existing `postinstall` (`prisma skills sync || exit 0`); check whether synchronization actually succeeded if relying on it. Inspect `package.json` before assuming additional scripts. Do not run a production migration, seed, deployment or destructive command without explicit authorization. Do not use `docker compose down -v` to troubleshoot.
 
-Local `.env` requires `POSTGRES_PASSWORD` and `DATABASE_URL`; use a locally chosen password and a URL-encoded connection string targeting `kodernet_one`. Keep secrets outside git. `.gitignore` currently ignores `.env*`; if adding a sanitized `.env.example`, explicitly allow that file and use placeholders only. Authentication and license integration secrets will be added when implemented; document their exact names then. Never expose secrets through `NEXT_PUBLIC_*` or logs.
+Local `.env` (sanitized template committed at `.env.example`; `.gitignore` ignores `.env*` except `!.env.example`) requires:
+- `POSTGRES_PASSWORD` and `DATABASE_URL` (URL-encoded connection string targeting `kodernet_one`)
+- `APP_ORIGIN` (e.g. `http://localhost:3000`)
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
+
+Never commit real credentials or expose secrets through `NEXT_PUBLIC_*` or logs.
 
 ## 4. Prisma 8 — mandatory database workflow
 
@@ -74,32 +92,45 @@ Before any schema, runtime query or migration work, read `.agents/skills/prisma-
 
 ## 5. Application architecture and organization
 
-Current paths: `src/app/` (App Router pages, layouts, route handlers), `src/components/ui/` (shared primitives), `src/lib/` (shared utilities), `src/prisma/` (contract and runtime), `migrations/` (database history), `public/` (static assets). Use the existing `@/*` alias to `src/*`.
-
-Suggested additions when required, not a claim these directories already exist:
+Current paths:
 
 ```text
 src/
   app/
-    (auth)/                # Login and access-denied UI
-    (dashboard)/           # Protected application shell and module pages
-    api/                   # HTTP integrations, callbacks and explicit APIs
-  components/              # Shared layouts, forms and UI primitives
-  modules/                 # Business capabilities, introduced incrementally
-    identity/              # Identity linking, sessions, authorization
-    crm/                   # Customers, contacts, activity
-    sales/                 # Leads, quotes, orders, invoices
-    catalog/               # Products, bundles, price history
-    inventory/             # Purchasing, stock and reservations
-    marketing/             # Campaigns, costs, attribution
-    people/                # Employee management and performance
-    finance/               # Finance management and receivables
-    licensing/             # License service adapter and mappings
-    support/               # Tickets, installation, warranty
-  lib/                     # Small genuinely shared helpers
-  prisma/                  # Existing Prisma 8 files
-  server/                  # Shared server-only infrastructure if needed
+    (auth)/                     # /sign-in and /access-denied UI
+    (dashboard)/                # Protected shell routes (all top-level URLs):
+      dashboard/                # Control center & live workspace readiness
+      users/, roles/            # Workforce directory & permission matrix
+      licensing/                # Licensing & Devices console + /licensing/devices/[machineId]
+      finance/                  # Observed funds: source accounts, statement import, review queue
+      customers/, sales/, products/, inventory/, marketing/, people/, support/
+    api/
+      auth/google/{start,callback}/, auth/logout/, health/db/
+      register/, activate/, validate/, heartbeat/, commands/ack/, logs/   # POS wire protocol
+  components/
+    administration/             # Users control center UI
+    dashboard/                  # Control center, readiness strip, Colombo formatters, activity
+    licensing/                  # Licensing console, device detail, command composer, key inspector
+    finance/                    # Finance workspace, import/review/account forms, LKR & Colombo formatters
+    shell/                      # Unified Workspace sidebar, AppSwitcher, CommandPalette, theme toggle
+    workspace/                  # System icons & shared SystemModuleOverview scaffold
+    ui/                         # shadcn base-luma / @base-ui/react primitives
+  modules/
+    identity/                   # Implemented: OIDC auth, sessions, RBAC, audit, bootstrap/repair
+    licensing/                  # Implemented: keygen, POS protocol handlers, licensing service & actions
+    finance/                    # Implemented (first slice): exact money, CSV statement import, review workflow
+    workspace/                  # Ecosystem system definitions & role access mapping
+    # Planned business modules (not yet implemented):
+    # crm/, sales/, catalog/, inventory/, marketing/, people/, support/
+  lib/                          # Small genuinely shared helpers
+  prisma/                       # Existing Prisma 8 contract & runtime (db.ts)
+scripts/                        # CLI bootstrap, identity repair, isolated Postgres test runner
+tests/                          # identity.test.ts, licensing.test.ts, finance.test.ts, Playwright browser/ tests
+migrations/                     # Contract snapshots and migration packages
+public/                         # Static assets
 ```
+
+Use the existing `@/*` alias to `src/*`. All workspace modules use clean top-level routes (`/dashboard`, `/users`, `/roles`, `/licensing`, `/customers`, `/sales`, `/products`, `/inventory`, `/marketing`, `/people`, `/finance`, `/support`) inside one unified navigation list — do not divide navigation into separate `Administration` vs `Connected systems` sections or re-introduce `?system=` query-param routing.
 
 Within modules, separate validation/DTOs, use cases, domain rules and server-only persistence/adapters as complexity warrants. Use small cohesive functions; no mandatory empty layers or giant generic repository. Keep UI thin and business invariants independent of components. Reuse module services from Server Components, Server Actions and Route Handlers; never make an unnecessary HTTP call from the server to itself. Keep cross-module writes behind explicit use cases and transactional boundaries, not arbitrary mutations of another module's tables. Prefer explicit module interfaces and domain events/outbox where reliability requires them.
 
@@ -107,17 +138,15 @@ Server Components by default; use `'use client'` only for necessary interactivit
 
 Prefer explicit typed input/output contracts, runtime validation at trust boundaries, bounded pagination/filtering, stable sorting, standard HTTP statuses, sanitized error responses and correlation IDs. Check compatibility before introducing libraries; do not add paid infrastructure or redundant frameworks without approval.
 
-## 6. Google Cloud Identity and authorization (target design)
+## 6. Google Cloud Identity and authorization (implemented baseline)
 
-Use company-managed `@kodernet.com` Google Cloud Identity accounts for workforce sign-in, with the free tier as the cost target. This is an identity provider, not an application role database or Gmail hosting service. Do not add password-based login, public signup, a paid identity service, or a second provider unless requested.
+Company-managed `@kodernet.com` Google Cloud Identity accounts power workforce sign-in (`openid-client` 6.9.1), with the free tier as the cost target. Google Cloud Identity is the authentication provider, not an application role database or Gmail hosting service. Do not add password-based login, public signup, a paid identity service, or a second provider unless requested.
 
-- Create an organization-owned Google OAuth web client with Internal audience where available; configure exact development/production redirect URIs after selecting the authentication library. Request only `openid`, `email`, `profile` initially. Require MFA through the Google admin policy. Never infer a user's MFA status solely from having a Google login.
-- Use a maintained compatible OAuth/OIDC library; Auth.js is a candidate, not an installed or selected dependency. Verify compatibility with Next.js 16.4.6 and Prisma 8 before adopting it. Do not assume the standard Auth.js Prisma adapter supports the contract-first runtime. Prefer a compatible/custom persistence adapter if needed, using the library's documented session contract; do not implement token cryptography from scratch.
-- On the server validate token signature, issuer, audience, expiration and relevant nonce; use authorization code flow with state and PKCE as supported. Require verified email and signed `hd = kodernet.com`. A request-side `hd` hint or email suffix alone is not authorization. Use stable provider issuer + `sub` for account linking, not mutable email alone.
-- Only explicitly approved, active staff may log in. No automatic privileged account provisioning for everyone in the domain. Define safe first-admin bootstrap, approved onboarding and controlled account linking; prevent account takeover from reused/changed emails. Keep local identity and employee profiles distinct, linked explicitly.
-- Use secure HttpOnly cookies, appropriate SameSite/Secure flags, bounded session lifetime and server-side revocation or equivalent verified session invalidation. Check active status and current permissions at protected server entry points; invalidate existing sessions when offboarding or changing critical access. Google suspension alone is not a guarantee that local sessions immediately expire.
-- Implement deny-by-default granular role/permission checks and resource-level scope. Enforce in every protected query, mutation, action, route and job. Restrict finance, HR, license secrets and device control independently. Audit privilege changes, onboarding/offboarding, approvals and sensitive operations. Never use client-supplied role claims as authority.
-- Suggested roles: Owner/Admin, Sales Manager/Executive, Marketing Manager, Finance Officer, Product/Inventory Manager, Support Technician, HR Manager, Read-only Auditor. Separate duties for high-risk operations; confirm actual staffing and approval thresholds with the owner. Employee performance is not an authorization role.
+- OAuth / OIDC implementation (`src/modules/identity/google.ts`, `src/app/api/auth/google/*`): authorization code flow requesting `openid`, `email`, `profile`, single-use database-backed `SignInAttempt` (`state`, `nonce`, PKCE `verifier`), strict validation of issuer, audience, expiration, nonce, verified email, and signed `hd = kodernet.com`. Never infer MFA status solely from having a Google login; enforce MFA in Google Workspace policy.
+- Only explicitly approved, active employees linked by immutable provider `(issuer, subject)` in `ExternalIdentity` may obtain a session (`store.ts`). Bootstrap first admin via `npm run identity:bootstrap`; repair changed subjects safely via `npm run identity:repair`.
+- Sessions (`Session` table) store SHA-256 hex digests of random 32-byte tokens in HttpOnly SameSite cookies (`sessionSeconds = 8h`). Updating access, role membership, or role permissions revokes affected active sessions in PostgreSQL immediately.
+- Deny-by-default authorization (`src/modules/identity/policy.ts`, `store.ts`): `permissions` declares granular keys (`users.read`, `users.approve`, `users.suspend`, `roles.read`, `roles.assign`, `roles.manage`, `licensing.read`, `licensing.manage`, `devices.command`, `finance.read`, `finance.manage` (source accounts), `finance.import` (statement files), `finance.review` (review/exception status)). Verified active holders of the `administrator` role receive all declared permissions automatically; all other roles require explicit `RolePermission` grants. Enforced server-side in every `requireEmployee(...)` page/RSC entry point and every transaction-scoped action/service (`authorize(...)`). All access and privilege mutations write to `AuditLog`.
+- Suggested/seeded operational roles (`initialRoles` in `policy.ts`): `administrator`, `management`, `sales`, `marketing`, `finance`, `product`, `inventory`, `hr`, `support`, plus custom roles created through `/roles`. Never trust client-supplied role claims as authority.
 
 Reference: https://developers.google.com/identity/openid-connect/openid-connect and https://support.google.com/cloud/answer/15549945 . The owner's Admin Console screenshot confirms access to administration, not that OAuth credentials, domain verification, MFA enforcement or the free subscription have been verified.
 
@@ -132,7 +161,7 @@ Reference: https://developers.google.com/identity/openid-connect/openid-connect 
 | Marketing | Online/offline campaigns, content and tasks, budgets, expenses, referrals, QR/UTM attribution, leads, conversion and ROI. Record attribution model; distinguish measured revenue from estimates; begin with manual imports rather than requiring paid APIs. |
 | Employee / performance | Profiles, departments, tasks, attendance/leave, goals, work logs, role-specific metrics, reviews, incentives and appeals. Use transparent, quality-aware measures and human review; avoid covert monitoring or simplistic activity rankings. Restrict HR data. |
 | Finance Management | Invoices/receivables, claimed payments, verified collections, bank statement imports, matching, exceptions, expenses, refunds and later journal entries. Separate observed funds from claims; preserve audit history. |
-| Licensing / devices | Read-only external license mappings, entitlement/expiry/installment status, device health and last heartbeat first; controlled write/provision/renew commands later after security hardening. |
+| Licensing / devices | **Implemented natively**: POS key issuance (`BAKE-XXXX-XXXX-XXXX-XXXX`, masked in SSR/tables, audited on-demand reveal), race-safe activation & `legacy_machine_id` transfer, installment tracking (`6month`/`1year` with auto-upgrade to `lifetime`), unbind/deactivation/delete guards, heartbeat telemetry (`PosInstallationStats`, `PosDeviceUser`, `PosDeviceBranch`, `PosDailyStat`), 30-day remote logs, and atomic remote device commands (`lock`, `unlock`, `message`, `force_sync`, `request_logs`, `extend_trial`, `reset_trial`, `deactivate_license`). |
 | Support / installation | Ticket assignment, installation jobs, warranty, service history, handover and device links. Define SLA and escalation policies, with permissions and audit. |
 | Executive reporting | Consistent metric definitions across departments, date/currency filters, operational vs financial metrics, and authorization-aware drilldowns. No fabricated dashboard figures presented as real. |
 
@@ -151,18 +180,25 @@ Use explicit state transitions and record actor, timestamp and reason. Do not le
 
 | System | Authoritative responsibility |
 | --- | --- |
-| Kodernet One / PostgreSQL | Kodernet company customers, staff, sales, catalog, internal stock, marketing, verified payments, support workflows and external ID mappings. |
-| Existing POS license server / separate PostgreSQL | Activation keys, entitlement, license plans, installment progress, machine binding, installation telemetry and remote commands. |
-| Customer Kodernet POS / Electron + SQLite and optional cloud sync | Each customer business's local sales, inventory, users and other shop operations. |
+| Kodernet One / PostgreSQL | Kodernet company staff, authentication, RBAC, audit logs, native POS licensing (`PosLicense`, `PosInstallation`, telemetry, logs, remote commands), and planned company CRM, sales, catalog, inventory, marketing, finance and support modules. |
+| Customer Kodernet POS (`D:\KODERNET\kodernet-pos2.0-techshop`) / Electron + SQLite | Each customer business's local shop operations, local sales, inventory, users and POS client sync agent. |
+| Legacy standalone POS license server (`D:\KODERNET\pos-license-server`) | **Being retired (superseded)**. Functionalities are migrated natively into Kodernet One while keeping HTTP wire compatibility so deployed POS terminals work without client rewrites during cutover. |
 
-Never merge the databases or access another service's database directly. A shared PostgreSQL technology is not a shared database ownership model. Keep the existing POS and license server operational. Project reference archives (available in the project context, not assumed checked into this repository): `kodernet-pos2.0-techshop-main.zip`, `pos-license-server-main.zip`. Verify actual source/API contracts and deployed version before writing integration code. Do not embed credentials or copy entire external applications into this repo.
+Never merge Kodernet One's company database with customer shop SQLite databases. Customer telemetry stored in Kodernet One is diagnostic/operational telemetry only — keep it clearly separated from Kodernet revenue and financial ledgers. Do not embed secrets or copy external applications into this repo.
 
-Existing license server archive includes `/api/keys/list`, `/api/admin/installations`, `/api/keys/generate`, `/api/keys/extend`, `/api/activate`, `/api/heartbeat`, and device command endpoints. Treat routes and response shapes as version-specific, not a guarantee about production. The archive's `POST /api/keys/extend` increments `installments_paid` and extends entitlement (or converts to lifetime); it is not a monetary ledger and is not safe to retry blindly. Never invoke it simply to record a payment. A verified payment is distinct from a license installment count.
+Implemented POS wire endpoints (backward-compatible CORS `*`, `Cache-Control: no-store`):
+- `POST /api/register`: idempotent `PosInstallation` upsert (hardware specs, app version, trial start, IP).
+- `POST /api/activate`: `FOR UPDATE` transactional key activation (`lifetime`, `6month` = 6 × 30d, `1year` = 12 × 30d), same-machine reinstall verification, `legacy_machine_id` transfer, `409 Conflict` duplicate guard, preserves prior activation/expiry terms when re-activating an unbound key after hardware replacement.
+- `POST /api/validate`: checks `isActive`, machine binding (with `legacy_machine_id` migration), expiry, and remote lock state (`locked`, `lock_reason`).
+- `POST /api/heartbeat`: ingests device health, customer telemetry snapshot, POS users/branches, and daily rollups inside an isolated block so lock status and up to 20 pending commands (`FOR UPDATE SKIP LOCKED`, `pending` -> `delivered`) are always returned even if malformed telemetry fails.
+- `POST /api/commands/ack`: `(id, machineId)` ownership-checked acknowledgement transitioning commands to `'acked'` or `'failed'`.
+- `POST /api/logs`: auto-upserts installation to tolerate out-of-order pushes, validates log levels, caps at 200 entries per batch, and prunes rows older than 30 days periodically.
 
-- Phase 1: authenticated read-only adapter, stable local customer/order to external license/device mappings, minimal device snapshots, freshness timestamps, and explicit reconciliation of ambiguous legacy customer names. No raw activation keys in browser props/logs; use a stable external ID where available, protect unavoidable sensitive references.
-- Phase 2: only after hardening, introduce scoped service credentials, strict device authentication, audited provisioning and idempotency contracts. Use an outbox stored atomically with the business change, durable job claims/leases, bounded exponential backoff, inbox dedupe where applicable, manual exception review, and correlation IDs. A request timeout may conceal a successful external action: reconcile before retrying a non-idempotent command. Never call live remote lock/unlock or provisioning endpoints during development/tests.
-- Customer telemetry is not Kodernet's revenue. Minimize collected fields and retention, restrict access by support need, and redact secrets/PII. Do not replicate customer shop data by default. Device operations with potentially disruptive effects require explicit authorization and audit.
-- Select a durable job execution mechanism appropriate to hosting; do not assume background loops survive serverless Next.js request lifetimes. Start with simple database-backed jobs and an explicitly scheduled runner when needed; no mandatory Redis, Kafka or paid queues.
+Important licensing & finance invariants:
+- `extendLicenseInstallment` (and any UI action extending installments) updates operational POS entitlement (`installmentsPaid` / `expiresAt` / `lifetime` conversion) with `FOR UPDATE` locking, concurrency checks, explicit operator verification reason, and `AuditLog` tracking. It is **not** a verified financial payment or ledger entry.
+- Raw activation keys must never appear in SSR table payloads, URLs, or `AuditLog` text; authorized `licensing.manage` staff reveal keys explicitly on demand (`license.key_revealed` audit) or copy newly generated batches upon creation.
+- Potentially disruptive remote device commands (`lock`, `unlock`, `reset_trial`, `deactivate_license`) require `devices.command` permission, explicit operator reason, confirmation, and audit logging.
+- Operational cutover remaining: export/import any active production records from legacy `pos-license-server` and repoint the POS client license base URL / DNS before shutting down the legacy service. Select durable background jobs when later modules require outbound webhooks/reconciliation without assuming background loops survive serverless Next.js request lifetimes.
 
 ## 10. UI and UX standards
 
@@ -180,16 +216,16 @@ Use real database-derived values; clearly label synthetic/demo data and never le
 - Run relevant lint, TypeScript checks, build and available tests for changes. For schema changes test contract emission and migration path against an explicitly isolated database. For auth/security test unauthorized, wrong-domain, inactive employee and cross-resource access cases. Report exact commands/results and any checks not run; never claim an unexecuted test passed.
 - Use separate local/staging/production environments, least-privilege database roles, backups and tested restoration. Hosting/provider and recovery objectives remain to be decided; do not deploy or incur costs without approval.
 
-## 12. Implementation order and agent working agreement
+## 12. Implementation status, roadmap and agent working agreement
 
-1. Foundation: confirm dev database and Prisma 8 workflow; replace starter UI; implement Google OIDC, approved staff, sessions, roles/permissions, audit and protected shell.
-2. CRM and catalog: customer/contact lifecycle, products, software/hardware/services, bundle builder and price history.
-3. Sales: lead -> quotation -> order -> invoice; define state transitions, pricing, reservations and payment claims.
-4. Finance Management: statement import, dedupe, payment allocation, exact matching, exception review and reporting.
-5. Existing license server read-only integration, customer mapping, device status and support/installations.
-6. Inventory/procurement, marketing, employee goals/tasks/reviews and executive reporting in vertical slices.
-7. Hardened write integration, provisioning, durable jobs, tests, observability and production readiness.
+1. **Completed — Foundation & Identity**: Prisma 8 workflow, unified App Router shell (`/dashboard`, `/users`, `/roles`, flat module routes), Google OIDC + PKCE (`openid-client`), approved active staff gate, SHA-256 session cookies & revocation, RBAC (`policy.ts`), audit logging (`AuditLog`), and Playwright/Node PostgreSQL test harness (`scripts/test-db.mjs`).
+2. **Completed — Native POS Licensing & Devices**: 8 `Pos*` Prisma 8 tables (`20261129T0816_licensing_and_devices`), 6 backward-compatible POS client endpoints, interactive `/licensing` and `/licensing/devices/[machineId]` UI, masked-by-default keys with audited reveal, installment entitlement extensions, remote commands, and full integration + E2E tests (`tests/licensing.test.ts`, `tests/browser/workspace.spec.ts`). Operational cutover/data import from the legacy standalone server remains pending.
+3. **Next — CRM and catalog**: customer/contact lifecycle (`/customers`), products, software/hardware/services (`/products`), bundle builder and price history.
+4. **Sales**: lead -> quotation -> order -> invoice (`/sales`); state transitions, snapshotted pricing, reservations and payment claims.
+5. **Finance Management** — *observed-funds slice started*: `src/modules/finance/` (`money.ts` exact cents, `statement.ts` `kodernet-csv-v1` parser, `service.ts`, `actions.ts`), `/finance` UI and `tests/finance.test.ts`. Defaults in force until confirmed: CSV header columns `date`, `description`, signed `amount` or `credit`/`debit`, optional `reference`/`value_date`/`balance`/`currency`; dates `YYYY-MM-DD` or `DD/MM/YYYY`; max 512 KB and 5,000 rows per file; >2 decimals rejected (never rounded); amounts ≤ 12 integer digits; currency must equal the account currency (no FX); whole file rejected on any invalid row; same file (SHA-256 per account) refused; an already-imported bank reference with identical details is linked as a duplicate line, with different details rejects the file; unreferenced rows identical to an earlier import are imported into the exception queue; account numbers stored as last 4 digits only; no segregation-of-duties rule yet between importer and reviewer. Remaining: invoices/payment claims (after Sales), allocation and exact matching, reconciliation approval, reversals, expenses/refunds, and reporting.
+6. **Support & installations, Inventory/procurement, Marketing, People/HR**: tickets/warranty/installations linked to `PosInstallation` (`/support`), serialized hardware stock (`/inventory`), campaigns/attribution (`/marketing`), and employee HR/goals/reviews (`/people`) in vertical slices.
+7. **Hardening & production readiness**: POS endpoint rate limiting / device auth hardening, durable outbox/scheduled jobs, observability, backups and deployment configuration.
 
-Order is a suggested roadmap, not permission to implement all modules in one change. For each task: inspect relevant code/docs; identify the smallest coherent change; preserve existing user edits and generated instructions; implement end-to-end with validations and permissions; verify; document assumptions, migration impact and remaining risks. Do not perform unrelated refactors, package upgrades, mass formatting, force pushes, destructive database operations, or production actions. Keep architecture decisions in versioned documentation when introduced. Ask for clarification when a business rule materially affects money, employee privacy, access, entitlement or irreversible operations; otherwise use a reasonable reversible default and disclose it.
+Roadmap order guides vertical slices rather than permitting multiple modules in one unrelated change. For each task: inspect relevant code/docs; identify the smallest coherent change; preserve existing user edits and generated instructions; implement end-to-end with validations and permissions; verify; document assumptions, migration impact and remaining risks. Do not perform unrelated refactors, package upgrades, mass formatting, force pushes, destructive database operations, or production actions. Keep architecture decisions in versioned documentation when introduced. Ask for clarification when a business rule materially affects money, employee privacy, access, entitlement or irreversible operations; otherwise use a reasonable reversible default and disclose it.
 
-Unresolved decisions: final authentication library/session persistence, exact staff approval/role matrix, OAuth client configuration, tax/invoice/rounding rules, bank export formats and approval thresholds, product source of truth and stock policy, telemetry retention, license server authentication/idempotency changes, deployment provider and backup targets. Do not claim these are implemented or approved.
+Unresolved decisions: exact non-admin role/permission defaults and approval thresholds, Google Workspace MFA & production OAuth verification, tax/invoice/rounding rules, bank statement import formats, product source of truth and serialized stock policy, legacy `pos-license-server` data migration & cutover window, telemetry retention policy beyond 30-day logs, POS endpoint device auth/rate-limiting hardening, deployment provider and backup targets. Do not claim these are implemented or approved.

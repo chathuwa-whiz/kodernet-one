@@ -613,3 +613,81 @@ test('POS endpoints, licensing control center and device console work across vie
     });
   }
 });
+
+test('finance statement import, duplicate refusal and review work across viewports', async ({
+  page,
+}) => {
+  const shotDir = process.env.SCREENSHOT_DIR;
+  await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await page.goto('/finance');
+  await expect(
+    page.getByRole('heading', { name: 'Finance Management' }),
+  ).toBeVisible();
+  await expect(page.getByText('No source accounts yet.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Add source account' }).click();
+  const accountDialog = page.getByRole('dialog');
+  await accountDialog.getByLabel('Account code').fill('e2e-sampath');
+  await accountDialog.getByLabel('Display name').fill('Synthetic current account');
+  await accountDialog.getByLabel('Last 4 digits').fill('4321');
+  await accountDialog.getByRole('button', { name: 'Create account' }).click();
+  await expect(accountDialog.getByText('Account E2E-SAMPATH created.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  const accounts = page.locator('[data-ui="finance-accounts-table"]');
+  await expect(accounts.getByText('E2E-SAMPATH')).toBeVisible();
+  await expect(accounts.getByText(/••4321/)).toBeVisible();
+
+  // Synthetic statement: day-first dates and split credit/debit columns.
+  const statement = Buffer.from(
+    [
+      'Date,Narration,Reference,Debit,Credit,Balance',
+      '01/11/2026,Synthetic customer transfer,E2E-FT-1,,"2,500.75",2500.75',
+      '02/11/2026,Synthetic bank charge,,40.25,,2460.50',
+    ].join('\r\n'),
+  );
+  const importForm = page.locator('[data-ui="statement-import-form"]');
+  await importForm
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'e2e-nov.csv', mimeType: 'text/csv', buffer: statement });
+  await importForm.getByRole('button', { name: 'Import statement' }).click();
+  await expect(importForm.getByText('Imported 2 rows: 2 new.')).toBeVisible();
+
+  const summary = page.locator('[data-ui="finance-summary"]');
+  await expect(summary.getByText('LKR 2,500.75')).toBeVisible();
+  await expect(summary.getByText('LKR 40.25')).toBeVisible();
+  const transactions = page.locator('[data-ui="finance-transactions-table"]');
+  await expect(transactions.getByText('Synthetic customer transfer')).toBeVisible();
+  await expect(transactions.getByText('1 Nov 2026').filter({ visible: true })).toBeVisible();
+  await expect(page.locator('[data-ui="finance-imports-table"]').getByText(/e2e-nov\.csv/)).toBeVisible();
+
+  await importForm
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'e2e-nov-again.csv', mimeType: 'text/csv', buffer: statement });
+  await importForm.getByRole('button', { name: 'Import statement' }).click();
+  await expect(importForm.getByText(/already imported into E2E-SAMPATH/)).toBeVisible();
+
+  const chargeRow = transactions.getByRole('row').filter({ hasText: 'Synthetic bank charge' });
+  await chargeRow.getByRole('button', { name: /Review transaction/ }).click();
+  const reviewDialog = page.getByRole('dialog');
+  await reviewDialog.getByLabel('New status').selectOption('exception');
+  await reviewDialog.getByLabel(/^Note/).fill('Charge not in the agreed tariff');
+  await reviewDialog.getByRole('button', { name: 'Save review' }).click();
+  await expect(reviewDialog).toBeHidden();
+  await page.getByRole('link', { name: /^Exceptions/ }).click();
+  await expect(page).toHaveURL(/status=exception/);
+  await expect(transactions.getByText('Charge not in the agreed tariff')).toBeVisible();
+  await expect(transactions.getByText('Synthetic customer transfer')).toBeHidden();
+
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow).toBe(false);
+    if (shotDir) {
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: `${shotDir}/finance-${width}.png`, fullPage: true });
+    }
+  }
+});
