@@ -541,8 +541,13 @@ model SalesQuotationLine {
   unitPrice   Decimal(precision: 18, scale: 2)
   discount    Decimal(precision: 18, scale: 2) @default(0)
   lineTotal   Decimal(precision: 18, scale: 2)
+  productId   Int?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: Restrict)
+  sku         String(storage: varchar, length: 40)?
+  unitCost    Decimal(precision: 18, scale: 2)?
 
   @@unique([quotationId, position])
+  @@check(expression: sql`("productId" IS NULL) = (sku IS NULL) AND ("unitCost" IS NULL OR "productId" IS NOT NULL)`, name: "sales_quote_line_product")
   @@check(expression: sql`quantity > 0 AND quantity <= 100000`, name: "sales_quote_line_quantity")
   @@check(expression: sql`"unitPrice" >= 0 AND discount >= 0 AND discount <= quantity * "unitPrice"`, name: "sales_quote_line_amounts")
   @@check(expression: sql`"lineTotal" = quantity * "unitPrice" - discount`, name: "sales_quote_line_total")
@@ -607,8 +612,13 @@ model SalesOrderLine {
   unitPrice   Decimal(precision: 18, scale: 2)
   discount    Decimal(precision: 18, scale: 2)
   lineTotal   Decimal(precision: 18, scale: 2)
+  productId   Int?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: Restrict)
+  sku         String(storage: varchar, length: 40)?
+  unitCost    Decimal(precision: 18, scale: 2)?
 
   @@unique([orderId, position])
+  @@check(expression: sql`("productId" IS NULL) = (sku IS NULL) AND ("unitCost" IS NULL OR "productId" IS NOT NULL)`, name: "sales_order_line_product")
   @@check(expression: sql`quantity > 0 AND "lineTotal" = quantity * "unitPrice" - discount`, name: "sales_order_line_total")
 }
 
@@ -689,8 +699,12 @@ model FinanceInvoiceLine {
   unitPrice   Decimal(precision: 18, scale: 2)
   discount    Decimal(precision: 18, scale: 2)
   lineTotal   Decimal(precision: 18, scale: 2)
+  productId   Int?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: Restrict)
+  sku         String(storage: varchar, length: 40)?
 
   @@unique([invoiceId, position])
+  @@check(expression: sql`("productId" IS NULL) = (sku IS NULL)`, name: "finance_invoice_line_product")
   @@check(expression: sql`quantity > 0 AND "lineTotal" = quantity * "unitPrice" - discount`, name: "finance_invoice_line_total")
 }
 
@@ -739,4 +753,81 @@ model FinanceAllocation {
   @@index([transactionId])
   @@check(expression: sql`amount > 0`, name: "finance_allocation_amount")
   @@check(expression: sql`("reversedAt" IS NULL) = ("reversedById" IS NULL) AND ("reversedAt" IS NULL) = ("reverseReason" IS NULL)`, name: "finance_allocation_reversal")
+}
+
+// Product catalogue: SKUs, append-only price/cost history and fixed bundles.
+// Prices and costs are never edited: a change adds a ProductPrice row with a reason, so quotes
+// (which copy the price they used) and the history stay intact. Cost is restricted to
+// products.manage and is never shown to Sales.
+
+enum ProductKind {
+  @@type("pg/text@1")
+  software = "software"
+  hardware = "hardware"
+  service  = "service"
+  other    = "other"
+}
+
+enum ProductStatus {
+  @@type("pg/text@1")
+  active       = "active"
+  discontinued = "discontinued"
+}
+
+model Product {
+  id             Int @id @default(autoincrement())
+  sku            String(storage: varchar, length: 40) @unique
+  name           String
+  kind           ProductKind
+  description    String?
+  isBundle       Boolean @default(false)
+  currency       String(storage: char, length: 3) @default("LKR")
+  warrantyMonths Int?
+  status         ProductStatus @default(active)
+  version        Int @default(0)
+  createdById    Int
+  createdBy      User @relation("ProductCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  prices         ProductPrice[]
+  components     ProductBundleItem[] @relation("BundleOf")
+  includedIn     ProductBundleItem[] @relation("ComponentOf")
+  quotationLines SalesQuotationLine[]
+  orderLines     SalesOrderLine[]
+  invoiceLines   FinanceInvoiceLine[]
+
+  @@index([status, kind])
+  @@index([name])
+  @@check(expression: sql`sku ~ '^[A-Z0-9][A-Z0-9._-]{1,39}$'`, name: "product_sku")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "product_currency")
+  @@check(expression: sql`"warrantyMonths" IS NULL OR ("warrantyMonths" >= 0 AND "warrantyMonths" <= 120)`, name: "product_warranty")
+}
+
+model ProductPrice {
+  id         Int @id @default(autoincrement())
+  productId  Int
+  product    Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  listPrice  Decimal(precision: 18, scale: 2)
+  cost       Decimal(precision: 18, scale: 2)?
+  reason     String
+  setById    Int
+  setBy      User @relation("ProductPriceSetter", fields: [setById], references: [id], onDelete: Restrict)
+  createdAt  DateTime @default(now())
+
+  @@index([productId, id])
+  @@check(expression: sql`"listPrice" > 0 AND ("cost" IS NULL OR "cost" >= 0)`, name: "product_price_amounts")
+}
+
+model ProductBundleItem {
+  id          Int @id @default(autoincrement())
+  bundleId    Int
+  bundle      Product @relation("BundleOf", fields: [bundleId], references: [id], onDelete: Restrict)
+  componentId Int
+  component   Product @relation("ComponentOf", fields: [componentId], references: [id], onDelete: Restrict)
+  quantity    Int
+  createdAt   DateTime @default(now())
+
+  @@unique([bundleId, componentId])
+  @@index([componentId])
+  @@check(expression: sql`quantity >= 1 AND quantity <= 1000 AND "bundleId" <> "componentId"`, name: "product_bundle_item")
 }

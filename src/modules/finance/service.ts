@@ -1,13 +1,14 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
+import { colomboToday } from '@/lib/format';
 import { field, InputError } from '@/modules/identity/policy';
 import { audit, authorize, type Tx } from '@/modules/identity/store';
 import { db } from '@/prisma/db';
 import { centsToDecimal, DEFAULT_CURRENCY, isCurrencyCode, normalizeCurrency } from './money';
 import {
-  decodeStatementBytes,
-  fingerprintFor,
-  parseStatement,
-  sha256Hex,
+  defaultStatementLabel,
+  MAX_STATEMENT_LABEL,
+  validateStatementEntries,
   type StatementRow,
 } from './statement';
 import {
@@ -18,8 +19,26 @@ import {
   type FinanceAccountKind,
   type FinanceWorkspaceView,
   type ReviewStatus,
-  type StatementImportResult,
+  type StatementRecordResult,
 } from './types';
+
+function sha256Hex(value: string) {
+  return createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
+function fingerprintFor(accountId: number, row: StatementRow) {
+  return sha256Hex(
+    [
+      accountId,
+      row.bookingDate,
+      row.direction,
+      row.amount,
+      row.description.toUpperCase(),
+      row.reference ?? '',
+      row.balanceAfter ?? '',
+    ].join('\u001f'),
+  );
+}
 
 const POSSIBLE_DUPLICATE_REASON =
   'Possible duplicate: an earlier import has a row with the same date, amount, direction, description and balance but no bank reference. Confirm whether these are separate funds.';
@@ -265,6 +284,7 @@ export async function getFinanceWorkspace(
 
     return {
       actorPermissions: actor.permissions,
+      today: colomboToday(),
       accounts: accountRows.map((a) => ({
         ...a,
         kind: a.kind as FinanceAccountKind,
@@ -381,14 +401,6 @@ export async function setFinanceAccountActive(
   });
 }
 
-function cleanFileName(value: unknown) {
-  if (typeof value !== 'string') throw new InputError('Choose a CSV statement file.');
-  const base = value.split(/[\\/]/).pop()?.trim() ?? '';
-  const name = field(base, 'file name', 200);
-  if (!/\.csv$/i.test(name)) throw new InputError('Upload a .csv statement file.');
-  return name;
-}
-
 interface ClassifiedRow {
   row: StatementRow;
   fingerprint: string;
@@ -398,26 +410,30 @@ interface ClassifiedRow {
 }
 
 /**
- * Imports one statement file atomically. The whole file is rejected on any invalid
- * row, on a repeated file (same SHA-256 for the account), or on a bank reference
- * that already exists with different details. Rows whose reference was already
- * imported with identical details are kept as duplicate lines linked to the
- * existing transaction. Rows without a reference that look identical to an earlier
- * import are imported but routed to the exception queue, never discarded.
+ * Records one form-submitted statement atomically. The whole statement is rejected on
+ * any invalid entry, on a repeated submission (same SHA-256 for the account), or on a
+ * bank reference that already exists with different details. Entries whose reference was
+ * already recorded with identical details are kept as duplicate lines linked to the
+ * existing transaction. Entries without a reference that look identical to an earlier
+ * record are saved and routed to the exception queue, never discarded.
  */
-export async function importStatement(
+export async function recordStatement(
   token: string | undefined,
-  input: { accountId: unknown; fileName: unknown; bytes: Uint8Array },
-): Promise<StatementImportResult> {
+  input: {
+    accountId: unknown;
+    statementLabel?: unknown;
+    entries: unknown;
+    submissionId?: unknown;
+  },
+): Promise<StatementRecordResult> {
   const accountId = positiveId(input.accountId, 'account');
-  const fileName = cleanFileName(input.fileName);
-  const text = decodeStatementBytes(input.bytes);
-  const fileSha256 = sha256Hex(input.bytes);
+  const customLabel = optionalText(input.statementLabel, 'statement label', MAX_STATEMENT_LABEL);
+  const submissionId = optionalText(input.submissionId, 'submission ID', 64);
 
   try {
     return await db.transaction(async (tx) => {
       const actor = await authorize(tx, token, 'finance.import');
-      // Serializes imports per account so duplicate checks below are race-free.
+      // Serializes statement writes per account so duplicate checks below are race-free.
       const [account] = await tx.query(
         tx.raw.sql`
           SELECT id, code::text AS code, currency::text AS currency, active
@@ -432,32 +448,54 @@ export async function importStatement(
           .build(),
       );
       if (!account) throw new InputError('Account not found.');
-      if (!account.active) throw new InputError('Statements cannot be imported into an inactive account.');
+      if (!account.active) throw new InputError('Statements cannot be added to an inactive account.');
+
+      const validation = validateStatementEntries(input.entries, account.currency);
+      if (!validation.ok) throw new InputError(validation.error);
+      const statement = validation.value;
+      const label = customLabel ?? defaultStatementLabel(statement.periodStart, statement.periodEnd);
+
+      const canonicalPayload = JSON.stringify({
+        accountId,
+        format: statement.format,
+        label,
+        ...(submissionId ? { submissionId } : {}),
+        entries: statement.rows.map((r) => ({
+          bookingDate: r.bookingDate,
+          valueDate: r.valueDate,
+          direction: r.direction,
+          amount: r.amount,
+          description: r.description,
+          reference: r.reference,
+          balanceAfter: r.balanceAfter,
+        })),
+      });
+      const payloadBytes = Buffer.byteLength(canonicalPayload, 'utf8');
+      const payloadSha256 = sha256Hex(canonicalPayload);
 
       const [previous] = await tx.query(
         tx.raw.sql`
           SELECT id FROM "FinanceStatementImport"
-          WHERE "accountId" = ${accountId}::int4 AND "fileSha256" = ${fileSha256}::char(64)
+          WHERE "accountId" = ${accountId}::int4 AND "fileSha256" = ${payloadSha256}::char(64)
         `
           .returnsRow({ id: 'pg/int4@1' })
           .build(),
       );
       if (previous) {
         throw new InputError(
-          `This exact file was already imported into ${account.code} (import #${previous.id}). Nothing was changed.`,
+          `This exact statement was already recorded into ${account.code} (statement #${previous.id}). Nothing was changed.`,
         );
       }
 
-      const statement = parseStatement(text, account.currency);
       const classified = await classifyRows(tx, accountId, statement.rows);
       const conflicts = classified.filter((c) => c.existingId === -1);
       if (conflicts.length) {
         throw new InputError(
-          `Statement rejected; nothing was imported. ${conflicts
+          `Statement rejected; nothing was saved. ${conflicts
             .slice(0, 5)
             .map(
               (c) =>
-                `Line ${c.row.lineNumber}: reference "${c.row.reference}" was already imported with different details.`,
+                `Entry ${c.row.lineNumber}: reference "${c.row.reference}" was already recorded with different details.`,
             )
             .join(' ')}`,
         );
@@ -472,7 +510,7 @@ export async function importStatement(
           INSERT INTO "FinanceStatementImport" ("accountId", "fileName", "fileSha256", "fileBytes", format,
             currency, "rowCount", "importedCount", "duplicateCount", "flaggedCount", "creditTotal",
             "debitTotal", "periodStart", "periodEnd", "importedById")
-          VALUES (${accountId}::int4, ${fileName}, ${fileSha256}::char(64), ${input.bytes.byteLength}::int4,
+          VALUES (${accountId}::int4, ${label}, ${payloadSha256}::char(64), ${payloadBytes}::int4,
             ${statement.format}, ${account.currency}::char(3), ${classified.length}::int4,
             ${fresh.length}::int4, ${duplicates}::int4, ${flagged}::int4,
             ${centsToDecimal(statement.creditCents)}::numeric(18,2),
@@ -549,9 +587,9 @@ export async function importStatement(
       await audit(
         tx,
         actor.id,
-        'finance.statement_imported',
-        `finance_import:${importId}/account:${account.code}`,
-        `File ${fileName} (sha256 ${fileSha256.slice(0, 16)}, ${input.bytes.byteLength} bytes): ${classified.length} rows, ${fresh.length} new, ${duplicates} duplicate, ${flagged} flagged`.slice(
+        'finance.statement_recorded',
+        `finance_statement:${importId}/account:${account.code}`,
+        `${label} (${classified.length} entries, ${fresh.length} new, ${duplicates} duplicate, ${flagged} flagged)`.slice(
           0,
           400,
         ),
@@ -568,7 +606,7 @@ export async function importStatement(
   } catch (error) {
     if (isUniqueViolation(error)) {
       throw new InputError(
-        'This statement overlaps an import that was saved at the same moment. Reload and try again.',
+        'This statement matches an entry saved at the same moment. Reload and try again.',
       );
     }
     throw error;

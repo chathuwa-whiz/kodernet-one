@@ -1,6 +1,7 @@
 // Client-safe Sales DTOs, constants and state machines. Amounts are exact decimal strings.
 // Amounts are pre-tax: tax rules are not decided yet and nothing here computes tax.
 
+import type { CatalogueOption } from '@/modules/catalog/types';
 import type { OrderInvoiceSummary } from '@/modules/finance/receivables-types';
 
 export const LEAD_SOURCES = ['referral', 'walk_in', 'website', 'campaign', 'phone', 'other'] as const;
@@ -259,6 +260,9 @@ export interface QuoteLineRecord {
   unitPrice: string;
   discount: string;
   lineTotal: string;
+  /** Catalogue link, when the line was picked from the product catalogue. */
+  productId: number | null;
+  sku: string | null;
 }
 
 export interface QuotationEventRecord {
@@ -318,6 +322,8 @@ export interface QuotationEditorView {
     terms: string | null;
     lines: QuoteLineRecord[];
   } | null;
+  /** Active catalogue products priced in the quotation's currency. Never includes cost. */
+  catalogue: CatalogueOption[];
 }
 
 export interface OrderDetailView {

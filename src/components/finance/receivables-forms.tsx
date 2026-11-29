@@ -266,7 +266,7 @@ export function VerifyClaimDialog({
         </fieldset>
       ) : (
         <p className="rounded-xl bg-muted/45 p-3 text-xs text-muted-foreground">
-          No imported bank credit has enough unallocated money for this claim. Import the latest statement under Finance, or reject the claim.
+          No recorded bank credit has enough unallocated money for this claim. Add the latest statement under Finance, or reject the claim.
         </p>
       )}
       <Field label="Note (optional)">

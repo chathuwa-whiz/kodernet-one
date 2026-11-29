@@ -1,64 +1,30 @@
-import { createHash } from 'node:crypto';
-import { InputError } from '@/modules/identity/policy';
-import { centsToDecimal, parseMoney, MAX_AMOUNT_INTEGER_DIGITS } from './money';
+// Pure statement entry validation shared by the Finance form preview and the server.
+//
+// Policy (reversible defaults, see AGENTS.md section 8):
+// - Entries are submitted directly through the Finance statement form (no CSV upload).
+// - Dates are calendar dates ("YYYY-MM-DD") with no time-zone conversion.
+// - Amounts are exact to 2 decimal places (never rounded) and capped at 12 integer digits.
+// - Currency, if supplied on a row, must equal the target account's currency (no FX).
 
-// Kodernet statement CSV, format "kodernet-csv-v1" (reversible default until a
-// bank-specific format is confirmed):
-// - UTF-8 (BOM allowed), comma separated, RFC 4180 quoting, a header row first.
-// - Required columns: date, description, and either a signed `amount`
-//   (positive = money in / credit, negative = money out / debit) or separate
-//   `credit` and `debit` columns with exactly one filled per row.
-// - Optional columns: reference, value_date, balance, currency.
-// - Dates: YYYY-MM-DD or DD/MM/YYYY (Sri Lankan day-first order).
-// - Unknown columns are ignored for normalization but kept in the preserved raw row.
+import { formatCalendarDate } from '@/lib/format';
+import { centsToDecimal, MAX_AMOUNT_INTEGER_DIGITS, parseMoney } from '@/lib/money';
 
-export const STATEMENT_FORMAT = 'kodernet-csv-v1';
-export const MAX_STATEMENT_BYTES = 512 * 1024;
-export const MAX_STATEMENT_ROWS = 5000;
-const MAX_RECORD_CHARS = 4000;
-const MAX_DESCRIPTION = 500;
-const MAX_REFERENCE = 128;
+export const STATEMENT_FORMAT = 'manual-form-v1';
+export const MAX_STATEMENT_ENTRIES = 100;
+export const MAX_STATEMENT_LABEL = 120;
+export const MAX_DESCRIPTION = 500;
+export const MAX_REFERENCE = 128;
 const MAX_REPORTED_ERRORS = 8;
 
-const headerAliases: Record<string, ColumnKey> = {
-  date: 'date',
-  transaction_date: 'date',
-  txn_date: 'date',
-  booking_date: 'date',
-  posting_date: 'date',
-  value_date: 'valueDate',
-  description: 'description',
-  narration: 'description',
-  particulars: 'description',
-  details: 'description',
-  reference: 'reference',
-  ref: 'reference',
-  reference_no: 'reference',
-  transaction_id: 'reference',
-  amount: 'amount',
-  credit: 'credit',
-  deposit: 'credit',
-  debit: 'debit',
-  withdrawal: 'debit',
-  balance: 'balance',
-  running_balance: 'balance',
-  currency: 'currency',
-};
-type ColumnKey =
-  | 'date'
-  | 'valueDate'
-  | 'description'
-  | 'reference'
-  | 'amount'
-  | 'credit'
-  | 'debit'
-  | 'balance'
-  | 'currency';
-
-export interface CsvRecord {
-  lineNumber: number;
-  rawText: string;
-  fields: string[];
+export interface StatementEntryInput {
+  bookingDate: unknown;
+  valueDate?: unknown;
+  description: unknown;
+  reference?: unknown;
+  direction: unknown;
+  amount: unknown;
+  balanceAfter?: unknown;
+  currency?: unknown;
 }
 
 export interface StatementRow {
@@ -83,212 +49,95 @@ export interface ParsedStatement {
   debitCents: bigint;
 }
 
-export function sha256Hex(bytes: Uint8Array) {
-  return createHash('sha256').update(bytes).digest('hex');
-}
+export type StatementValidationResult =
+  | { ok: true; value: ParsedStatement }
+  | { ok: false; error: string; errors: string[] };
 
-export function decodeStatementBytes(bytes: Uint8Array): string {
-  if (bytes.byteLength === 0) throw new InputError('The statement file is empty.');
-  if (bytes.byteLength > MAX_STATEMENT_BYTES) {
-    throw new InputError(
-      `Statement files are limited to ${MAX_STATEMENT_BYTES / 1024} KB.`,
-    );
-  }
-  let text: string;
-  try {
-    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    throw new InputError('The statement must be a UTF-8 encoded CSV file.');
-  }
-  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
-  if (text.includes('\u0000')) {
-    throw new InputError('The statement contains binary data; upload a CSV file.');
-  }
-  return text;
-}
-
-/** RFC 4180 CSV reader that keeps each record's original text and first line number. */
-export function readCsv(text: string): CsvRecord[] {
-  const records: CsvRecord[] = [];
-  let fields: string[] = [];
-  let field = '';
-  let quoted = false;
-  let fieldStarted = false;
-  let line = 1;
-  let recordLine = 1;
-  let recordStart = 0;
-
-  const endRecord = (end: number) => {
-    fields.push(field);
-    const rawText = text.slice(recordStart, end);
-    if (rawText.length > MAX_RECORD_CHARS) {
-      throw new InputError(`Line ${recordLine} is longer than ${MAX_RECORD_CHARS} characters.`);
-    }
-    if (rawText.trim() !== '') records.push({ lineNumber: recordLine, rawText, fields });
-    fields = [];
-    field = '';
-    fieldStarted = false;
-  };
-
-  for (let i = 0; i < text.length; i += 1) {
-    const ch = text[i];
-    if (quoted) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          field += '"';
-          i += 1;
-        } else {
-          quoted = false;
-        }
-      } else {
-        if (ch === '\n') line += 1;
-        field += ch;
-      }
-      continue;
-    }
-    if (ch === '"') {
-      if (fieldStarted && field.trim() !== '') {
-        throw new InputError(`Line ${line} has a misplaced quote character.`);
-      }
-      field = '';
-      quoted = true;
-      fieldStarted = true;
-    } else if (ch === ',') {
-      fields.push(field);
-      field = '';
-      fieldStarted = false;
-    } else if (ch === '\r' || ch === '\n') {
-      const end = i;
-      if (ch === '\r' && text[i + 1] === '\n') i += 1;
-      endRecord(end);
-      line += 1;
-      recordLine = line;
-      recordStart = i + 1;
-    } else {
-      field += ch;
-      fieldStarted = true;
-    }
-  }
-  if (quoted) throw new InputError(`Line ${recordLine} has an unterminated quoted field.`);
-  if (recordStart < text.length) endRecord(text.length);
-  return records;
-}
-
-function parseCalendarDate(value: string): string | null {
+export function parseStatementDate(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
   const text = value.trim();
-  let year: number, month: number, day: number;
-  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
-  if (m) {
-    [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  } else {
-    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text);
-    if (!m) return null;
-    [day, month, year] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!match) return null;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
   if (year < 2000 || year > 2100 || month < 1 || month > 12 || day < 1) return null;
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   if (day > daysInMonth) return null;
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-function cleanCell(value: string | undefined) {
-  return (value ?? '').replace(/\s+/g, ' ').trim();
+function cleanText(value: unknown) {
+  return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
 }
 
-// Tabs and line breaks inside quoted cells are tolerated (collapsed to spaces);
-// any other control character rejects the row.
-function hasControlCharacters(value: string) {
-  return /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
+function hasControlCharacters(value: unknown) {
+  return typeof value === 'string' && /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
 }
 
-/** Normalized description used for duplicate fingerprints (case/whitespace-insensitive). */
-export function fingerprintFor(accountId: number, row: StatementRow) {
-  return createHash('sha256')
-    .update(
-      [
-        accountId,
-        row.bookingDate,
-        row.direction,
-        row.amount,
-        row.description.toUpperCase(),
-        row.reference ?? '',
-        row.balanceAfter ?? '',
-      ].join('\u001f'),
-    )
-    .digest('hex');
+export function defaultStatementLabel(periodStart: string, periodEnd: string) {
+  return periodStart === periodEnd
+    ? `Manual statement · ${formatCalendarDate(periodStart)}`
+    : `Manual statement · ${formatCalendarDate(periodStart)} – ${formatCalendarDate(periodEnd)}`;
 }
 
-export function parseStatement(text: string, accountCurrency: string): ParsedStatement {
-  const records = readCsv(text);
-  if (records.length === 0) throw new InputError('The statement file is empty.');
-  const [header, ...body] = records;
-  if (body.length === 0) throw new InputError('The statement has a header but no rows.');
-  if (body.length > MAX_STATEMENT_ROWS) {
-    throw new InputError(`Statements are limited to ${MAX_STATEMENT_ROWS} rows per file.`);
+export function validateStatementEntries(
+  input: unknown,
+  accountCurrency: string,
+): StatementValidationResult {
+  if (!Array.isArray(input) || input.length === 0) {
+    return {
+      ok: false,
+      error: 'Add at least one statement entry.',
+      errors: ['Add at least one statement entry.'],
+    };
   }
-
-  const columns = new Map<ColumnKey, number>();
-  header.fields.forEach((name, index) => {
-    const key =
-      headerAliases[
-        name
-          .trim()
-          .toLowerCase()
-          .replace(/[\s-]+/g, '_')
-      ];
-    if (!key) return;
-    if (columns.has(key)) {
-      throw new InputError(`The header maps more than one column to "${key}".`);
-    }
-    columns.set(key, index);
-  });
-  if (!columns.has('date') || !columns.has('description')) {
-    throw new InputError('The header must include "date" and "description" columns.');
-  }
-  const signed = columns.has('amount');
-  const split = columns.has('credit') || columns.has('debit');
-  if (signed === split) {
-    throw new InputError(
-      'Provide either a signed "amount" column or "credit"/"debit" columns, not both.',
-    );
+  if (input.length > MAX_STATEMENT_ENTRIES) {
+    const message = `Statements are limited to ${MAX_STATEMENT_ENTRIES} entries at a time.`;
+    return { ok: false, error: message, errors: [message] };
   }
 
   const errors: string[] = [];
   const rows: StatementRow[] = [];
   const references = new Map<string, number>();
-  const cell = (record: CsvRecord, key: ColumnKey) => {
-    const index = columns.get(key);
-    return index === undefined ? '' : cleanCell(record.fields[index]);
-  };
 
-  for (const record of body) {
+  for (let i = 0; i < input.length; i += 1) {
     if (errors.length >= MAX_REPORTED_ERRORS) break;
-    const fail = (message: string) => errors.push(`Line ${record.lineNumber}: ${message}`);
-    if (record.fields.length !== header.fields.length) {
-      fail(`expected ${header.fields.length} columns, found ${record.fields.length}.`);
+    const entryNumber = i + 1;
+    const fail = (message: string) => errors.push(`Entry ${entryNumber}: ${message}`);
+    const raw = input[i] as Partial<StatementEntryInput> | null;
+    if (!raw || typeof raw !== 'object') {
+      fail('entry is invalid.');
       continue;
     }
-    if (record.fields.some(hasControlCharacters)) {
-      fail('contains control characters.');
+
+    if (
+      [raw.bookingDate, raw.valueDate, raw.description, raw.reference, raw.amount, raw.balanceAfter, raw.currency].some(
+        hasControlCharacters,
+      )
+    ) {
+      fail('contains invalid control characters.');
       continue;
     }
-    const bookingDate = parseCalendarDate(cell(record, 'date'));
+
+    const bookingDate = parseStatementDate(raw.bookingDate);
     if (!bookingDate) {
-      fail('date must be YYYY-MM-DD or DD/MM/YYYY.');
+      fail('date must be YYYY-MM-DD.');
       continue;
     }
-    const valueDateText = cell(record, 'valueDate');
-    const valueDate = valueDateText ? parseCalendarDate(valueDateText) : null;
-    if (valueDateText && !valueDate) {
-      fail('value_date must be YYYY-MM-DD or DD/MM/YYYY.');
+
+    const valueDateRaw = cleanText(raw.valueDate);
+    const valueDate = valueDateRaw ? parseStatementDate(valueDateRaw) : null;
+    if (valueDateRaw && !valueDate) {
+      fail('value date must be YYYY-MM-DD.');
       continue;
     }
-    const description = cell(record, 'description');
+
+    const description = cleanText(raw.description);
     if (!description || description.length > MAX_DESCRIPTION) {
       fail(`description is required (max ${MAX_DESCRIPTION} characters).`);
       continue;
     }
-    const referenceText = cell(record, 'reference');
+
+    const referenceText = cleanText(raw.reference);
     if (referenceText.length > MAX_REFERENCE) {
       fail(`reference is longer than ${MAX_REFERENCE} characters.`);
       continue;
@@ -297,12 +146,13 @@ export function parseStatement(text: string, accountCurrency: string): ParsedSta
     if (reference) {
       const previous = references.get(reference);
       if (previous !== undefined) {
-        fail(`reference "${reference}" already appears on line ${previous}.`);
+        fail(`reference "${reference}" already appears on entry ${previous}.`);
         continue;
       }
-      references.set(reference, record.lineNumber);
+      references.set(reference, entryNumber);
     }
-    const currency = cell(record, 'currency').toUpperCase();
+
+    const currency = cleanText(raw.currency).toUpperCase();
     if (currency && currency !== accountCurrency) {
       fail(
         `currency ${currency} does not match the account currency ${accountCurrency}; no FX policy is configured.`,
@@ -310,71 +160,66 @@ export function parseStatement(text: string, accountCurrency: string): ParsedSta
       continue;
     }
 
-    let direction: 'credit' | 'debit';
-    let amountCents: bigint;
-    if (signed) {
-      const parsed = parseMoney(cell(record, 'amount'));
-      if (!parsed.ok) {
-        fail(`amount ${parsed.reason}.`);
-        continue;
-      }
-      if (parsed.cents === BigInt(0)) {
-        fail('amount must not be zero.');
-        continue;
-      }
-      direction = parsed.cents > BigInt(0) ? 'credit' : 'debit';
-      amountCents = parsed.cents > BigInt(0) ? parsed.cents : -parsed.cents;
-    } else {
-      const creditText = cell(record, 'credit');
-      const debitText = cell(record, 'debit');
-      if (Boolean(creditText) === Boolean(debitText)) {
-        fail('fill exactly one of credit or debit.');
-        continue;
-      }
-      const parsed = parseMoney(creditText || debitText);
-      if (!parsed.ok) {
-        fail(`${creditText ? 'credit' : 'debit'} ${parsed.reason}.`);
-        continue;
-      }
-      if (parsed.cents <= BigInt(0)) {
-        fail(`${creditText ? 'credit' : 'debit'} must be a positive amount.`);
-        continue;
-      }
-      direction = creditText ? 'credit' : 'debit';
-      amountCents = parsed.cents;
+    if (raw.direction !== 'credit' && raw.direction !== 'debit') {
+      fail('choose Money in (credit) or Money out (debit).');
+      continue;
+    }
+    const direction = raw.direction;
+
+    const amountText = typeof raw.amount === 'number' ? String(raw.amount) : cleanText(raw.amount);
+    const parsedAmount = parseMoney(amountText);
+    if (!parsedAmount.ok) {
+      fail(`amount ${parsedAmount.reason}.`);
+      continue;
+    }
+    if (parsedAmount.cents <= BigInt(0)) {
+      fail('amount must be greater than zero.');
+      continue;
     }
 
-    const balanceText = cell(record, 'balance');
+    const balanceRaw = typeof raw.balanceAfter === 'number' ? String(raw.balanceAfter) : cleanText(raw.balanceAfter);
     let balanceAfter: string | null = null;
-    if (balanceText) {
-      const parsed = parseMoney(balanceText);
-      if (!parsed.ok) {
-        fail(`balance ${parsed.reason}.`);
+    if (balanceRaw) {
+      const parsedBalance = parseMoney(balanceRaw);
+      if (!parsedBalance.ok) {
+        fail(`balance ${parsedBalance.reason}.`);
         continue;
       }
-      balanceAfter = centsToDecimal(parsed.cents);
+      balanceAfter = centsToDecimal(parsedBalance.cents);
     }
+
+    const amount = centsToDecimal(parsedAmount.cents);
+    const rawText = JSON.stringify({
+      bookingDate,
+      ...(valueDate ? { valueDate } : {}),
+      direction,
+      amount,
+      description,
+      ...(reference ? { reference } : {}),
+      ...(balanceAfter !== null ? { balanceAfter } : {}),
+    });
 
     rows.push({
-      lineNumber: record.lineNumber,
-      rawText: record.rawText,
+      lineNumber: entryNumber,
+      rawText,
       bookingDate,
       valueDate,
       description,
       reference,
       direction,
-      amountCents,
-      amount: centsToDecimal(amountCents),
+      amountCents: parsedAmount.cents,
+      amount,
       balanceAfter,
     });
   }
 
   if (errors.length) {
-    throw new InputError(
-      `Statement rejected; nothing was imported. ${errors.join(' ')}${
-        errors.length >= MAX_REPORTED_ERRORS ? ' (further errors not shown)' : ''
-      }`,
-    );
+    const suffix = errors.length >= MAX_REPORTED_ERRORS ? ' (further errors not shown)' : '';
+    return {
+      ok: false,
+      error: `Statement not saved. ${errors.join(' ')}${suffix}`,
+      errors,
+    };
   }
 
   let creditCents = BigInt(0);
@@ -387,11 +232,22 @@ export function parseStatement(text: string, accountCurrency: string): ParsedSta
     if (row.bookingDate < periodStart) periodStart = row.bookingDate;
     if (row.bookingDate > periodEnd) periodEnd = row.bookingDate;
   }
-  return { format: STATEMENT_FORMAT, rows, periodStart, periodEnd, creditCents, debitCents };
+
+  return {
+    ok: true,
+    value: {
+      format: STATEMENT_FORMAT,
+      rows,
+      periodStart,
+      periodEnd,
+      creditCents,
+      debitCents,
+    },
+  };
 }
 
 export const STATEMENT_LIMITS = {
-  maxBytes: MAX_STATEMENT_BYTES,
-  maxRows: MAX_STATEMENT_ROWS,
+  maxEntries: MAX_STATEMENT_ENTRIES,
+  maxLabelLength: MAX_STATEMENT_LABEL,
   maxAmountIntegerDigits: MAX_AMOUNT_INTEGER_DIGITS,
 };

@@ -203,6 +203,7 @@ export interface InvoiceDetailView {
     unitPrice: string;
     discount: string;
     lineTotal: string;
+    sku: string | null;
   }[];
   claims: ClaimRecord[];
   candidates: CandidateTransaction[];

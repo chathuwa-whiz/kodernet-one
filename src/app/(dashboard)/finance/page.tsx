@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FinanceWorkspace } from '@/components/finance/finance-workspace';
@@ -35,7 +36,7 @@ async function FinanceContent({ searchParams }: { searchParams: SearchParams }) 
     accountId: first(params.account),
     page: first(params.page),
   });
-  return <FinanceWorkspace view={view} />;
+  return <FinanceWorkspace view={view} initialSubmissionId={randomUUID()} />;
 }
 
 export default function FinancePage({ searchParams }: { searchParams: SearchParams }) {

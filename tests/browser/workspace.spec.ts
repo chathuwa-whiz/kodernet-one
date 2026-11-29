@@ -617,7 +617,7 @@ test('POS endpoints, licensing control center and device console work across vie
   }
 });
 
-test('finance statement import, duplicate refusal and review work across viewports', async ({
+test('finance statement form entry, duplicate refusal and review work across viewports', async ({
   page,
 }) => {
   const shotDir = process.env.SCREENSHOT_DIR;
@@ -641,20 +641,30 @@ test('finance statement import, duplicate refusal and review work across viewpor
   await expect(accounts.getByText('E2E-SAMPATH')).toBeVisible();
   await expect(accounts.getByText(/••4321/)).toBeVisible();
 
-  // Synthetic statement: day-first dates and split credit/debit columns.
-  const statement = Buffer.from(
-    [
-      'Date,Narration,Reference,Debit,Credit,Balance',
-      '01/11/2026,Synthetic customer transfer,E2E-FT-1,,"2,500.75",2500.75',
-      '02/11/2026,Synthetic bank charge,,40.25,,2460.50',
-    ].join('\r\n'),
-  );
-  const importForm = page.locator('[data-ui="statement-import-form"]');
-  await importForm
-    .locator('input[type="file"]')
-    .setInputFiles({ name: 'e2e-nov.csv', mimeType: 'text/csv', buffer: statement });
-  await importForm.getByRole('button', { name: 'Import statement' }).click();
-  await expect(importForm.getByText('Imported 2 rows: 2 new.')).toBeVisible();
+  const entryForm = page.locator('[data-ui="statement-entry-form"]');
+  await expect(entryForm.locator('input[type="file"]')).toHaveCount(0);
+  await entryForm.getByLabel('Statement label (optional)').fill('E2E Nov statement');
+
+  await entryForm.getByLabel('Entry 1 date').fill('2026-11-01');
+  await entryForm.getByLabel('Entry 1 type').selectOption('credit');
+  await entryForm.getByLabel('Entry 1 amount').fill('2,500.75');
+  await entryForm.getByLabel('Entry 1 balance after').fill('2500.75');
+  await entryForm.getByLabel('Entry 1 description').fill('Synthetic customer transfer');
+  await entryForm.getByLabel('Entry 1 reference').fill('E2E-FT-1');
+
+  await entryForm.getByRole('button', { name: 'Add row' }).click();
+  await entryForm.getByLabel('Entry 2 date').fill('2026-11-02');
+  await entryForm.getByLabel('Entry 2 type').selectOption('debit');
+  await entryForm.getByLabel('Entry 2 amount').fill('40.25');
+  await entryForm.getByLabel('Entry 2 balance after').fill('2460.50');
+  await entryForm.getByLabel('Entry 2 description').fill('Synthetic bank charge');
+
+  const preview = entryForm.locator('[data-ui="statement-entry-preview"]');
+  await expect(preview.getByText('+LKR 2,500.75')).toBeVisible();
+  await expect(preview.getByText('−LKR 40.25')).toBeVisible();
+
+  await entryForm.getByRole('button', { name: 'Save statement' }).click();
+  await expect(entryForm.getByText('Recorded 2 entries: 2 new.')).toBeVisible();
 
   const summary = page.locator('[data-ui="finance-summary"]');
   await expect(summary.getByText('LKR 2,500.75')).toBeVisible();
@@ -662,13 +672,15 @@ test('finance statement import, duplicate refusal and review work across viewpor
   const transactions = page.locator('[data-ui="finance-transactions-table"]');
   await expect(transactions.getByText('Synthetic customer transfer')).toBeVisible();
   await expect(transactions.getByText('1 Nov 2026').filter({ visible: true })).toBeVisible();
-  await expect(page.locator('[data-ui="finance-imports-table"]').getByText(/e2e-nov\.csv/)).toBeVisible();
+  await expect(page.locator('[data-ui="finance-statements-table"]').getByText(/E2E Nov statement/)).toBeVisible();
 
-  await importForm
-    .locator('input[type="file"]')
-    .setInputFiles({ name: 'e2e-nov-again.csv', mimeType: 'text/csv', buffer: statement });
-  await importForm.getByRole('button', { name: 'Import statement' }).click();
-  await expect(importForm.getByText(/already imported into E2E-SAMPATH/)).toBeVisible();
+  // Conflicting reference on a subsequent submission is rejected cleanly.
+  await entryForm.getByLabel('Entry 1 date').fill('2026-11-01');
+  await entryForm.getByLabel('Entry 1 amount').fill('999.00');
+  await entryForm.getByLabel('Entry 1 description').fill('Synthetic customer transfer');
+  await entryForm.getByLabel('Entry 1 reference').fill('E2E-FT-1');
+  await entryForm.getByRole('button', { name: 'Save statement' }).click();
+  await expect(entryForm.getByText(/already recorded with different details/)).toBeVisible();
 
   const chargeRow = transactions.getByRole('row').filter({ hasText: 'Synthetic bank charge' });
   await chargeRow.getByRole('button', { name: /Review transaction/ }).click();

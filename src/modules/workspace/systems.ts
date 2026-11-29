@@ -87,15 +87,15 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
     shortName: 'Products',
     summary: 'POS editions, hardware, services and bundles.',
     purpose:
-      'Defines Kodernet POS software editions, hardware SKUs, installation services and custom package pricing history.',
-    status: 'planned',
-    phase: 'Phase 2',
+      'Defines Kodernet POS software editions, hardware SKUs, installation services and fixed bundles with append-only price and cost history. Quotations pick catalogue products at their current list price; releases, suppliers and configurable bundles follow with Inventory.',
+    status: 'live',
+    phase: 'SKUs and price history',
     ownerRoles: ['product', 'sales', 'management', 'administrator'],
     connectsTo: ['sales', 'inventory', 'licensing'],
     safeguards: [
-      'Preserves historical quote pricing when catalog rates change.',
-      'Supports configurable software, hardware and service bundles.',
-      'Maintains warranty terms and supplier references per SKU.',
+      'Preserves historical quote pricing: prices and costs are never edited, only superseded with a reason.',
+      'Keeps cost visible to product managers only; Sales sees list prices.',
+      'Locks catalogue lines on quotations to the current list price, so discounts go through approval.',
     ],
     route: '/products',
   },
@@ -159,15 +159,15 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
     shortName: 'Finance',
     summary: 'Receivables, payments and bank reconciliation.',
     purpose:
-      'Records observed funds from imported bank and gateway statements with review and exception handling. Invoices, payment claims, matching and reconciliation follow once Sales is live.',
+      'Records observed funds from bank, gateway and cash statements with review and exception handling, alongside sales invoices, payment claims and bank reconciliation.',
     status: 'live',
-    phase: 'Statement import',
+    phase: 'Statements and receivables',
     ownerRoles: ['finance', 'management', 'administrator'],
     connectsTo: ['sales', 'customers', 'marketing', 'licensing'],
     safeguards: [
       'Keeps observed statement funds separate from invoices, claims and verified collections.',
       'Stores exact NUMERIC amounts with explicit currency (LKR default) and never rounds input.',
-      'Rejects repeated statement files and routes possible duplicates to an exception queue.',
+      'Rejects repeated submissions and routes possible duplicates to an exception queue.',
     ],
     route: '/finance',
   },
@@ -225,6 +225,9 @@ export function hasSystemRoleAccess(
     return true;
   }
   if (system.id === 'sales' && employeePermissions.includes('sales.read')) {
+    return true;
+  }
+  if (system.id === 'products' && employeePermissions.includes('products.read')) {
     return true;
   }
   if (

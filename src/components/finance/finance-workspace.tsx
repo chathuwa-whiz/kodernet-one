@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, FileSpreadsheet, FileText, ListChecks } from 'lucide-react';
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, FilePlus2, FileText, ListChecks } from 'lucide-react';
 import { cn } from 'cn';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -19,10 +19,10 @@ import {
 import {
   AccountStatusButton,
   AddAccountDialog,
-  ImportStatementForm,
+  RecordStatementForm,
   ReviewTransactionButton,
 } from './finance-forms';
-import { formatBytes, formatCalendarDate, formatColomboInstant, formatMoney } from './format';
+import { formatCalendarDate, formatColomboInstant, formatMoney } from './format';
 
 function financeHref(params: { status?: string; account?: number | null; page?: number }) {
   const query = new URLSearchParams();
@@ -75,7 +75,13 @@ function Tile({
   );
 }
 
-export function FinanceWorkspace({ view }: { view: FinanceWorkspaceView }) {
+export function FinanceWorkspace({
+  view,
+  initialSubmissionId,
+}: {
+  view: FinanceWorkspaceView;
+  initialSubmissionId?: string;
+}) {
   const can = (permission: string) => view.actorPermissions.includes(permission);
   const canManage = can('finance.manage');
   const canImport = can('finance.import');
@@ -112,7 +118,7 @@ export function FinanceWorkspace({ view }: { view: FinanceWorkspaceView }) {
               </p>
             ))
           ) : (
-            <p className="text-lg font-medium text-muted-foreground">None imported</p>
+            <p className="text-lg font-medium text-muted-foreground">None recorded</p>
           )}
         </Tile>
         <Tile label="Observed money out" icon={ArrowUpRight} footnote="Statement debits, all accounts">
@@ -123,13 +129,13 @@ export function FinanceWorkspace({ view }: { view: FinanceWorkspaceView }) {
               </p>
             ))
           ) : (
-            <p className="text-lg font-medium text-muted-foreground">None imported</p>
+            <p className="text-lg font-medium text-muted-foreground">None recorded</p>
           )}
         </Tile>
         <Tile
           label="Pending review"
           icon={ListChecks}
-          footnote="Imported rows not yet reviewed"
+          footnote="Statement rows not yet reviewed"
           href={financeHref({ status: 'pending', account: filter.accountId })}
         >
           <p className="text-2xl font-medium tabular-nums">{view.statusCounts.pending}</p>
@@ -144,15 +150,15 @@ export function FinanceWorkspace({ view }: { view: FinanceWorkspaceView }) {
         </Tile>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <section aria-labelledby="finance-accounts" className="space-y-3 rounded-2xl bg-muted/35 p-3 sm:p-4">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+        <section aria-labelledby="finance-accounts" className="min-w-0 space-y-3 rounded-2xl bg-muted/35 p-3 sm:p-4">
           <h2 id="finance-accounts" className="px-1 text-sm font-medium text-foreground">
             Source accounts
           </h2>
           {view.accounts.length === 0 ? (
             <p className="px-1 pb-2 text-sm text-muted-foreground">
               No source accounts yet.{' '}
-              {canManage ? 'Add the first bank or gateway account to start importing statements.' : 'Ask a finance manager to add one.'}
+              {canManage ? 'Add the first bank or gateway account to start recording statements.' : 'Ask a finance manager to add one.'}
             </p>
           ) : (
             <Table data-ui="finance-accounts-table">
@@ -163,7 +169,7 @@ export function FinanceWorkspace({ view }: { view: FinanceWorkspaceView }) {
                   <TableHead className="text-right">Money in</TableHead>
                   <TableHead className="hidden text-right sm:table-cell">Money out</TableHead>
                   <TableHead className="hidden text-right lg:table-cell">Rows</TableHead>
-                  <TableHead className="hidden lg:table-cell">Last import</TableHead>
+                  <TableHead className="hidden lg:table-cell">Last statement</TableHead>
                   {canManage && <TableHead className="text-right">Status</TableHead>}
                 </TableRow>
               </TableHeader>
@@ -214,39 +220,22 @@ export function FinanceWorkspace({ view }: { view: FinanceWorkspaceView }) {
           )}
         </section>
 
-        <aside aria-labelledby="finance-import" className="space-y-3 rounded-2xl bg-muted/45 p-4">
-          <h2 id="finance-import" className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-            <FileSpreadsheet className="size-4 text-muted-foreground" />
-            Import statement
+        <aside aria-labelledby="finance-entry" className="min-w-0 space-y-3 rounded-2xl bg-muted/45 p-4">
+          <h2 id="finance-entry" className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+            <FilePlus2 className="size-4 text-muted-foreground" />
+            Add statement
           </h2>
           {canImport ? (
-            <ImportStatementForm
+            <RecordStatementForm
               accounts={activeAccounts.map(({ id, code, name, currency }) => ({ id, code, name, currency }))}
+              today={view.today}
+              initialSubmissionId={initialSubmissionId}
             />
           ) : (
             <p className="text-xs text-muted-foreground">
-              Importing requires the finance.import permission.
+              Recording statements requires the finance.import permission.
             </p>
           )}
-          <details className="rounded-xl bg-background p-3 text-xs leading-relaxed text-muted-foreground">
-            <summary className="cursor-pointer font-medium text-foreground">CSV format (kodernet-csv-v1)</summary>
-            <ul className="mt-2 list-disc space-y-1 pl-4">
-              <li>UTF-8, comma separated, header row first.</li>
-              <li>
-                Required: <code>date</code>, <code>description</code>, and either a signed{' '}
-                <code>amount</code> (negative = money out) or <code>credit</code>/<code>debit</code>.
-              </li>
-              <li>
-                Optional: <code>reference</code>, <code>value_date</code>, <code>balance</code>,{' '}
-                <code>currency</code> (must match the account; no FX conversion).
-              </li>
-              <li>Dates as YYYY-MM-DD or DD/MM/YYYY. At most 2 decimal places; amounts are never rounded.</li>
-              <li>
-                A file with any invalid row is rejected entirely. Re-importing the same file is
-                refused; rows with an already imported bank reference are linked, not duplicated.
-              </li>
-            </ul>
-          </details>
         </aside>
       </div>
 
@@ -313,7 +302,7 @@ export function FinanceWorkspace({ view }: { view: FinanceWorkspaceView }) {
                       <p className="break-words whitespace-normal text-foreground">{t.description}</p>
                       <p className="text-muted-foreground">
                         {t.reference ? `Ref ${t.reference} · ` : 'No bank reference · '}
-                        import #{t.importId}, line {t.sourceLine}
+                        statement #{t.importId}, entry {t.sourceLine}
                       </p>
                       {t.reviewStatus === 'exception' && t.exceptionReason && (
                         <p className="mt-1 whitespace-normal text-destructive">{t.exceptionReason}</p>
@@ -374,20 +363,20 @@ export function FinanceWorkspace({ view }: { view: FinanceWorkspaceView }) {
 
       <section aria-labelledby="finance-imports" className="space-y-3">
         <h2 id="finance-imports" className="text-sm font-medium text-foreground">
-          Recent statement imports
+          Recent statements
         </h2>
         <div className="rounded-2xl bg-muted/35 p-2 sm:p-3">
           {view.imports.length === 0 ? (
-            <p className="p-3 text-sm text-muted-foreground">No statements imported yet.</p>
+            <p className="p-3 text-sm text-muted-foreground">No statements recorded yet.</p>
           ) : (
-            <Table data-ui="finance-imports-table">
+            <Table data-ui="finance-statements-table">
               <TableHeader>
                 <TableRow>
-                  <TableHead>File</TableHead>
+                  <TableHead>Statement</TableHead>
                   <TableHead className="hidden md:table-cell">Period</TableHead>
-                  <TableHead className="text-right">Rows</TableHead>
-                  <TableHead className="hidden text-right lg:table-cell">File totals (in / out)</TableHead>
-                  <TableHead className="hidden sm:table-cell">Imported</TableHead>
+                  <TableHead className="text-right">Entries</TableHead>
+                  <TableHead className="hidden text-right lg:table-cell">Totals (in / out)</TableHead>
+                  <TableHead className="hidden sm:table-cell">Recorded</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -398,10 +387,7 @@ export function FinanceWorkspace({ view }: { view: FinanceWorkspaceView }) {
                         #{i.id} {i.fileName}
                       </p>
                       <p className="text-muted-foreground">
-                        {i.accountCode} · {formatBytes(i.fileBytes)} ·{' '}
-                        <span title={`SHA-256 ${i.fileSha256}`} className="font-mono">
-                          {i.fileSha256.slice(0, 12)}
-                        </span>
+                        {i.accountCode} · {i.format === 'manual-form-v1' ? 'Manual form' : i.format}
                       </p>
                     </TableCell>
                     <TableCell className="hidden text-xs tabular-nums md:table-cell">

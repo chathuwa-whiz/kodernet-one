@@ -34,33 +34,51 @@ interface Row {
   quantity: string;
   unitPrice: string;
   discount: string;
+  /** Set for catalogue lines: kind and unit price are then fixed to the catalogue's list price. */
+  productId: number | null;
+  sku: string | null;
+  note?: string;
 }
 
 export function QuotationEditor({ view }: { view: QuotationEditorView }) {
-  const { lead, quotation, today } = view;
+  const { lead, quotation, today, catalogue } = view;
   const nextKey = useRef(100);
   const [rows, setRows] = useState<Row[]>(
     quotation?.lines.length
-      ? quotation.lines.map((line, index) => ({
-          key: index,
-          kind: line.kind,
-          description: line.description,
-          quantity: String(line.quantity),
-          unitPrice: line.unitPrice,
-          discount: line.discount === '0.00' ? '' : line.discount,
-        }))
-      : [{ key: 0, kind: 'software', description: '', quantity: '1', unitPrice: '', discount: '' }],
+      ? quotation.lines.map((line, index) => {
+          const base = {
+            key: index,
+            kind: line.kind,
+            description: line.description,
+            quantity: String(line.quantity),
+            unitPrice: line.unitPrice,
+            discount: line.discount === '0.00' ? '' : line.discount,
+            productId: line.productId,
+            sku: line.sku,
+          };
+          if (line.productId === null) return base;
+          // A saved catalogue line is re-priced to today's list price when the draft is saved again.
+          const option = catalogue.find((item) => item.id === line.productId);
+          if (!option) return { ...base, note: 'No longer available in this currency. Remove this line.' };
+          if (option.listPrice !== line.unitPrice) {
+            return { ...base, unitPrice: option.listPrice, note: `Updated to the current list price (was ${line.unitPrice}).` };
+          }
+          return base;
+        })
+      : [{ key: 0, kind: 'software', description: '', quantity: '1', unitPrice: '', discount: '', productId: null, sku: null }],
   );
   const [state, action, pending] = useActionState<SalesActionResult | null, FormData>(saveQuotationAction, null);
 
   const payload = useMemo(
     () =>
-      rows.map(({ kind, description, quantity, unitPrice, discount }) => ({
+      rows.map(({ kind, description, quantity, unitPrice, discount, productId, sku }) => ({
         kind,
         description,
         quantity,
         unitPrice,
         discount,
+        productId,
+        sku,
       })),
     [rows],
   );
@@ -111,6 +129,7 @@ export function QuotationEditor({ view }: { view: QuotationEditorView }) {
                         <select
                           value={row.kind}
                           onChange={(e) => update(row.key, { kind: e.target.value })}
+                          disabled={row.productId !== null}
                           className={selectClass}
                         >
                           {LINE_KINDS.map((kind) => (
@@ -130,6 +149,16 @@ export function QuotationEditor({ view }: { view: QuotationEditorView }) {
                         />
                       </Field>
                     </div>
+                    {row.sku && (
+                      <p className="px-1 text-xs text-muted-foreground" data-ui="catalogue-line">
+                        Catalogue item <span className="font-medium text-foreground">{row.sku}</span>. The price follows the catalogue; use the discount to reduce it.
+                      </p>
+                    )}
+                    {row.note && (
+                      <p className="px-1 text-xs text-destructive" role="status">
+                        {row.note}
+                      </p>
+                    )}
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-[90px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
                       <Field label="Qty">
                         <Input
@@ -143,6 +172,7 @@ export function QuotationEditor({ view }: { view: QuotationEditorView }) {
                         <Input
                           value={row.unitPrice}
                           onChange={(e) => update(row.key, { unitPrice: e.target.value })}
+                          readOnly={row.productId !== null}
                           inputMode="decimal"
                           placeholder="0.00"
                           aria-label={`Line ${index + 1} unit price`}
@@ -180,21 +210,57 @@ export function QuotationEditor({ view }: { view: QuotationEditorView }) {
                 );
               })}
             </ul>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={rows.length >= MAX_QUOTE_LINES}
-              onClick={() =>
-                setRows((current) => [
-                  ...current,
-                  { key: nextKey.current++, kind: 'hardware', description: '', quantity: '1', unitPrice: '', discount: '' },
-                ])
-              }
-            >
-              <Plus className="size-4" />
-              Add line
-            </Button>
+            <div className="flex flex-wrap items-end gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={rows.length >= MAX_QUOTE_LINES}
+                onClick={() =>
+                  setRows((current) => [
+                    ...current,
+                    { key: nextKey.current++, kind: 'hardware', description: '', quantity: '1', unitPrice: '', discount: '', productId: null, sku: null },
+                  ])
+                }
+              >
+                <Plus className="size-4" />
+                Add custom line
+              </Button>
+              <label className="grid gap-1 text-xs font-medium text-foreground">
+                <span className="sr-only">Add from catalogue</span>
+                <select
+                  value=""
+                  disabled={rows.length >= MAX_QUOTE_LINES || !catalogue.length}
+                  onChange={(e) => {
+                    const option = catalogue.find((item) => String(item.id) === e.target.value);
+                    if (!option) return;
+                    setRows((current) => [
+                      ...current,
+                      {
+                        key: nextKey.current++,
+                        kind: option.kind,
+                        description: option.name,
+                        quantity: '1',
+                        unitPrice: option.listPrice,
+                        discount: '',
+                        productId: option.id,
+                        sku: option.sku,
+                      },
+                    ]);
+                  }}
+                  className={selectClass}
+                  data-ui="add-from-catalogue"
+                >
+                  <option value="">{catalogue.length ? `Add from catalogue (${currency})…` : `No active ${currency} products`}</option>
+                  {catalogue.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.sku} · {item.name} · {formatMoney(item.listPrice, item.currency)}
+                      {item.isBundle ? ' (bundle)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           </section>
 
           <section aria-labelledby="quote-terms" className="space-y-3 rounded-2xl bg-muted/35 p-3 sm:p-4">

@@ -86,6 +86,7 @@ export interface CurrencyTotals {
 
 export interface FinanceWorkspaceView {
   actorPermissions: string[];
+  today: string;
   accounts: FinanceAccountRecord[];
   imports: FinanceImportRecord[];
   transactions: FinanceTransactionRecord[];
@@ -100,7 +101,7 @@ export interface FinanceWorkspaceView {
   };
 }
 
-export interface StatementImportResult {
+export interface StatementRecordResult {
   importId: number;
   rowCount: number;
   importedCount: number;

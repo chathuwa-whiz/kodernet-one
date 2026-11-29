@@ -345,7 +345,7 @@ export async function getInvoiceDetail(token: string | undefined, idInput: unkno
     const lines = await tx.query(
       tx.raw.sql`
         SELECT position, kind, description, quantity, "unitPrice"::text AS "unitPrice",
-          discount::text AS discount, "lineTotal"::text AS "lineTotal"
+          discount::text AS discount, "lineTotal"::text AS "lineTotal", sku::text AS sku
         FROM "FinanceInvoiceLine" WHERE "invoiceId" = ${id}::int4 ORDER BY position ASC
       `
         .returnsRow({
@@ -356,6 +356,7 @@ export async function getInvoiceDetail(token: string | undefined, idInput: unkno
           unitPrice: 'pg/text@1',
           discount: 'pg/text@1',
           lineTotal: 'pg/text@1',
+          sku: 'pg/text@1',
         })
         .build(),
     );
@@ -557,8 +558,9 @@ export async function issueInvoice(
       );
       await tx.execute(
         tx.raw.sql`
-          INSERT INTO "FinanceInvoiceLine" ("invoiceId", position, kind, description, quantity, "unitPrice", discount, "lineTotal")
-          SELECT ${invoice.id}::int4, position, kind, description, quantity, "unitPrice", discount, "lineTotal"
+          INSERT INTO "FinanceInvoiceLine" ("invoiceId", position, kind, description, quantity, "unitPrice", discount, "lineTotal",
+            "productId", sku)
+          SELECT ${invoice.id}::int4, position, kind, description, quantity, "unitPrice", discount, "lineTotal", "productId", sku
           FROM "SalesOrderLine" WHERE "orderId" = ${orderId}::int4
         `
           .affectedCount()

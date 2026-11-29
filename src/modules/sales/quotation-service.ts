@@ -1,6 +1,7 @@
 import 'server-only';
 import { addCalendarDays, colomboToday } from '@/lib/format';
 import { isCurrencyCode, normalizeCurrency } from '@/lib/money';
+import { catalogueOptions, loadQuotableProducts } from '@/modules/catalog/service';
 import { InputError } from '@/modules/identity/policy';
 import { audit, authorize, type Tx } from '@/modules/identity/store';
 import { orderInvoiceSummary } from '@/modules/finance/receivables';
@@ -61,13 +62,15 @@ const lineColumns = {
   unitPrice: 'pg/text@1',
   discount: 'pg/text@1',
   lineTotal: 'pg/text@1',
+  productId: 'pg/int4@1',
+  sku: 'pg/text@1',
 } as const;
 
 async function quotationLines(tx: Pick<Tx, 'query' | 'raw'>, quotationId: number): Promise<QuoteLineRecord[]> {
   const rows = await tx.query(
     tx.raw.sql`
       SELECT position, kind, description, quantity, "unitPrice"::text AS "unitPrice",
-        discount::text AS discount, "lineTotal"::text AS "lineTotal"
+        discount::text AS discount, "lineTotal"::text AS "lineTotal", "productId", sku::text AS sku
       FROM "SalesQuotationLine" WHERE "quotationId" = ${quotationId}::int4
       ORDER BY position ASC
     `
@@ -77,7 +80,7 @@ async function quotationLines(tx: Pick<Tx, 'query' | 'raw'>, quotationId: number
   return rows.map((r) => ({ ...r, kind: r.kind as LineKind }));
 }
 
-async function replaceLines(tx: Tx, quotationId: number, priced: PricedQuotation) {
+async function replaceLines(tx: Tx, quotationId: number, priced: PricedQuotation, costs: (string | null)[]) {
   await tx.execute(
     tx.raw.sql`DELETE FROM "SalesQuotationLine" WHERE "quotationId" = ${quotationId}::int4`
       .affectedCount()
@@ -85,11 +88,14 @@ async function replaceLines(tx: Tx, quotationId: number, priced: PricedQuotation
   );
   await tx.execute(
     tx.raw.sql`
-      INSERT INTO "SalesQuotationLine" ("quotationId", position, kind, description, quantity, "unitPrice", discount, "lineTotal")
-      SELECT ${quotationId}::int4, r.position, r.kind, r.description, r.quantity, r."unitPrice", r.discount, r."lineTotal"
-      FROM jsonb_to_recordset(${JSON.stringify(priced.lines)}::jsonb) AS r(
+      INSERT INTO "SalesQuotationLine" ("quotationId", position, kind, description, quantity, "unitPrice", discount,
+        "lineTotal", "productId", sku, "unitCost")
+      SELECT ${quotationId}::int4, r.position, r.kind, r.description, r.quantity, r."unitPrice", r.discount,
+        r."lineTotal", r."productId", r.sku, r."unitCost"
+      FROM jsonb_to_recordset(${JSON.stringify(priced.lines.map((line, i) => ({ ...line, unitCost: costs[i] ?? null })))}::jsonb) AS r(
         position int4, kind text, description text, quantity int4,
-        "unitPrice" numeric(18,2), discount numeric(18,2), "lineTotal" numeric(18,2))
+        "unitPrice" numeric(18,2), discount numeric(18,2), "lineTotal" numeric(18,2),
+        "productId" int4, sku varchar(40), "unitCost" numeric(18,2))
     `
       .affectedCount()
       .build(),
@@ -283,6 +289,7 @@ export async function getQuotationEditor(
       today,
       lead: { ...lead, stage: lead.stage as LeadStage },
       quotation,
+      catalogue: await catalogueOptions(tx, quotation?.currency ?? lead.currency),
     };
   });
 }
@@ -330,7 +337,7 @@ export async function getOrderDetail(token: string | undefined, idInput: unknown
     const lines = await tx.query(
       tx.raw.sql`
         SELECT position, kind, description, quantity, "unitPrice"::text AS "unitPrice",
-          discount::text AS discount, "lineTotal"::text AS "lineTotal"
+          discount::text AS discount, "lineTotal"::text AS "lineTotal", "productId", sku::text AS sku
         FROM "SalesOrderLine" WHERE "orderId" = ${id}::int4 ORDER BY position ASC
       `
         .returnsRow(lineColumns)
@@ -364,6 +371,8 @@ export interface QuotationInput {
 
 interface QuotationParts {
   priced: PricedQuotation;
+  /** Catalogue unit cost per line (server-side only; null for free-text lines). */
+  costs: (string | null)[];
   currency: string;
   validUntil: string;
   terms: string | null;
@@ -378,7 +387,63 @@ function parseQuotationInput(input: QuotationInput, fallbackCurrency: string | n
     typeof input.currency === 'string' && input.currency.trim() ? input.currency : (fallbackCurrency ?? undefined),
   );
   if (!isCurrencyCode(currency)) throw new InputError('Use a 3-letter ISO currency code.');
-  return { priced, currency, validUntil, terms };
+  return { priced, costs: priced.lines.map(() => null), currency, validUntil, terms };
+}
+
+/**
+ * Catalogue lines take their type and unit price from the catalogue's current list price, so
+ * a salesperson cannot quote below list by editing the price: reductions go through the
+ * discount field and its approval rule. Free-text lines (custom work) are left as entered.
+ * `unlink` (used when copying an old quotation) turns lines whose product has since been
+ * discontinued into free text instead of failing.
+ */
+async function applyCatalogue(tx: Tx, parts: QuotationParts, rawLines: unknown, mode: 'reject' | 'unlink') {
+  const lines = Array.isArray(rawLines) ? (rawLines as Record<string, unknown>[]) : [];
+  const ids = [
+    ...new Set(parts.priced.lines.flatMap((line) => (line.productId !== null ? [line.productId] : []))),
+  ];
+  if (!ids.length) return;
+  const products = await loadQuotableProducts(tx, ids);
+  const next: Record<string, unknown>[] = [];
+  const costs: (string | null)[] = [];
+  parts.priced.lines.forEach((priced, index) => {
+    const row = index + 1;
+    const source = lines[index] ?? {};
+    if (priced.productId === null) {
+      next.push({ ...source, productId: null, sku: null });
+      costs.push(null);
+      return;
+    }
+    const product = products.get(priced.productId);
+    if (!product) throw new InputError(`Line ${row}: the catalogue product no longer exists.`);
+    if (product.status !== 'active') {
+      if (mode === 'unlink') {
+        next.push({ ...source, productId: null, sku: null });
+        costs.push(null);
+        return;
+      }
+      throw new InputError(`Line ${row}: ${product.sku} is discontinued. Remove the line or choose another product.`);
+    }
+    if (product.currency !== parts.currency) {
+      throw new InputError(
+        `Line ${row}: ${product.sku} is priced in ${product.currency}, but this quotation is in ${parts.currency}.`,
+      );
+    }
+    if (product.isBundle && product.componentCount === 0) {
+      throw new InputError(`Line ${row}: the bundle ${product.sku} has no components yet.`);
+    }
+    next.push({
+      ...source,
+      productId: product.id,
+      sku: product.sku,
+      kind: product.kind,
+      unitPrice: product.listPrice,
+      description: priced.description || product.name,
+    });
+    costs.push(product.cost);
+  });
+  parts.priced = priceOrThrow(next);
+  parts.costs = costs;
 }
 
 async function insertQuotation(
@@ -402,7 +467,7 @@ async function insertQuotation(
       .returnsRow({ id: 'pg/int4@1' })
       .build(),
   );
-  await replaceLines(tx, created.id, priced);
+  await replaceLines(tx, created.id, priced, parts.costs);
   await tx.execute(
     tx.raw.sql`
       INSERT INTO "SalesQuotationEvent" ("quotationId", "fromStatus", "toStatus", note, "actorId")
@@ -459,6 +524,7 @@ export async function createQuotation(
     const lead = await lockLead(tx, leadId);
     if (lead.stage === 'lost') throw new InputError('Reopen this lead before quoting it.');
     const parts = parseQuotationInput(input, lead.currency);
+    await applyCatalogue(tx, parts, input.lines, 'reject');
     return { id: await insertQuotation(tx, lead, actor, parts, 'Draft created') };
   });
 }
@@ -492,6 +558,7 @@ export async function updateQuotationDraft(
     }
     if (current.version !== version) throw new InputError('This draft was changed elsewhere. Reload and try again.');
     const parts = parseQuotationInput(input, current.currency);
+    await applyCatalogue(tx, parts, input.lines, 'reject');
     const { priced } = parts;
     await tx.execute(
       tx.raw.sql`
@@ -505,7 +572,7 @@ export async function updateQuotationDraft(
         .affectedCount()
         .build(),
     );
-    await replaceLines(tx, id, priced);
+    await replaceLines(tx, id, priced, parts.costs);
     await audit(
       tx,
       actor.id,
@@ -545,6 +612,8 @@ export async function copyQuotation(
       },
       source.currency,
     );
+    // Active catalogue lines are re-priced to today's list price; discontinued ones become free text.
+    await applyCatalogue(tx, parts, lines, 'unlink');
     return { id: await insertQuotation(tx, lead, actor, parts, `Copied from ${quotationNumber(sourceId)}`) };
   });
 }
@@ -746,8 +815,10 @@ export async function createOrderFromQuotation(
     );
     await tx.execute(
       tx.raw.sql`
-        INSERT INTO "SalesOrderLine" ("orderId", position, kind, description, quantity, "unitPrice", discount, "lineTotal")
-        SELECT ${order.id}::int4, position, kind, description, quantity, "unitPrice", discount, "lineTotal"
+        INSERT INTO "SalesOrderLine" ("orderId", position, kind, description, quantity, "unitPrice", discount, "lineTotal",
+          "productId", sku, "unitCost")
+        SELECT ${order.id}::int4, position, kind, description, quantity, "unitPrice", discount, "lineTotal",
+          "productId", sku, "unitCost"
         FROM "SalesQuotationLine" WHERE "quotationId" = ${quotationId}::int4
       `
         .affectedCount()

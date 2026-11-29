@@ -6,17 +6,16 @@ import { AccessError, InputError } from '@/modules/identity/policy';
 import { sessionToken } from '@/modules/identity/request';
 import {
   createFinanceAccount,
-  importStatement,
+  recordStatement,
   reviewTransaction,
   setFinanceAccountActive,
 } from './service';
-import { MAX_STATEMENT_BYTES } from './statement';
-import type { StatementImportResult } from './types';
+import type { StatementRecordResult } from './types';
 
 export interface FinanceActionResult {
   ok: boolean;
   message: string;
-  importResult?: StatementImportResult;
+  recordResult?: StatementRecordResult;
 }
 
 function failureMessage(error: unknown): string {
@@ -77,30 +76,31 @@ export async function setAccountActiveAction(
   }
 }
 
-export async function importStatementAction(
+export async function recordStatementAction(
   _prev: FinanceActionResult | null,
   form: FormData,
 ): Promise<FinanceActionResult> {
   if (!(await verifySameOrigin())) return { ok: false, message: 'Access denied.' };
   try {
-    const file = form.get('file');
-    if (!(file instanceof File) || file.size === 0) {
-      throw new InputError('Choose a CSV statement file.');
+    let entries: unknown;
+    try {
+      entries = JSON.parse(readText(form, 'entries'));
+    } catch {
+      throw new InputError('Invalid statement entries.');
     }
-    if (file.size > MAX_STATEMENT_BYTES) {
-      throw new InputError(`Statement files are limited to ${MAX_STATEMENT_BYTES / 1024} KB.`);
-    }
-    const result = await importStatement(await sessionToken(), {
+    const result = await recordStatement(await sessionToken(), {
       accountId: readText(form, 'accountId'),
-      fileName: file.name,
-      bytes: new Uint8Array(await file.arrayBuffer()),
+      statementLabel: readText(form, 'statementLabel'),
+      entries,
+      submissionId: readText(form, 'submissionId'),
     });
     const parts = [`${result.importedCount} new`];
-    if (result.duplicateCount) parts.push(`${result.duplicateCount} already imported`);
+    if (result.duplicateCount) parts.push(`${result.duplicateCount} already recorded`);
     if (result.flaggedCount) parts.push(`${result.flaggedCount} flagged as possible duplicates`);
-    return done(`Imported ${result.rowCount} rows: ${parts.join(', ')}.`, {
-      importResult: result,
-    });
+    return done(
+      `Recorded ${result.rowCount} ${result.rowCount === 1 ? 'entry' : 'entries'}: ${parts.join(', ')}.`,
+      { recordResult: result },
+    );
   } catch (error) {
     return { ok: false, message: failureMessage(error) };
   }

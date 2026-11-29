@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { after } from 'node:test';
 import { addCalendarDays, colomboToday } from '@/lib/format';
-import { createFinanceAccount, getFinanceWorkspace, importStatement, reviewTransaction } from '@/modules/finance/service';
+import { createFinanceAccount, getFinanceWorkspace, recordStatement, reviewTransaction } from '@/modules/finance/service';
 import {
   createPaymentClaim,
   getInvoiceDetail,
@@ -31,8 +31,6 @@ import { db } from '@/prisma/db';
 // All customer, invoice and bank data below is synthetic.
 after(() => db.close());
 
-const encoder = new TextEncoder();
-const csv = (lines: string[]) => encoder.encode(lines.join('\r\n') + '\r\n');
 const rejects = (promise: Promise<unknown>, pattern: RegExp) =>
   assert.rejects(promise, (e: unknown) => e instanceof Error && pattern.test(e.message), String(pattern));
 
@@ -187,22 +185,21 @@ test('receivables: invoices, payment claims and verification on PostgreSQL', asy
 
   const accountId = await createFinanceAccount(admin, { code: 'BOC-REC', name: 'BOC receipts', kind: 'bank' });
   const usdAccount = await createFinanceAccount(admin, { code: 'USD-REC', name: 'USD receipts', kind: 'bank', currency: 'USD' });
-  await importStatement(admin, {
+  await recordStatement(admin, {
     accountId: accountId.id,
-    fileName: 'receipts.csv',
-    bytes: csv([
-      'date,description,reference,amount',
-      '2026-11-10,Transfer from Bakery,FT-1,40000.00',
-      '2026-11-11,Transfer shared payment,FT-2,100000.00',
-      '2026-11-12,Small transfer,FT-3,20000.00',
-      '2026-11-13,Suspicious transfer,FT-4,15000.00',
-      '2026-11-14,Bank charges,FT-D,-5000.00',
-    ]),
+    statementLabel: 'Receipts statement',
+    entries: [
+      { bookingDate: '2026-11-10', description: 'Transfer from Bakery', reference: 'FT-1', direction: 'credit', amount: '40000.00' },
+      { bookingDate: '2026-11-11', description: 'Transfer shared payment', reference: 'FT-2', direction: 'credit', amount: '100000.00' },
+      { bookingDate: '2026-11-12', description: 'Small transfer', reference: 'FT-3', direction: 'credit', amount: '20000.00' },
+      { bookingDate: '2026-11-13', description: 'Suspicious transfer', reference: 'FT-4', direction: 'credit', amount: '15000.00' },
+      { bookingDate: '2026-11-14', description: 'Bank charges', reference: 'FT-D', direction: 'debit', amount: '5000.00' },
+    ],
   });
-  await importStatement(admin, {
+  await recordStatement(admin, {
     accountId: usdAccount.id,
-    fileName: 'usd.csv',
-    bytes: csv(['date,description,reference,amount', '2026-11-10,Dollar transfer,US-1,500.00']),
+    statementLabel: 'USD receipts',
+    entries: [{ bookingDate: '2026-11-10', description: 'Dollar transfer', reference: 'US-1', direction: 'credit', amount: '500.00' }],
   });
   const workspace = await getFinanceWorkspace(admin);
   const txnId = (reference: string) => {

@@ -7,18 +7,19 @@ import { centsToDecimal, formatMoney, parseMoney } from '@/modules/finance/money
 import {
   createFinanceAccount,
   getFinanceWorkspace,
-  importStatement,
+  recordStatement,
   reviewTransaction,
   setFinanceAccountActive,
 } from '@/modules/finance/service';
-import { parseStatement, readCsv } from '@/modules/finance/statement';
+import {
+  MAX_STATEMENT_ENTRIES,
+  validateStatementEntries,
+  type StatementEntryInput,
+} from '@/modules/finance/statement';
 import { db } from '@/prisma/db';
 import { formatCalendarDate, formatColomboInstant } from '@/components/finance/format';
 
 // All statement data below is synthetic.
-const encoder = new TextEncoder();
-const csv = (lines: string[]) => encoder.encode(lines.join('\r\n') + '\r\n');
-
 after(() => db.close());
 
 function cents(value: string) {
@@ -50,44 +51,70 @@ test('calendar dates stay as dates; instants render in Asia/Colombo', () => {
   assert.match(formatColomboInstant('2026-11-29T18:45:00.000Z'), /^30 Nov 2026, 00:15 SLST$/);
 });
 
-test('CSV reader preserves raw records, quoting and line numbers', () => {
-  const records = readCsv(
-    'date,description,amount\r\n2026-11-01,"Deposit, ""Kandy"" branch",100.00\r\n\r\n2026-11-02,"Two\nlines",-5\n',
-  );
-  assert.equal(records.length, 3);
-  assert.deepEqual(records[1].fields, ['2026-11-01', 'Deposit, "Kandy" branch', '100.00']);
-  assert.equal(records[1].rawText, '2026-11-01,"Deposit, ""Kandy"" branch",100.00');
-  assert.equal(records[1].lineNumber, 2);
-  assert.equal(records[2].lineNumber, 4);
-  assert.throws(() => readCsv('a,b\n"open,1\n'), InputError);
-});
-
-test('statement validation rejects ambiguous or unsafe rows', () => {
-  const parsed = parseStatement(
-    'Date,Narration,Reference,Debit,Credit,Balance\n05/11/2026,Cash deposit,DEP-1,,"1,000.00",1000.00\n06/11/2026,Bank charge,,25.50,,974.50\n',
+test('statement entry validation rejects ambiguous or unsafe entries', () => {
+  const valid = validateStatementEntries(
+    [
+      {
+        bookingDate: '2026-11-05',
+        description: 'Cash deposit',
+        reference: 'DEP-1',
+        direction: 'credit',
+        amount: '1,000.00',
+        balanceAfter: '1000.00',
+      },
+      {
+        bookingDate: '2026-11-06',
+        description: 'Bank charge',
+        direction: 'debit',
+        amount: '25.50',
+        balanceAfter: '974.50',
+      },
+    ],
     'LKR',
   );
-  assert.equal(parsed.rows.length, 2);
-  assert.equal(parsed.rows[0].bookingDate, '2026-11-05');
-  assert.equal(parsed.rows[0].direction, 'credit');
-  assert.equal(parsed.rows[1].amount, '25.50');
-  assert.equal(parsed.periodStart, '2026-11-05');
-  assert.equal(parsed.periodEnd, '2026-11-06');
-  assert.equal(centsToDecimal(parsed.creditCents), '1000.00');
+  assert.ok(valid.ok);
+  assert.equal(valid.value.rows.length, 2);
+  assert.equal(valid.value.rows[0].bookingDate, '2026-11-05');
+  assert.equal(valid.value.rows[0].direction, 'credit');
+  assert.equal(valid.value.rows[1].amount, '25.50');
+  assert.equal(valid.value.periodStart, '2026-11-05');
+  assert.equal(valid.value.periodEnd, '2026-11-06');
+  assert.equal(centsToDecimal(valid.value.creditCents), '1000.00');
+  assert.equal(centsToDecimal(valid.value.debitCents), '25.50');
 
-  const reject = (text: string, pattern: RegExp) =>
-    assert.throws(() => parseStatement(text, 'LKR'), (e: unknown) => e instanceof InputError && pattern.test(e.message));
-  reject('date,description,amount\n31/02/2026,Bad date,10\n', /date must be/);
-  reject('date,description,amount,credit\n2026-11-01,x,10,10\n', /either a signed/);
-  reject('date,description,amount,currency\n2026-11-01,x,10,USD\n', /no FX policy/);
-  reject('date,description,amount,reference\n2026-11-01,x,10,R1\n2026-11-02,y,11,R1\n', /already appears on line 2/);
-  reject('date,description,amount\n2026-11-01,x,0\n', /must not be zero/);
-  reject('date,description,debit,credit\n2026-11-01,x,5,6\n', /exactly one of credit or debit/);
-  reject('date,description,amount\n2026-11-01,x\n', /expected 3 columns/);
-  reject('date,description,amount\n', /no rows/);
+  const reject = (entries: unknown, pattern: RegExp) => {
+    const result = validateStatementEntries(entries, 'LKR');
+    assert.equal(result.ok, false);
+    if (!result.ok) assert.match(result.error, pattern);
+  };
+
+  reject([], /at least one/);
+  reject(
+    Array.from({ length: MAX_STATEMENT_ENTRIES + 1 }, () => ({
+      bookingDate: '2026-11-01',
+      description: 'x',
+      direction: 'credit',
+      amount: '10',
+    })),
+    /limited to 100/,
+  );
+  reject([{ bookingDate: '2026-02-31', description: 'Bad date', direction: 'credit', amount: '10' }], /date must be/);
+  reject([{ bookingDate: '05/11/2026', description: 'Bad date', direction: 'credit', amount: '10' }], /date must be/);
+  reject([{ bookingDate: '2026-11-01', description: 'x', direction: 'other', amount: '10' }], /Money in/);
+  reject([{ bookingDate: '2026-11-01', description: 'x', direction: 'credit', amount: '10', currency: 'USD' }], /no FX policy/);
+  reject(
+    [
+      { bookingDate: '2026-11-01', description: 'x', reference: 'R1', direction: 'credit', amount: '10' },
+      { bookingDate: '2026-11-02', description: 'y', reference: 'R1', direction: 'credit', amount: '11' },
+    ],
+    /already appears on entry 1/,
+  );
+  reject([{ bookingDate: '2026-11-01', description: 'x', direction: 'credit', amount: '0' }], /greater than zero/);
+  reject([{ bookingDate: '2026-11-01', description: 'x', direction: 'debit', amount: '-5' }], /greater than zero/);
+  reject([{ bookingDate: '2026-11-01', description: 'x', direction: 'credit', amount: '10.005' }], /never rounded/);
 });
 
-test('finance statement import, duplicates, review workflow and RBAC on PostgreSQL', async (t) => {
+test('finance statement form entry, duplicates, review workflow and RBAC on PostgreSQL', async (t) => {
   await bootstrap(
     { name: 'Finance Admin', email: 'fin-admin@kodernet.com', subject: 'sub-fin-admin', department: 'Management' },
     'finance-fixture',
@@ -120,8 +147,8 @@ test('finance statement import, duplicates, review workflow and RBAC on PostgreS
   }
 
   const viewer = await staff('sub-fin-viewer', 'fin-viewer@kodernet.com', [{ key: 'fin-viewer', grants: ['finance.read'] }]);
-  const importer = await staff('sub-fin-importer', 'fin-importer@kodernet.com', [
-    { key: 'fin-importer', grants: ['finance.read', 'finance.import'] },
+  const recorder = await staff('sub-fin-recorder', 'fin-recorder@kodernet.com', [
+    { key: 'fin-recorder', grants: ['finance.read', 'finance.import'] },
   ]);
   const reviewer = await staff('sub-fin-reviewer', 'fin-reviewer@kodernet.com', [
     { key: 'fin-reviewer', grants: ['finance.read', 'finance.review'] },
@@ -136,7 +163,7 @@ test('finance statement import, duplicates, review workflow and RBAC on PostgreS
     await assert.rejects(getFinanceWorkspace(financeRoleOnly), AccessError);
     await assert.rejects(getFinanceWorkspace(undefined), AccessError);
     await assert.rejects(
-      createFinanceAccount(importer, { code: 'BOC-CURRENT', name: 'BOC current', kind: 'bank' }),
+      createFinanceAccount(recorder, { code: 'BOC-CURRENT', name: 'BOC current', kind: 'bank' }),
       AccessError,
     );
     await assert.rejects(
@@ -164,22 +191,31 @@ test('finance statement import, duplicates, review workflow and RBAC on PostgreS
     assert.equal(view.accounts[0].creditTotal, '0.00');
   });
 
-  const fileA = csv([
-    'date,description,reference,amount,balance',
-    '2026-11-01,Customer transfer INV-1001,FT-0001,"1,250.50",1250.50',
-    '2026-11-02,Card terminal settlement,,0.10,1250.60',
-    '2026-11-02,Card terminal settlement,,0.20,1250.80',
-    '2026-11-03,Bank charges,,-25.00,1225.80',
-    '2026-11-04,Cash deposit,,"5,000.00",6225.80',
-    '2026-11-04,Cash deposit,,"5,000.00",11225.80',
-  ]);
+  const statementA: StatementEntryInput[] = [
+    { bookingDate: '2026-11-01', description: 'Customer transfer INV-1001', reference: 'FT-0001', direction: 'credit', amount: '1,250.50', balanceAfter: '1250.50' },
+    { bookingDate: '2026-11-02', description: 'Card terminal settlement', direction: 'credit', amount: '0.10', balanceAfter: '1250.60' },
+    { bookingDate: '2026-11-02', description: 'Card terminal settlement', direction: 'credit', amount: '0.20', balanceAfter: '1250.80' },
+    { bookingDate: '2026-11-03', description: 'Bank charges', direction: 'debit', amount: '25.00', balanceAfter: '1225.80' },
+    { bookingDate: '2026-11-04', description: 'Cash deposit', direction: 'credit', amount: '5,000.00', balanceAfter: '6225.80' },
+    { bookingDate: '2026-11-04', description: 'Cash deposit', direction: 'credit', amount: '5,000.00', balanceAfter: '11225.80' },
+  ];
 
-  await t.test('imports exact amounts and preserves original rows', async () => {
-    await assert.rejects(importStatement(viewer, { accountId, fileName: 'nov.csv', bytes: fileA }), AccessError);
-    await assert.rejects(importStatement(reviewer, { accountId, fileName: 'nov.csv', bytes: fileA }), AccessError);
-    await assert.rejects(importStatement(importer, { accountId, fileName: 'nov.pdf', bytes: fileA }), /\.csv/);
+  await t.test('records exact amounts and preserves original entries', async () => {
+    await assert.rejects(
+      recordStatement(viewer, { accountId, statementLabel: 'Nov statement', entries: statementA }),
+      AccessError,
+    );
+    await assert.rejects(
+      recordStatement(reviewer, { accountId, statementLabel: 'Nov statement', entries: statementA }),
+      AccessError,
+    );
 
-    const result = await importStatement(importer, { accountId, fileName: 'C:\\exports\\nov.csv', bytes: fileA });
+    const result = await recordStatement(recorder, {
+      accountId,
+      statementLabel: 'November 2026 statement',
+      entries: statementA,
+      submissionId: 'sub-a',
+    });
     assert.deepEqual(
       { rows: result.rowCount, imported: result.importedCount, dup: result.duplicateCount, flagged: result.flaggedCount },
       { rows: 6, imported: 6, dup: 0, flagged: 0 },
@@ -191,7 +227,8 @@ test('finance statement import, duplicates, review workflow and RBAC on PostgreS
       { currency: 'LKR', creditTotal: '11250.80', debitTotal: '25.00', transactionCount: 6 },
     ]);
     assert.equal(view.statusCounts.pending, 6);
-    assert.equal(view.imports[0].fileName, 'nov.csv');
+    assert.equal(view.imports[0].fileName, 'November 2026 statement');
+    assert.equal(view.imports[0].format, 'manual-form-v1');
     assert.equal(view.imports[0].creditTotal, '11250.80');
     assert.equal(view.imports[0].periodStart, '2026-11-01');
     assert.equal(view.imports[0].fileSha256.length, 64);
@@ -199,23 +236,37 @@ test('finance statement import, duplicates, review workflow and RBAC on PostgreS
     assert.equal(view.transactions.filter((tx) => tx.description === 'Cash deposit').length, 2);
 
     const [line] = await db.query(
-      db.raw.sql`SELECT "rawText", outcome FROM "FinanceStatementLine" WHERE "lineNumber" = 2`
+      db.raw.sql`SELECT "rawText", outcome FROM "FinanceStatementLine" WHERE "lineNumber" = 1`
         .returnsRow({ rawText: 'pg/text@1', outcome: 'pg/text@1' })
         .build(),
     );
-    assert.equal(line.rawText, '2026-11-01,Customer transfer INV-1001,FT-0001,"1,250.50",1250.50');
+    assert.deepEqual(JSON.parse(line.rawText), {
+      bookingDate: '2026-11-01',
+      direction: 'credit',
+      amount: '1250.50',
+      description: 'Customer transfer INV-1001',
+      reference: 'FT-0001',
+      balanceAfter: '1250.50',
+    });
     assert.equal(line.outcome, 'imported');
   });
 
-  await t.test('rejects a repeated file, including concurrent retries', async () => {
+  await t.test('rejects a repeated submission, including concurrent retries', async () => {
     await assert.rejects(
-      importStatement(importer, { accountId, fileName: 'nov-copy.csv', bytes: fileA }),
-      /already imported/,
+      recordStatement(recorder, {
+        accountId,
+        statementLabel: 'November 2026 statement',
+        entries: statementA,
+        submissionId: 'sub-a',
+      }),
+      /already recorded/,
     );
-    const fileB = csv(['date,description,amount', '2026-11-09,Concurrent retry,10.00']);
+    const batchB: StatementEntryInput[] = [
+      { bookingDate: '2026-11-09', description: 'Concurrent retry', direction: 'credit', amount: '10.00' },
+    ];
     const results = await Promise.allSettled([
-      importStatement(importer, { accountId, fileName: 'b.csv', bytes: fileB }),
-      importStatement(importer, { accountId, fileName: 'b.csv', bytes: fileB }),
+      recordStatement(recorder, { accountId, entries: batchB, submissionId: 'sub-b' }),
+      recordStatement(recorder, { accountId, entries: batchB, submissionId: 'sub-b' }),
     ]);
     assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
     const failure = results.find((r) => r.status === 'rejected');
@@ -227,13 +278,16 @@ test('finance statement import, duplicates, review workflow and RBAC on PostgreS
   });
 
   await t.test('overlapping statements link duplicates and flag possible duplicates', async () => {
-    const overlap = csv([
-      'date,description,reference,amount,balance',
-      '2026-11-01,Customer transfer INV-1001,FT-0001,1250.50,1250.50',
-      '2026-11-03,Bank charges,,-25.00,1225.80',
-      '2026-11-05,Customer transfer INV-1002,FT-0002,800.00,12025.80',
-    ]);
-    const result = await importStatement(importer, { accountId, fileName: 'overlap.csv', bytes: overlap });
+    const overlap: StatementEntryInput[] = [
+      { bookingDate: '2026-11-01', description: 'Customer transfer INV-1001', reference: 'FT-0001', direction: 'credit', amount: '1250.50', balanceAfter: '1250.50' },
+      { bookingDate: '2026-11-03', description: 'Bank charges', direction: 'debit', amount: '25.00', balanceAfter: '1225.80' },
+      { bookingDate: '2026-11-05', description: 'Customer transfer INV-1002', reference: 'FT-0002', direction: 'credit', amount: '800.00', balanceAfter: '12025.80' },
+    ];
+    const result = await recordStatement(recorder, {
+      accountId,
+      entries: overlap,
+      submissionId: 'sub-overlap',
+    });
     assert.equal(result.duplicateCount, 1);
     assert.equal(result.importedCount, 2);
     assert.equal(result.flaggedCount, 1);
@@ -241,6 +295,7 @@ test('finance statement import, duplicates, review workflow and RBAC on PostgreS
     assert.equal(view.transactions.length, 1);
     assert.equal(view.transactions[0].description, 'Bank charges');
     assert.match(view.transactions[0].exceptionReason ?? '', /Possible duplicate/);
+    assert.match(view.imports[0].fileName, /^Manual statement/);
     const [dup] = await db.query(
       db.raw.sql`
         SELECT l."transactionId", t."importId" FROM "FinanceStatementLine" l
@@ -256,15 +311,26 @@ test('finance statement import, duplicates, review workflow and RBAC on PostgreS
 
   await t.test('conflicting references, rounding and FX mismatches write nothing', async () => {
     const before = await getFinanceWorkspace(viewer);
-    const conflict = csv(['date,description,reference,amount', '2026-11-01,Customer transfer INV-1001,FT-0001,1250.00']);
-    await assert.rejects(importStatement(importer, { accountId, fileName: 'c.csv', bytes: conflict }), /different details/);
-    const rounding = csv(['date,description,amount', '2026-11-10,Fractional,10.005']);
-    await assert.rejects(importStatement(importer, { accountId, fileName: 'r.csv', bytes: rounding }), /never rounded/);
-    const fx = csv(['date,description,amount,currency', '2026-11-10,Foreign,10.00,USD']);
-    await assert.rejects(importStatement(importer, { accountId, fileName: 'fx.csv', bytes: fx }), /FX/);
     await assert.rejects(
-      importStatement(importer, { accountId, fileName: 'big.csv', bytes: new Uint8Array(512 * 1024 + 1) }),
-      /limited to/,
+      recordStatement(recorder, {
+        accountId,
+        entries: [{ bookingDate: '2026-11-01', description: 'Customer transfer INV-1001', reference: 'FT-0001', direction: 'credit', amount: '1250.00' }],
+      }),
+      /different details/,
+    );
+    await assert.rejects(
+      recordStatement(recorder, {
+        accountId,
+        entries: [{ bookingDate: '2026-11-10', description: 'Fractional', direction: 'credit', amount: '10.005' }],
+      }),
+      /never rounded/,
+    );
+    await assert.rejects(
+      recordStatement(recorder, {
+        accountId,
+        entries: [{ bookingDate: '2026-11-10', description: 'Foreign', direction: 'credit', amount: '10.00', currency: 'USD' }],
+      }),
+      /FX/,
     );
     const afterView = await getFinanceWorkspace(viewer);
     assert.deepEqual(afterView.totals, before.totals);
@@ -275,7 +341,7 @@ test('finance statement import, duplicates, review workflow and RBAC on PostgreS
     const view = await getFinanceWorkspace(viewer, { status: 'pending' });
     const target = view.transactions[0];
     await assert.rejects(
-      reviewTransaction(importer, { transactionId: target.id, status: 'reviewed', note: '', expectedVersion: target.version }),
+      reviewTransaction(recorder, { transactionId: target.id, status: 'reviewed', note: '', expectedVersion: target.version }),
       AccessError,
     );
     await assert.rejects(
@@ -313,17 +379,16 @@ test('finance statement import, duplicates, review workflow and RBAC on PostgreS
     assert.equal(row?.lastReviewNote, 'Customer disputes this transfer');
   });
 
-  await t.test('inactive accounts refuse imports and every mutation is audited', async () => {
+  await t.test('inactive accounts refuse entries and every mutation is audited', async () => {
     await assert.rejects(
-      setFinanceAccountActive(importer, { accountId, active: false, reason: 'Closing' }),
+      setFinanceAccountActive(recorder, { accountId, active: false, reason: 'Closing' }),
       AccessError,
     );
     await setFinanceAccountActive(adminToken, { accountId, active: false, reason: 'Account closed at bank' });
     await assert.rejects(
-      importStatement(importer, {
+      recordStatement(recorder, {
         accountId,
-        fileName: 'late.csv',
-        bytes: csv(['date,description,amount', '2026-11-20,Late,1.00']),
+        entries: [{ bookingDate: '2026-11-20', description: 'Late', direction: 'credit', amount: '1.00' }],
       }),
       /inactive account/,
     );
@@ -336,9 +401,9 @@ test('finance statement import, duplicates, review workflow and RBAC on PostgreS
       audits.map((a) => a.action),
       [
         'finance.account_created',
-        'finance.statement_imported',
-        'finance.statement_imported',
-        'finance.statement_imported',
+        'finance.statement_recorded',
+        'finance.statement_recorded',
+        'finance.statement_recorded',
         'finance.transaction_reviewed',
         'finance.transaction_exception',
         'finance.account_deactivated',

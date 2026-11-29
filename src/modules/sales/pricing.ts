@@ -23,6 +23,9 @@ export interface QuoteLineInput {
   quantity: unknown;
   unitPrice: unknown;
   discount?: unknown;
+  /** Optional catalogue link. The server replaces type and price with the catalogue's. */
+  productId?: unknown;
+  sku?: unknown;
 }
 
 export interface PricedLine {
@@ -33,6 +36,8 @@ export interface PricedLine {
   unitPrice: string;
   discount: string;
   lineTotal: string;
+  productId: number | null;
+  sku: string | null;
 }
 
 export interface PricedQuotation {
@@ -94,6 +99,19 @@ export function priceQuotation(input: unknown): PricingResult {
       return { ok: false, error: `Line ${row}: quantity must be between 1 and ${MAX_LINE_QUANTITY}.` };
     }
 
+    let productId: number | null = null;
+    if (raw.productId !== undefined && raw.productId !== null && raw.productId !== '') {
+      const id = Number(raw.productId);
+      if (!Number.isSafeInteger(id) || id < 1 || id > 2_147_483_647) {
+        return { ok: false, error: `Line ${row}: the catalogue product is invalid.` };
+      }
+      productId = id;
+    }
+    const sku =
+      productId !== null && typeof raw.sku === 'string' && raw.sku.trim() && raw.sku.trim().length <= 40
+        ? raw.sku.trim()
+        : null;
+
     const unit = nonNegativeCents(raw.unitPrice, 'unit price', row);
     if (!unit.ok) return unit;
     const discountText = raw.discount === undefined || raw.discount === '' ? '0' : raw.discount;
@@ -118,6 +136,8 @@ export function priceQuotation(input: unknown): PricingResult {
       unitPrice: centsToDecimal(unit.cents),
       discount: centsToDecimal(discount.cents),
       lineTotal: centsToDecimal(gross - discount.cents),
+      productId,
+      sku,
     });
   }
 

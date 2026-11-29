@@ -120,7 +120,7 @@ export function InvoiceDetailPage({ view }: { view: InvoiceDetailView }) {
                   <TableRow key={line.position}>
                     <TableCell className="text-xs whitespace-normal">
                       <p className="text-foreground">{line.description}</p>
-                      <p className="text-muted-foreground">{LINE_KIND_LABELS[line.kind as LineKind] ?? line.kind}</p>
+                      <p className="text-muted-foreground">{LINE_KIND_LABELS[line.kind as LineKind] ?? line.kind}{line.sku ? ` · ${line.sku}` : ''}</p>
                     </TableCell>
                     <TableCell className="text-right align-top text-xs tabular-nums">{line.quantity}</TableCell>
                     <TableCell className="hidden text-right align-top text-xs whitespace-nowrap tabular-nums sm:table-cell">{formatMoney(line.unitPrice, i.currency)}</TableCell>

@@ -92,6 +92,18 @@
       "model": "PosRemoteLog",
       "namespace": "public"
     },
+    "Product": {
+      "model": "Product",
+      "namespace": "public"
+    },
+    "ProductBundleItem": {
+      "model": "ProductBundleItem",
+      "namespace": "public"
+    },
+    "ProductPrice": {
+      "model": "ProductPrice",
+      "namespace": "public"
+    },
     "Role": {
       "model": "Role",
       "namespace": "public"
@@ -269,6 +281,40 @@
               {
                 "name": "exception",
                 "value": "exception"
+              }
+            ]
+          },
+          "ProductKind": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "software",
+                "value": "software"
+              },
+              {
+                "name": "hardware",
+                "value": "hardware"
+              },
+              {
+                "name": "service",
+                "value": "service"
+              },
+              {
+                "name": "other",
+                "value": "other"
+              }
+            ]
+          },
+          "ProductStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "active",
+                "value": "active"
+              },
+              {
+                "name": "discontinued",
+                "value": "discontinued"
               }
             ]
           },
@@ -1751,11 +1797,28 @@
                   "kind": "scalar"
                 }
               },
+              "productId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "quantity": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
+                }
+              },
+              "sku": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 40
+                  }
                 }
               },
               "unitPrice": {
@@ -1786,6 +1849,22 @@
                   "model": "FinanceInvoice",
                   "namespace": "public"
                 }
+              },
+              "product": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "productId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Product",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -1811,8 +1890,14 @@
                 "position": {
                   "column": "position"
                 },
+                "productId": {
+                  "column": "productId"
+                },
                 "quantity": {
                   "column": "quantity"
+                },
+                "sku": {
+                  "column": "sku"
                 },
                 "unitPrice": {
                   "column": "unitPrice"
@@ -3885,6 +3970,500 @@
               "table": "PosRemoteLog"
             }
           },
+          "Product": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/char@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 3
+                  }
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "isBundle": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ProductKind",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sku": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 40
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ProductStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "warrantyMonths": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "components": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bundleId"
+                  ]
+                },
+                "to": {
+                  "model": "ProductBundleItem",
+                  "namespace": "public"
+                }
+              },
+              "createdBy": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "includedIn": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "componentId"
+                  ]
+                },
+                "to": {
+                  "model": "ProductBundleItem",
+                  "namespace": "public"
+                }
+              },
+              "invoiceLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "productId"
+                  ]
+                },
+                "to": {
+                  "model": "FinanceInvoiceLine",
+                  "namespace": "public"
+                }
+              },
+              "orderLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "productId"
+                  ]
+                },
+                "to": {
+                  "model": "SalesOrderLine",
+                  "namespace": "public"
+                }
+              },
+              "prices": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "productId"
+                  ]
+                },
+                "to": {
+                  "model": "ProductPrice",
+                  "namespace": "public"
+                }
+              },
+              "quotationLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "productId"
+                  ]
+                },
+                "to": {
+                  "model": "SalesQuotationLine",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "currency": {
+                  "column": "currency"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isBundle": {
+                  "column": "isBundle"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "sku": {
+                  "column": "sku"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "version": {
+                  "column": "version"
+                },
+                "warrantyMonths": {
+                  "column": "warrantyMonths"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Product"
+            }
+          },
+          "ProductBundleItem": {
+            "fields": {
+              "bundleId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "componentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "bundle": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "bundleId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Product",
+                  "namespace": "public"
+                }
+              },
+              "component": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "componentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Product",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bundleId": {
+                  "column": "bundleId"
+                },
+                "componentId": {
+                  "column": "componentId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "quantity": {
+                  "column": "quantity"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ProductBundleItem"
+            }
+          },
+          "ProductPrice": {
+            "fields": {
+              "cost": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 2
+                  }
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "listPrice": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 2
+                  }
+                }
+              },
+              "productId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "setById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "product": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "productId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Product",
+                  "namespace": "public"
+                }
+              },
+              "setBy": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "setById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cost": {
+                  "column": "cost"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "listPrice": {
+                  "column": "listPrice"
+                },
+                "productId": {
+                  "column": "productId"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "setById": {
+                  "column": "setById"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ProductPrice"
+            }
+          },
           "Role": {
             "fields": {
               "key": {
@@ -4823,11 +5402,39 @@
                   "kind": "scalar"
                 }
               },
+              "productId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "quantity": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
+                }
+              },
+              "sku": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 40
+                  }
+                }
+              },
+              "unitCost": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 2
+                  }
                 }
               },
               "unitPrice": {
@@ -4858,6 +5465,22 @@
                   "model": "SalesOrder",
                   "namespace": "public"
                 }
+              },
+              "product": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "productId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Product",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -4883,8 +5506,17 @@
                 "position": {
                   "column": "position"
                 },
+                "productId": {
+                  "column": "productId"
+                },
                 "quantity": {
                   "column": "quantity"
+                },
+                "sku": {
+                  "column": "sku"
+                },
+                "unitCost": {
+                  "column": "unitCost"
                 },
                 "unitPrice": {
                   "column": "unitPrice"
@@ -5413,6 +6045,13 @@
                   "kind": "scalar"
                 }
               },
+              "productId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "quantity": {
                 "nullable": false,
                 "type": {
@@ -5425,6 +6064,27 @@
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
+                }
+              },
+              "sku": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 40
+                  }
+                }
+              },
+              "unitCost": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 2
+                  }
                 }
               },
               "unitPrice": {
@@ -5440,6 +6100,22 @@
               }
             },
             "relations": {
+              "product": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "productId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Product",
+                  "namespace": "public"
+                }
+              },
               "quotation": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -5477,11 +6153,20 @@
                 "position": {
                   "column": "position"
                 },
+                "productId": {
+                  "column": "productId"
+                },
                 "quantity": {
                   "column": "quantity"
                 },
                 "quotationId": {
                   "column": "quotationId"
+                },
+                "sku": {
+                  "column": "sku"
+                },
+                "unitCost": {
+                  "column": "unitCost"
                 },
                 "unitPrice": {
                   "column": "unitPrice"
@@ -7053,6 +7738,11 @@
                   "prefix": "FinanceInvoiceLine_kind_check"
                 },
                 {
+                  "expression": "(\"productId\" IS NULL) = (sku IS NULL)",
+                  "name": "finance_invoice_line_product_285eb2b4",
+                  "prefix": "finance_invoice_line_product"
+                },
+                {
                   "expression": "quantity > 0 AND \"lineTotal\" = quantity * \"unitPrice\" - discount",
                   "name": "finance_invoice_line_total_cd3b6153",
                   "prefix": "finance_invoice_line_total"
@@ -7112,10 +7802,23 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "productId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "quantity": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "sku": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 40
+                  }
                 },
                 "unitPrice": {
                   "codecId": "pg/numeric@1",
@@ -7147,6 +7850,26 @@
                     "namespaceId": "public",
                     "tableName": "FinanceInvoice"
                   }
+                },
+                {
+                  "index": {
+                    "name": "FinanceInvoiceLine_productId_idx_5858600a"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "productId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "FinanceInvoiceLine"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Product"
+                  }
                 }
               ],
               "indexes": [
@@ -7156,6 +7879,14 @@
                   ],
                   "name": "FinanceInvoiceLine_invoiceId_idx_d5c4f70e",
                   "prefix": "FinanceInvoiceLine_invoiceId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "productId"
+                  ],
+                  "name": "FinanceInvoiceLine_productId_idx_5858600a",
+                  "prefix": "FinanceInvoiceLine_productId_idx",
                   "unique": false
                 }
               ],
@@ -9039,6 +9770,475 @@
               },
               "uniques": []
             },
+            "Product": {
+              "checks": [
+                {
+                  "expression": "\"kind\" IN ('software', 'hardware', 'service', 'other')",
+                  "name": "Product_kind_check_dbdc0af8",
+                  "prefix": "Product_kind_check"
+                },
+                {
+                  "expression": "\"status\" IN ('active', 'discontinued')",
+                  "name": "Product_status_check_483055b6",
+                  "prefix": "Product_status_check"
+                },
+                {
+                  "expression": "currency ~ '^[A-Z]{3}$'",
+                  "name": "product_currency_c6d8a335",
+                  "prefix": "product_currency"
+                },
+                {
+                  "expression": "sku ~ '^[A-Z0-9][A-Z0-9._-]{1,39}$'",
+                  "name": "product_sku_97418936",
+                  "prefix": "product_sku"
+                },
+                {
+                  "expression": "\"warrantyMonths\" IS NULL OR (\"warrantyMonths\" >= 0 AND \"warrantyMonths\" <= 120)",
+                  "name": "product_warranty_cce7392c",
+                  "prefix": "product_warranty"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "sql/char@1",
+                  "dataType": "pg/char",
+                  "default": {
+                    "kind": "literal",
+                    "value": "LKR"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 3
+                  }
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "isBundle": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ProductKind",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "sku": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 40
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "active"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ProductStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "warrantyMonths": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Product_createdById_idx_8bf640ed"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Product"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdById"
+                  ],
+                  "name": "Product_createdById_idx_8bf640ed",
+                  "prefix": "Product_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "name"
+                  ],
+                  "name": "Product_name_idx_ce87e6ba",
+                  "prefix": "Product_name_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "kind"
+                  ],
+                  "name": "Product_status_kind_idx_84b52f6b",
+                  "prefix": "Product_status_kind_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "sku"
+                  ]
+                }
+              ]
+            },
+            "ProductBundleItem": {
+              "checks": [
+                {
+                  "expression": "quantity >= 1 AND quantity <= 1000 AND \"bundleId\" <> \"componentId\"",
+                  "name": "product_bundle_item_4fc133d1",
+                  "prefix": "product_bundle_item"
+                }
+              ],
+              "columns": {
+                "bundleId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "componentId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "quantity": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ProductBundleItem_bundleId_idx_ca20b7d2"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "bundleId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProductBundleItem"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Product"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ProductBundleItem_componentId_idx_34539a70"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "componentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProductBundleItem"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Product"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "bundleId"
+                  ],
+                  "name": "ProductBundleItem_bundleId_idx_ca20b7d2",
+                  "prefix": "ProductBundleItem_bundleId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "componentId"
+                  ],
+                  "name": "ProductBundleItem_componentId_idx_34539a70",
+                  "prefix": "ProductBundleItem_componentId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "bundleId",
+                    "componentId"
+                  ]
+                }
+              ]
+            },
+            "ProductPrice": {
+              "checks": [
+                {
+                  "expression": "\"listPrice\" > 0 AND (\"cost\" IS NULL OR \"cost\" >= 0)",
+                  "name": "product_price_amounts_e3226c99",
+                  "prefix": "product_price_amounts"
+                }
+              ],
+              "columns": {
+                "cost": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 2
+                  }
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "listPrice": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 2
+                  }
+                },
+                "productId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "setById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ProductPrice_productId_idx_5858600a"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "productId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProductPrice"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Product"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ProductPrice_setById_idx_924e0779"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "setById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProductPrice"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "productId",
+                    "id"
+                  ],
+                  "name": "ProductPrice_productId_id_idx_ad7e3593",
+                  "prefix": "ProductPrice_productId_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "productId"
+                  ],
+                  "name": "ProductPrice_productId_idx_5858600a",
+                  "prefix": "ProductPrice_productId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "setById"
+                  ],
+                  "name": "ProductPrice_setById_idx_924e0779",
+                  "prefix": "ProductPrice_setById_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Role": {
               "columns": {
                 "key": {
@@ -9869,6 +11069,11 @@
                   "prefix": "SalesOrderLine_kind_check"
                 },
                 {
+                  "expression": "(\"productId\" IS NULL) = (sku IS NULL) AND (\"unitCost\" IS NULL OR \"productId\" IS NOT NULL)",
+                  "name": "sales_order_line_product_e280ecaf",
+                  "prefix": "sales_order_line_product"
+                },
+                {
                   "expression": "quantity > 0 AND \"lineTotal\" = quantity * \"unitPrice\" - discount",
                   "name": "sales_order_line_total_cd3b6153",
                   "prefix": "sales_order_line_total"
@@ -9928,10 +11133,32 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "productId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "quantity": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "sku": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 40
+                  }
+                },
+                "unitCost": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 2
+                  }
                 },
                 "unitPrice": {
                   "codecId": "pg/numeric@1",
@@ -9963,6 +11190,26 @@
                     "namespaceId": "public",
                     "tableName": "SalesOrder"
                   }
+                },
+                {
+                  "index": {
+                    "name": "SalesOrderLine_productId_idx_5858600a"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "productId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SalesOrderLine"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Product"
+                  }
                 }
               ],
               "indexes": [
@@ -9972,6 +11219,14 @@
                   ],
                   "name": "SalesOrderLine_orderId_idx_d284871b",
                   "prefix": "SalesOrderLine_orderId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "productId"
+                  ],
+                  "name": "SalesOrderLine_productId_idx_5858600a",
+                  "prefix": "SalesOrderLine_productId_idx",
                   "unique": false
                 }
               ],
@@ -10465,6 +11720,11 @@
                   "prefix": "sales_quote_line_amounts"
                 },
                 {
+                  "expression": "(\"productId\" IS NULL) = (sku IS NULL) AND (\"unitCost\" IS NULL OR \"productId\" IS NOT NULL)",
+                  "name": "sales_quote_line_product_e280ecaf",
+                  "prefix": "sales_quote_line_product"
+                },
+                {
                   "expression": "quantity > 0 AND quantity <= 100000",
                   "name": "sales_quote_line_quantity_885a5d9c",
                   "prefix": "sales_quote_line_quantity"
@@ -10528,6 +11788,11 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "productId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "quantity": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -10537,6 +11802,23 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "sku": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 40
+                  }
+                },
+                "unitCost": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 2
+                  }
                 },
                 "unitPrice": {
                   "codecId": "pg/numeric@1",
@@ -10568,9 +11850,37 @@
                     "namespaceId": "public",
                     "tableName": "SalesQuotation"
                   }
+                },
+                {
+                  "index": {
+                    "name": "SalesQuotationLine_productId_idx_5858600a"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "productId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SalesQuotationLine"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Product"
+                  }
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "productId"
+                  ],
+                  "name": "SalesQuotationLine_productId_idx_5858600a",
+                  "prefix": "SalesQuotationLine_productId_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "quotationId"
@@ -10922,6 +12232,22 @@
                 "exception"
               ]
             },
+            "ProductKind": {
+              "kind": "valueSet",
+              "values": [
+                "software",
+                "hardware",
+                "service",
+                "other"
+              ]
+            },
+            "ProductStatus": {
+              "kind": "valueSet",
+              "values": [
+                "active",
+                "discontinued"
+              ]
+            },
             "SalesLeadEventKind": {
               "kind": "valueSet",
               "values": [
@@ -10990,7 +12316,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "350489b62460035b7492b6bf4733e93938abe38807f6430f54204d00dc88e8a4"
+    "storageHash": "af28739ab5cf681ebefb6fd400e2a0bbac22ccb7c6508ed2d38f849ab5092bda"
   },
   "capabilities": {
     "postgres": {

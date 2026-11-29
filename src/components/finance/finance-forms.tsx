@@ -1,8 +1,9 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState } from 'react';
-import { ClipboardCheck, Plus, Power, Upload } from 'lucide-react';
+import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
+import { ClipboardCheck, Plus, Power, Save, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -10,14 +11,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { centsToDecimal } from '@/lib/money';
 import {
   createAccountAction,
-  importStatementAction,
+  recordStatementAction,
   reviewTransactionAction,
   setAccountActiveAction,
   type FinanceActionResult,
 } from '@/modules/finance/actions';
+import {
+  MAX_DESCRIPTION,
+  MAX_REFERENCE,
+  MAX_STATEMENT_ENTRIES,
+  MAX_STATEMENT_LABEL,
+  validateStatementEntries,
+} from '@/modules/finance/statement';
 import {
   FINANCE_ACCOUNT_KIND_LABELS,
   FINANCE_ACCOUNT_KINDS,
@@ -28,10 +36,9 @@ import {
 import { formatCalendarDate, formatMoney } from './format';
 
 const selectClass =
-  'h-9 min-w-0 rounded-xl border border-input bg-background px-3 text-sm text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none disabled:opacity-50';
+  'h-9 min-w-0 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none disabled:opacity-50';
 const textareaClass =
   'min-h-20 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none';
-const MAX_UPLOAD_BYTES = 512 * 1024;
 
 function ResultMessage({ state }: { state: FinanceActionResult | null }) {
   if (!state) return null;
@@ -47,7 +54,7 @@ function ResultMessage({ state }: { state: FinanceActionResult | null }) {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="grid gap-1 text-xs font-medium text-foreground">
+    <label className="grid min-w-0 gap-1 text-xs font-medium text-foreground">
       <span>{label}</span>
       {children}
     </label>
@@ -77,7 +84,7 @@ export function AddAccountDialog() {
             <DialogTitle>Add source account</DialogTitle>
             <DialogDescription>
               A bank account, payment gateway or cash drawer whose statements you
-              import. Store only the last four digits of an account number.
+              record. Store only the last four digits of an account number.
             </DialogDescription>
           </DialogHeader>
           <form ref={formRef} action={action} className="space-y-3">
@@ -159,8 +166,8 @@ export function AccountStatusButton({
             </DialogTitle>
             <DialogDescription>
               {active
-                ? 'Inactive accounts keep all imported history but refuse new statement imports.'
-                : 'The account will accept statement imports again.'}
+                ? 'Inactive accounts keep all recorded history but refuse new statements.'
+                : 'The account will accept statements again.'}
             </DialogDescription>
           </DialogHeader>
           <form action={action} className="space-y-3">
@@ -180,47 +187,104 @@ export function AccountStatusButton({
   );
 }
 
-export function ImportStatementForm({
+interface EntryRow {
+  key: number;
+  bookingDate: string;
+  direction: 'credit' | 'debit';
+  amount: string;
+  description: string;
+  reference: string;
+  balanceAfter: string;
+}
+
+function emptyEntry(key: number, bookingDate: string): EntryRow {
+  return {
+    key,
+    bookingDate,
+    direction: 'credit',
+    amount: '',
+    description: '',
+    reference: '',
+    balanceAfter: '',
+  };
+}
+
+export function RecordStatementForm({
   accounts,
+  today,
+  initialSubmissionId = 'statement-form',
 }: {
   accounts: { id: number; code: string; name: string; currency: string }[];
+  today: string;
+  initialSubmissionId?: string;
 }) {
+  const nextKey = useRef(2);
+  const [accountId, setAccountId] = useState(() => (accounts[0] ? String(accounts[0].id) : ''));
+  const [statementLabel, setStatementLabel] = useState('');
+  const [rows, setRows] = useState<EntryRow[]>(() => [emptyEntry(1, today)]);
+  const [submissionId, setSubmissionId] = useState(initialSubmissionId);
+
+  const selectedAccount = accounts.find((a) => String(a.id) === accountId) ?? accounts[0] ?? null;
+
   const [state, action, pending] = useActionState<FinanceActionResult | null, FormData>(
-    importStatementAction,
+    async (previous, form) => {
+      const result = await recordStatementAction(previous, form);
+      if (result.ok) {
+        setStatementLabel('');
+        setRows([emptyEntry(nextKey.current++, today)]);
+        setSubmissionId(crypto.randomUUID());
+      }
+      return result;
+    },
     null,
   );
-  const [clientError, setClientError] = useState<string | null>(null);
-  const formRef = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    if (state?.ok) formRef.current?.reset();
-  }, [state]);
 
-  if (!accounts.length) {
+  const payload = useMemo(
+    () =>
+      rows.map(({ bookingDate, direction, amount, description, reference, balanceAfter }) => ({
+        bookingDate,
+        direction,
+        amount,
+        description,
+        reference,
+        balanceAfter,
+      })),
+    [rows],
+  );
+
+  const preview = useMemo(
+    () => (selectedAccount ? validateStatementEntries(payload, selectedAccount.currency) : null),
+    [payload, selectedAccount],
+  );
+
+  if (!selectedAccount) {
     return (
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Add an active source account before importing statements.
+        Add an active source account before recording statements.
       </p>
     );
   }
 
+  const updateRow = (key: number, patch: Partial<EntryRow>) =>
+    setRows((current) => current.map((row) => (row.key === key ? { ...row, ...patch } : row)));
+
+  const hasStartedTyping = rows.some(
+    (row) => row.amount.trim() !== '' || row.description.trim() !== '' || row.reference.trim() !== '',
+  );
+
   return (
-    <form
-      ref={formRef}
-      action={action}
-      className="space-y-3"
-      data-ui="statement-import-form"
-      onSubmit={(event) => {
-        const file = (event.currentTarget.elements.namedItem('file') as HTMLInputElement | null)?.files?.[0];
-        if (file && file.size > MAX_UPLOAD_BYTES) {
-          event.preventDefault();
-          setClientError('Statement files are limited to 512 KB.');
-        } else {
-          setClientError(null);
-        }
-      }}
-    >
+    <form action={action} className="space-y-3" data-ui="statement-entry-form">
+      <input type="hidden" name="entries" value={JSON.stringify(payload)} />
+      <input type="hidden" name="submissionId" value={submissionId} />
+
       <Field label="Account">
-        <select name="accountId" required className={selectClass} defaultValue={String(accounts[0].id)}>
+        <select
+          name="accountId"
+          required
+          className={selectClass}
+          value={String(selectedAccount.id)}
+          onChange={(e) => setAccountId(e.target.value)}
+        >
           {accounts.map((account) => (
             <option key={account.id} value={account.id}>
               {account.code} · {account.name} ({account.currency})
@@ -228,26 +292,168 @@ export function ImportStatementForm({
           ))}
         </select>
       </Field>
-      <Field label="Statement CSV (max 512 KB, 5,000 rows)">
-        <input
-          name="file"
-          type="file"
-          accept=".csv,text/csv"
-          required
-          className="block w-full text-xs text-muted-foreground file:mr-3 file:h-8 file:rounded-full file:border-0 file:bg-muted file:px-3 file:text-xs file:font-medium file:text-foreground hover:file:bg-muted/70"
+
+      <Field label="Statement label (optional)">
+        <Input
+          name="statementLabel"
+          value={statementLabel}
+          onChange={(e) => setStatementLabel(e.target.value)}
+          maxLength={MAX_STATEMENT_LABEL}
+          placeholder="November 2026 bank statement"
+          autoComplete="off"
         />
       </Field>
-      <Button type="submit" disabled={pending} className="w-full">
-        <Upload className="size-4" />
-        {pending ? 'Validating and importing…' : 'Import statement'}
-      </Button>
-      {clientError ? (
-        <p role="status" className="text-xs text-destructive">
-          {clientError}
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-medium text-foreground">
+            Entries ({rows.length})
+          </span>
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            disabled={rows.length >= MAX_STATEMENT_ENTRIES}
+            onClick={() => {
+              const lastDate = rows.at(-1)?.bookingDate || today;
+              setRows((current) => [...current, emptyEntry(nextKey.current++, lastDate)]);
+            }}
+          >
+            <Plus className="size-3.5" />
+            Add row
+          </Button>
+        </div>
+
+        <ul className="space-y-2.5">
+          {rows.map((row, index) => (
+            <li
+              key={row.key}
+              className="space-y-2.5 rounded-xl bg-background p-3"
+              data-ui="statement-entry-row"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Entry {index + 1}
+                </span>
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant="ghost"
+                  disabled={rows.length === 1}
+                  onClick={() => setRows((current) => current.filter((r) => r.key !== row.key))}
+                  aria-label={`Remove entry ${index + 1}`}
+                >
+                  <Trash2 className="size-3.5" />
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Field label="Date">
+                  <Input
+                    type="date"
+                    required
+                    value={row.bookingDate}
+                    onChange={(e) => updateRow(row.key, { bookingDate: e.target.value })}
+                    aria-label={`Entry ${index + 1} date`}
+                  />
+                </Field>
+                <Field label="Type">
+                  <select
+                    value={row.direction}
+                    onChange={(e) =>
+                      updateRow(row.key, {
+                        direction: e.target.value === 'debit' ? 'debit' : 'credit',
+                      })
+                    }
+                    className={selectClass}
+                    aria-label={`Entry ${index + 1} type`}
+                  >
+                    <option value="credit">Money in (credit)</option>
+                    <option value="debit">Money out (debit)</option>
+                  </select>
+                </Field>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Field label={`Amount (${selectedAccount.currency})`}>
+                  <Input
+                    value={row.amount}
+                    onChange={(e) => updateRow(row.key, { amount: e.target.value })}
+                    inputMode="decimal"
+                    placeholder="0.00"
+                    required
+                    autoComplete="off"
+                    aria-label={`Entry ${index + 1} amount`}
+                  />
+                </Field>
+                <Field label="Balance after (opt.)">
+                  <Input
+                    value={row.balanceAfter}
+                    onChange={(e) => updateRow(row.key, { balanceAfter: e.target.value })}
+                    inputMode="decimal"
+                    placeholder="0.00"
+                    autoComplete="off"
+                    aria-label={`Entry ${index + 1} balance after`}
+                  />
+                </Field>
+              </div>
+
+              <Field label="Description">
+                <Input
+                  value={row.description}
+                  onChange={(e) => updateRow(row.key, { description: e.target.value })}
+                  maxLength={MAX_DESCRIPTION}
+                  placeholder="Customer transfer or bank charge"
+                  required
+                  autoComplete="off"
+                  aria-label={`Entry ${index + 1} description`}
+                />
+              </Field>
+
+              <Field label="Reference (optional)">
+                <Input
+                  value={row.reference}
+                  onChange={(e) => updateRow(row.key, { reference: e.target.value })}
+                  maxLength={MAX_REFERENCE}
+                  placeholder="FT-0001"
+                  autoComplete="off"
+                  aria-label={`Entry ${index + 1} reference`}
+                />
+              </Field>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {preview?.ok ? (
+        <dl
+          className="space-y-1 rounded-xl bg-background p-3 text-xs"
+          data-ui="statement-entry-preview"
+        >
+          <div className="flex justify-between gap-2">
+            <dt className="text-muted-foreground">Money in</dt>
+            <dd className="tabular-nums text-brand-ink">
+              +{formatMoney(centsToDecimal(preview.value.creditCents), selectedAccount.currency)}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-2">
+            <dt className="text-muted-foreground">Money out</dt>
+            <dd className="tabular-nums text-foreground">
+              −{formatMoney(centsToDecimal(preview.value.debitCents), selectedAccount.currency)}
+            </dd>
+          </div>
+        </dl>
+      ) : hasStartedTyping && preview ? (
+        <p className="rounded-xl bg-background p-3 text-xs leading-relaxed text-muted-foreground">
+          {preview.error}
         </p>
-      ) : (
-        <ResultMessage state={state} />
-      )}
+      ) : null}
+
+      <Button type="submit" disabled={pending} className="w-full">
+        <Save className="size-4" />
+        {pending ? 'Saving statement…' : 'Save statement'}
+      </Button>
+      <ResultMessage state={state} />
     </form>
   );
 }
