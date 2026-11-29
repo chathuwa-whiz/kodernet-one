@@ -17,7 +17,10 @@ import {
   KODERNET_SYSTEMS,
   hasSystemRoleAccess,
 } from '@/modules/workspace/systems';
-import { formatColomboDateTime } from './format-colombo';
+import {
+  formatColomboCompact,
+  formatColomboDateTime,
+} from './format-colombo';
 
 interface WorkforceActivityProps {
   employee: {
@@ -197,7 +200,7 @@ export function WorkforceActivity({
       aria-label="Workforce administration and audit activity"
       className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 motion-safe:delay-150"
     >
-      <div className="flex flex-col justify-between gap-6 rounded-2xl bg-muted/40 p-5 sm:p-6">
+      <div className="flex min-w-0 flex-col justify-between gap-6 rounded-2xl bg-muted/40 p-5 sm:p-6">
         <div>
           <div className="flex items-center gap-2">
             <Users className="size-4 text-brand-ink" strokeWidth={1.8} />
@@ -279,7 +282,7 @@ export function WorkforceActivity({
       </div>
 
       {canReadUsers && (
-        <div className="rounded-2xl bg-muted/40 p-5 sm:p-6">
+        <div className="min-w-0 rounded-2xl bg-muted/40 p-5 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-lg font-medium tracking-tight text-foreground">
@@ -340,37 +343,37 @@ export function WorkforceActivity({
 
               {/* Tablet & desktop clean table */}
               <div className="mt-4 hidden overflow-hidden rounded-xl bg-background sm:block">
-                <Table>
+                <Table className="table-fixed">
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
-                      <TableHead className="h-10 text-xs font-medium text-muted-foreground">
+                      <TableHead className="h-10 w-[26%] text-xs font-medium text-muted-foreground">
                         Event
                       </TableHead>
-                      <TableHead className="h-10 text-xs font-medium text-muted-foreground">
+                      <TableHead className="h-10 w-[20%] text-xs font-medium text-muted-foreground">
                         Actor
                       </TableHead>
-                      <TableHead className="h-10 text-xs font-medium text-muted-foreground">
+                      <TableHead className="h-10 w-[33%] text-xs font-medium text-muted-foreground">
                         Detail
                       </TableHead>
-                      <TableHead className="h-10 text-right text-xs font-medium text-muted-foreground">
-                        Time
+                      <TableHead className="h-10 w-[21%] text-right text-xs font-medium text-muted-foreground">
+                        Time (SLST)
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredAudit.map((entry) => (
                       <TableRow key={entry.id}>
-                        <TableCell className="py-2.5 font-medium text-foreground">
+                        <TableCell className="truncate py-2.5 font-medium text-foreground">
                           {formatActionLabel(entry.action)}
                         </TableCell>
-                        <TableCell className="py-2.5 text-muted-foreground">
+                        <TableCell className="truncate py-2.5 text-muted-foreground">
                           {entry.actorName}
                         </TableCell>
-                        <TableCell className="max-w-[16rem] truncate py-2.5 text-muted-foreground">
+                        <TableCell className="truncate py-2.5 text-muted-foreground">
                           {entry.reason}
                         </TableCell>
                         <TableCell className="py-2.5 text-right text-xs tabular-nums text-muted-foreground">
-                          {formatColomboDateTime(entry.createdAtIso)}
+                          {formatColomboCompact(entry.createdAtIso)}
                         </TableCell>
                       </TableRow>
                     ))}

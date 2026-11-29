@@ -20,6 +20,11 @@ export function formatColomboDateTime(iso: string | null) {
   return `${colomboDateTime.format(new Date(iso))} SLST`;
 }
 
+export function formatColomboCompact(iso: string | null) {
+  if (!iso) return 'Not available';
+  return colomboDateTime.format(new Date(iso));
+}
+
 export function formatColomboTime(iso: string | null) {
   if (!iso) return 'Not available';
   return `${colomboTime.format(new Date(iso))} SLST`;

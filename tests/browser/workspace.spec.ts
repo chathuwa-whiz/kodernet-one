@@ -153,6 +153,7 @@ test('interactive control center switches systems, probes health and fits every 
   await expect(page.getByText(/Connected \(\d+ ms\)/)).toBeVisible();
 
   if (shotDir) {
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
     await page.waitForTimeout(450);
     await page.screenshot({
       path: `${shotDir}/dashboard-1440-light.png`,

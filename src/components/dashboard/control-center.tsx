@@ -43,11 +43,13 @@ function SystemInspectorBody({
   roles,
   permissions,
   onSelectSystem,
+  inSheet = false,
 }: {
   system: KodernetSystem;
   roles: string[];
   permissions: string[];
   onSelectSystem: (id: SystemId) => void;
+  inSheet?: boolean;
 }) {
   const Icon = SYSTEM_ICONS[system.id];
   const canReadUsers = permissions.includes('users.read');
@@ -59,7 +61,7 @@ function SystemInspectorBody({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-3.5">
+      <div className={cn('flex items-start gap-3.5', inSheet && 'pr-10')}>
         <span
           className={cn(
             'grid size-11 shrink-0 place-items-center rounded-xl bg-background',
@@ -70,9 +72,15 @@ function SystemInspectorBody({
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-lg font-medium tracking-tight text-foreground">
-              {system.name}
-            </h3>
+            {inSheet ? (
+              <SheetTitle className="text-lg font-medium tracking-tight text-foreground">
+                {system.name}
+              </SheetTitle>
+            ) : (
+              <h3 className="text-lg font-medium tracking-tight text-foreground">
+                {system.name}
+              </h3>
+            )}
             <span
               className={cn(
                 'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium',
@@ -114,7 +122,12 @@ function SystemInspectorBody({
                 key={target.id}
                 type="button"
                 onClick={() => onSelectSystem(target.id)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                className={cn(
+                  'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-foreground transition-colors',
+                  inSheet
+                    ? 'bg-muted/60 hover:bg-muted'
+                    : 'bg-background hover:bg-muted',
+                )}
               >
                 <TargetIcon
                   className={cn(
@@ -149,7 +162,7 @@ function SystemInspectorBody({
         </ul>
       </div>
 
-      <div className="rounded-xl bg-background p-4">
+      <div className="pt-2">
         {system.id === 'identity' ? (
           <div className="space-y-3">
             <p className="text-xs leading-relaxed text-muted-foreground">
@@ -314,7 +327,7 @@ export function ControlCenter({ roles, permissions }: ControlCenterProps) {
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           {filteredSystems.length === 0 ? (
             <div className="rounded-2xl bg-muted/35 px-5 py-10 text-center">
               <p className="text-sm font-medium text-foreground">
@@ -386,16 +399,10 @@ export function ControlCenter({ roles, permissions }: ControlCenterProps) {
                           'shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium',
                           sys.status === 'live'
                             ? 'bg-brand/15 text-brand-ink'
-                            : roleMatched
-                              ? 'bg-background text-foreground'
-                              : 'text-muted-foreground',
+                            : 'text-muted-foreground',
                         )}
                       >
-                        {sys.status === 'live'
-                          ? 'Live'
-                          : roleMatched
-                            ? 'Role ready'
-                            : sys.phase}
+                        {sys.status === 'live' ? 'Live' : sys.phase}
                       </span>
                     </div>
 
@@ -408,10 +415,19 @@ export function ControlCenter({ roles, permissions }: ControlCenterProps) {
                         {sys.connectsTo.length} connected{' '}
                         {sys.connectsTo.length === 1 ? 'system' : 'systems'}
                       </span>
-                      <span className="inline-flex items-center gap-1 font-medium text-foreground/80 lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100">
-                        Inspect
-                        <ArrowRight className="size-3" />
-                      </span>
+                      {selected ? (
+                        <span className="inline-flex items-center gap-1 font-medium text-brand-ink">
+                          Active
+                          <ArrowRight className="size-3" />
+                        </span>
+                      ) : (
+                        roleMatched &&
+                        sys.status !== 'live' && (
+                          <span className="text-[11px] text-foreground/70">
+                            Role access
+                          </span>
+                        )
+                      )}
                     </div>
                   </button>
                 );
@@ -464,7 +480,6 @@ export function ControlCenter({ roles, permissions }: ControlCenterProps) {
           className="max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-popover p-5 sm:p-6 lg:hidden"
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>{selectedSystem.name}</SheetTitle>
             <SheetDescription>{selectedSystem.summary}</SheetDescription>
           </SheetHeader>
           <SystemInspectorBody
@@ -472,6 +487,7 @@ export function ControlCenter({ roles, permissions }: ControlCenterProps) {
             roles={roles}
             permissions={permissions}
             onSelectSystem={(id) => handleSelectSystem(id, false)}
+            inSheet
           />
         </SheetContent>
       </Sheet>

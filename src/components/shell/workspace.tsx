@@ -24,10 +24,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { SYSTEM_ICONS } from '@/components/workspace/system-icon';
-import {
-  KODERNET_SYSTEMS,
-  hasSystemRoleAccess,
-} from '@/modules/workspace/systems';
+import { KODERNET_SYSTEMS } from '@/modules/workspace/systems';
 import { AppSwitcher } from './app-switcher';
 import { CommandPalette } from './command-palette';
 import { ThemeToggle } from './theme-toggle';
@@ -157,11 +154,6 @@ function Navigation({
           {KODERNET_SYSTEMS.map((sys) => {
             const Icon = SYSTEM_ICONS[sys.id];
             const isSelected = path === '/dashboard' && activeSystem === sys.id;
-            const roleReady = hasSystemRoleAccess(
-              sys,
-              employee.roles,
-              employee.permissions,
-            );
             const href = `/dashboard?system=${sys.id}`;
             const linkEl = (
               <Link
@@ -189,16 +181,12 @@ function Navigation({
                     <span className="min-w-0 flex-1 truncate">
                       {sys.shortName}
                     </span>
-                    {sys.status === 'live' ? (
+                    {sys.status === 'live' && (
                       <span
                         title="Live module"
                         className="size-1.5 shrink-0 rounded-full bg-brand-ink"
                       />
-                    ) : roleReady ? (
-                      <span className="text-[11px] text-muted-foreground/80">
-                        Role
-                      </span>
-                    ) : null}
+                    )}
                   </>
                 )}
               </Link>
@@ -268,10 +256,10 @@ export function Workspace({
     <TooltipProvider>
       <div
         className={cn(
-          'min-h-[100dvh] bg-background text-foreground md:grid',
+          'min-h-[100dvh] bg-background text-foreground lg:grid',
           collapsed
-            ? 'md:grid-cols-[4rem_minmax(0,1fr)]'
-            : 'md:grid-cols-[15.5rem_minmax(0,1fr)]',
+            ? 'lg:grid-cols-[4rem_minmax(0,1fr)]'
+            : 'lg:grid-cols-[15.5rem_minmax(0,1fr)]',
         )}
       >
         <a href="#content" className="skip">
@@ -280,7 +268,7 @@ export function Workspace({
 
         <aside
           data-ui
-          className="sticky top-0 hidden h-[100dvh] flex-col bg-sidebar text-sidebar-foreground md:flex"
+          className="sticky top-0 hidden h-[100dvh] flex-col bg-sidebar text-sidebar-foreground lg:flex"
         >
           <div
             className={cn(
@@ -362,7 +350,7 @@ export function Workspace({
           >
             <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
               <Button
-                className="md:hidden"
+                className="lg:hidden"
                 variant="ghost"
                 size="icon"
                 aria-label="Open navigation"
