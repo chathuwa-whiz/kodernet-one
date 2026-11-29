@@ -346,7 +346,7 @@ export function Workspace({
         <div className="flex min-w-0 flex-col">
           <header
             data-ui
-            className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 bg-background/95 px-3 sm:px-6 lg:px-10"
+            className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 bg-background px-3 sm:px-6 lg:px-10"
           >
             <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
               <Button

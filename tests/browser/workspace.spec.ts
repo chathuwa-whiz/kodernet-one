@@ -241,3 +241,110 @@ test('interactive control center switches systems, probes health and fits every 
     });
   }
 });
+
+test('interactive users directory inspects, assigns roles via inspector and fits every viewport', async ({
+  page,
+}) => {
+  const shotDir = process.env.SCREENSHOT_DIR;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
+  await page.getByRole('link', { name: 'Users', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Users' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Onboard employee' }).click();
+  const onboard = page
+    .locator('details')
+    .filter({ has: page.locator('summary', { hasText: 'Approve employee' }) });
+  await expect(onboard).toHaveAttribute('open', '');
+  await onboard.getByLabel('Employee name').fill('Kasun Perera');
+  await onboard.getByLabel('Company email').fill('kasun@kodernet.com');
+  await onboard.getByLabel('Verified Google subject').fill('browser-kasun');
+  await onboard.getByLabel('Department (optional)').fill('Support');
+  await onboard.getByLabel('Reason').fill('New support hire');
+  await onboard.getByRole('button', { name: 'Approve employee' }).click();
+  await expect(onboard.getByText('Change saved.')).toBeVisible();
+
+  const kasunRow = page.getByRole('row').filter({ hasText: 'kasun@kodernet.com' });
+  await kasunRow.click();
+
+  const inspector = page.getByLabel('Selected employee controls');
+  await expect(
+    inspector.getByRole('heading', { name: 'Kasun Perera' }),
+  ).toBeVisible();
+  await inspector.getByLabel('Role', { exact: true }).selectOption('sales');
+  await inspector.getByRole('button', { name: 'Role onboarding' }).click();
+  page.once('dialog', (d) => d.accept());
+  await inspector.getByRole('button', { name: 'Apply role change' }).click();
+  await expect(inspector.getByText('Change saved.')).toBeVisible();
+  await expect(kasunRow).toContainText('sales');
+
+  if (shotDir) {
+    await page.evaluate(() => {
+      (document.activeElement as HTMLElement)?.blur();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    await page.waitForTimeout(300);
+    await page.screenshot({
+      path: `${shotDir}/users-1440-light.png`,
+      fullPage: true,
+    });
+    await page
+      .getByRole('button', { name: 'Switch light or dark theme' })
+      .click();
+    await page.waitForTimeout(250);
+    await page.screenshot({
+      path: `${shotDir}/users-1440-dark.png`,
+      fullPage: true,
+    });
+    await page
+      .getByRole('button', { name: 'Switch light or dark theme' })
+      .click();
+  }
+
+  await page.getByLabel('Filter workforce accounts').fill('kasun@kodernet.com');
+  await expect(kasunRow).toBeVisible();
+  await page.getByRole('button', { name: 'Clear user filter' }).click();
+
+  const desktopOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(desktopOverflow).toBe(false);
+
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const tabletOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(tabletOverflow).toBe(false);
+  if (shotDir) {
+    await page.waitForTimeout(250);
+    await page.screenshot({
+      path: `${shotDir}/users-768-light.png`,
+      fullPage: true,
+    });
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(mobileOverflow).toBe(false);
+  if (shotDir) {
+    await page.waitForTimeout(250);
+    await page.screenshot({
+      path: `${shotDir}/users-390-light.png`,
+      fullPage: true,
+    });
+  }
+
+  await page.getByRole('button', { name: /Kasun Perera/ }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(
+    sheet.getByRole('heading', { name: 'Kasun Perera' }),
+  ).toBeVisible();
+  if (shotDir) {
+    await page.waitForTimeout(250);
+    await page.screenshot({
+      path: `${shotDir}/users-390-sheet.png`,
+    });
+  }
+});

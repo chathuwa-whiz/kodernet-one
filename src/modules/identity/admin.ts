@@ -324,3 +324,141 @@ export function roleDirectory(token: string | undefined, page: number) {
       .toArray();
   });
 }
+
+export interface DirectoryUserRecord {
+  id: number;
+  name: string | null;
+  email: string;
+  approved: boolean;
+  status: 'pending' | 'suspended' | 'inactive' | 'active';
+  department: string | null;
+  roles: string[];
+  activeSessions: number;
+}
+
+export interface UsersWorkspaceView {
+  users: DirectoryUserRecord[];
+  hasMore: boolean;
+  counts: {
+    totalUsers: number;
+    approvedActiveStaff: number;
+    pendingOrRestricted: number;
+    departmentsCount: number;
+  };
+  roleOptions: { key: string; name: string }[];
+  departmentNames: string[];
+}
+
+export function usersWorkspaceView(
+  token: string | undefined,
+  page: number,
+): Promise<UsersWorkspaceView> {
+  return db.transaction(async (tx) => {
+    const actor = await authorize(tx, token, 'users.read');
+    const safePage = pageNumber(page);
+
+    const rawUsers = await tx.orm.public.User.select(
+      'id',
+      'name',
+      'email',
+      'approved',
+    )
+      .include('employee', (e) =>
+        e.select('active').include('department', (d) => d.select('name')),
+      )
+      .include('roles', (r) => r.select('roleKey'))
+      .orderBy((u) => u.id.asc())
+      .offset((safePage - 1) * pageSize)
+      .limit(pageSize + 1)
+      .all()
+      .toArray();
+
+    const hasMore = rawUsers.length > pageSize;
+    const pageRows = rawUsers.slice(0, pageSize);
+    const pageIds = pageRows.map((u) => u.id);
+
+    const sessionCounts = new Map<number, number>();
+    if (pageIds.length > 0) {
+      const sessions = await tx.orm.public.Session.where((s) =>
+        s.userId.in(pageIds),
+      )
+        .where((s) => s.revokedAt.isNull())
+        .where((s) => s.expiresAt.gt(new Date()))
+        .select('userId')
+        .all();
+      for (const s of sessions) {
+        sessionCounts.set(s.userId, (sessionCounts.get(s.userId) ?? 0) + 1);
+      }
+    }
+
+    const [summaryRow] = await tx.query(
+      tx.raw.sql`
+        SELECT
+          COUNT(*)::int AS "totalUsers",
+          COUNT(*) FILTER (WHERE u.approved AND COALESCE(e.active, false))::int AS "approvedActiveStaff",
+          COUNT(*) FILTER (WHERE NOT u.approved OR NOT COALESCE(e.active, false))::int AS "pendingOrRestricted",
+          (SELECT COUNT(*)::int FROM "Department") AS "departmentsCount"
+        FROM "User" u
+        LEFT JOIN "Employee" e ON e."userId" = u.id
+      `
+        .returnsRow({
+          totalUsers: 'pg/int4@1',
+          approvedActiveStaff: 'pg/int4@1',
+          pendingOrRestricted: 'pg/int4@1',
+          departmentsCount: 'pg/int4@1',
+        })
+        .build(),
+    );
+
+    const roleOptions =
+      actor.permissions.includes('roles.assign') ||
+      actor.permissions.includes('roles.read')
+        ? await tx.orm.public.Role.select('key', 'name')
+            .orderBy((r) => r.name.asc())
+            .all()
+            .toArray()
+        : [];
+
+    const departmentNames = actor.permissions.includes('users.approve')
+      ? (
+          await tx.orm.public.Department.select('name')
+            .orderBy((d) => d.name.asc())
+            .all()
+            .toArray()
+        ).map((d) => d.name)
+      : [];
+
+    const users: DirectoryUserRecord[] = pageRows.map((u) => {
+      const status: DirectoryUserRecord['status'] = !u.employee
+        ? 'pending'
+        : !u.approved
+          ? 'suspended'
+          : !u.employee.active
+            ? 'inactive'
+            : 'active';
+      return {
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        approved: u.approved,
+        status,
+        department: u.employee?.department?.name ?? null,
+        roles: u.roles.map((r) => r.roleKey),
+        activeSessions: sessionCounts.get(u.id) ?? 0,
+      };
+    });
+
+    return {
+      users,
+      hasMore,
+      counts: summaryRow ?? {
+        totalUsers: 0,
+        approvedActiveStaff: 0,
+        pendingOrRestricted: 0,
+        departmentsCount: 0,
+      },
+      roleOptions,
+      departmentNames,
+    };
+  });
+}

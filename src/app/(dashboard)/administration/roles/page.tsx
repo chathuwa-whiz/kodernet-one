@@ -58,9 +58,12 @@ async function RolesContent({
           confirmation="Update the grant and revoke sessions for members of this role?"
         >
           <Input name="role" label="Role key" max={48} />
-          <label>
-            Permission
-            <select name="permission">
+          <label className="grid gap-1.5 text-xs font-medium text-foreground">
+            <span>Permission</span>
+            <select
+              name="permission"
+              className="h-10 min-w-0 rounded-xl border border-input bg-background px-3 text-sm font-normal text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
+            >
               {permissions.map((p) => (
                 <option key={p}>{p}</option>
               ))}
