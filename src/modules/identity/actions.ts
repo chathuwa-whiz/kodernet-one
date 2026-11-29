@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { sessionToken } from './request';
 import { administer } from './admin';
+import { revokeOtherEmployeeSessions } from './dashboard';
 import { AccessError, InputError, userId } from './policy';
 import { origin } from './google';
 
@@ -70,4 +71,23 @@ export async function changeAccess(previous: string, form: FormData) {
   revalidatePath('/administration/users');
   revalidatePath('/administration/roles');
   return 'Change saved.';
+}
+
+export async function revokeOtherSessions(previous: string) {
+  void previous;
+  if ((await headers()).get('origin') !== origin()) return 'Access denied.';
+  try {
+    const token = await sessionToken();
+    const count = await revokeOtherEmployeeSessions(token);
+    revalidatePath('/dashboard');
+    return count > 0
+      ? `Signed out ${count} other ${count === 1 ? 'session' : 'sessions'}.`
+      : 'No other active sessions found.';
+  } catch (error) {
+    if (error instanceof AccessError) return error.message;
+    console.error('Revoke other sessions failed', {
+      correlationId: crypto.randomUUID(),
+    });
+    return 'Could not sign out other sessions. Please try again.';
+  }
 }

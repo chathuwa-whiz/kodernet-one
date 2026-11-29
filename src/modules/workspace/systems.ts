@@ -1,0 +1,216 @@
+export type SystemStatus = 'live' | 'planned';
+
+export type SystemId =
+  | 'identity'
+  | 'customers'
+  | 'sales'
+  | 'products'
+  | 'inventory'
+  | 'marketing'
+  | 'people'
+  | 'finance'
+  | 'licensing'
+  | 'support';
+
+export interface KodernetSystem {
+  id: SystemId;
+  name: string;
+  shortName: string;
+  summary: string;
+  purpose: string;
+  status: SystemStatus;
+  phase: string;
+  ownerRoles: string[];
+  connectsTo: SystemId[];
+  safeguards: string[];
+  route?: string;
+}
+
+export const KODERNET_SYSTEMS: KodernetSystem[] = [
+  {
+    id: 'identity',
+    name: 'Workforce & Access',
+    shortName: 'Access',
+    summary: 'Google OIDC staff login, approvals, roles and session control.',
+    purpose:
+      'Governs who can enter Kodernet One using managed @kodernet.com Google accounts, enforces role permissions and audits every access change.',
+    status: 'live',
+    phase: 'Active core',
+    ownerRoles: ['administrator', 'management'],
+    connectsTo: ['people', 'finance', 'licensing', 'support'],
+    safeguards: [
+      'Only pre-approved, active employees on @kodernet.com may sign in.',
+      'Role and access updates revoke active sessions immediately.',
+      'All onboarding, role grants and sign-in denials write to the audit trail.',
+    ],
+    route: '/administration/users',
+  },
+  {
+    id: 'customers',
+    name: 'CRM & Customers',
+    shortName: 'Customers',
+    summary: 'Customer records, contacts and account history.',
+    purpose:
+      'Maintains canonical Kodernet customer IDs across shops, branches, contacts, quotations, devices and support tickets.',
+    status: 'planned',
+    phase: 'Phase 2',
+    ownerRoles: ['sales', 'support', 'management', 'administrator'],
+    connectsTo: ['sales', 'licensing', 'support', 'finance'],
+    safeguards: [
+      'Separates prospect leads from established customer accounts.',
+      'Links external POS and license IDs explicitly rather than matching by name.',
+      'Tracks unified account timelines across sales, billing and service.',
+    ],
+  },
+  {
+    id: 'sales',
+    name: 'Sales Pipeline',
+    shortName: 'Sales',
+    summary: 'Leads, quotations, orders and invoices.',
+    purpose:
+      'Manages POS software, hardware and custom bundle deals from initial inquiry through quotation approval, ordering and invoicing.',
+    status: 'planned',
+    phase: 'Phase 3',
+    ownerRoles: ['sales', 'management', 'administrator'],
+    connectsTo: ['customers', 'products', 'inventory', 'finance', 'licensing'],
+    safeguards: [
+      'Snapshots accepted prices, hardware costs and terms on confirmed orders.',
+      'Enforces discount approvals and prevents duplicate order creation.',
+      'Coordinates stock reservations and invoice issuance atomically.',
+    ],
+  },
+  {
+    id: 'products',
+    name: 'Product Catalog',
+    shortName: 'Products',
+    summary: 'POS editions, hardware, services and bundles.',
+    purpose:
+      'Defines Kodernet POS software editions, hardware SKUs, installation services and custom package pricing history.',
+    status: 'planned',
+    phase: 'Phase 2',
+    ownerRoles: ['product', 'sales', 'management', 'administrator'],
+    connectsTo: ['sales', 'inventory', 'licensing'],
+    safeguards: [
+      'Preserves historical quote pricing when catalog rates change.',
+      'Supports configurable software, hardware and service bundles.',
+      'Maintains warranty terms and supplier references per SKU.',
+    ],
+  },
+  {
+    id: 'inventory',
+    name: 'Inventory & Stock',
+    shortName: 'Inventory',
+    summary: 'Stock, suppliers, purchasing and serial numbers.',
+    purpose:
+      'Tracks POS hardware stock movements, supplier purchase orders, serialized devices, order reservations and returns.',
+    status: 'planned',
+    phase: 'Phase 6',
+    ownerRoles: ['inventory', 'product', 'management', 'administrator'],
+    connectsTo: ['products', 'sales', 'support'],
+    safeguards: [
+      'Reserves and allocates serialized hardware within transactions.',
+      'Prevents negative stock balances and duplicate serial assignments.',
+      'Links dispatched devices to customer installations and warranties.',
+    ],
+  },
+  {
+    id: 'marketing',
+    name: 'Marketing & Growth',
+    shortName: 'Marketing',
+    summary: 'Campaigns, referrals and lead attribution.',
+    purpose:
+      'Tracks campaign expenses, referral sources, QR and UTM attribution and conversion performance across Kodernet channels.',
+    status: 'planned',
+    phase: 'Phase 6',
+    ownerRoles: ['marketing', 'sales', 'management', 'administrator'],
+    connectsTo: ['sales', 'customers', 'finance'],
+    safeguards: [
+      'Separates measured closed revenue from pipeline estimates.',
+      'Records explicit attribution rules per campaign and referral partner.',
+      'Tracks marketing budgets and campaign spend cleanly.',
+    ],
+  },
+  {
+    id: 'people',
+    name: 'People & HR',
+    shortName: 'People',
+    summary: 'Teams, goals, leave and reviews.',
+    purpose:
+      'Manages staff profiles, departments, goals, leave records and transparent role-specific performance reviews.',
+    status: 'planned',
+    phase: 'Phase 6',
+    ownerRoles: ['hr', 'management', 'administrator'],
+    connectsTo: ['identity', 'sales', 'support'],
+    safeguards: [
+      'Keeps HR records and reviews strictly isolated from general workspace views.',
+      'Distinguishes employee identity accounts from performance records.',
+      'Supports structured goals and human-reviewed incentive workflows.',
+    ],
+  },
+  {
+    id: 'finance',
+    name: 'Finance Management',
+    shortName: 'Finance',
+    summary: 'Receivables, payments and bank reconciliation.',
+    purpose:
+      'Reconciles customer invoices, payment claims, imported Sri Lankan bank statements, allocations, expenses and reversals.',
+    status: 'planned',
+    phase: 'Phase 4',
+    ownerRoles: ['finance', 'management', 'administrator'],
+    connectsTo: ['sales', 'customers', 'marketing', 'licensing'],
+    safeguards: [
+      'Separates invoiced totals, claimed payments and verified bank receipts.',
+      'Uses exact decimal currency precision (LKR) and immutable posted entries.',
+      'Routes ambiguous statement matches to a reviewed exception queue.',
+    ],
+  },
+  {
+    id: 'licensing',
+    name: 'Licensing & Devices',
+    shortName: 'Licensing',
+    summary: 'POS licenses, devices and activation status.',
+    purpose:
+      'Connects read-only telemetry from the Kodernet POS license server to customer accounts, entitlement plans and device heartbeats.',
+    status: 'planned',
+    phase: 'Phase 5',
+    ownerRoles: ['support', 'sales', 'finance', 'management', 'administrator'],
+    connectsTo: ['customers', 'sales', 'support', 'finance'],
+    safeguards: [
+      'Keeps the POS license server database cleanly isolated via API integration.',
+      'Never exposes raw activation keys in browser props or logs.',
+      'Separates verified monetary payments from license installment counts.',
+    ],
+  },
+  {
+    id: 'support',
+    name: 'Support & Field Ops',
+    shortName: 'Support',
+    summary: 'Tickets, installations and warranty work.',
+    purpose:
+      'Coordinates customer onboarding, hardware installations, warranty claims, service handovers and device diagnostics.',
+    status: 'planned',
+    phase: 'Phase 5',
+    ownerRoles: ['support', 'inventory', 'management', 'administrator'],
+    connectsTo: ['customers', 'licensing', 'inventory'],
+    safeguards: [
+      'Links field installation jobs directly to customer devices and serials.',
+      'Tracks service SLAs, escalation paths and handover records.',
+      'Restricts customer telemetry fields strictly to diagnostic need.',
+    ],
+  },
+];
+
+export function hasSystemRoleAccess(
+  system: KodernetSystem,
+  employeeRoles: string[],
+  employeePermissions: string[],
+) {
+  if (
+    system.id === 'identity' &&
+    (employeePermissions.includes('users.read') ||
+      employeePermissions.includes('roles.read'))
+  ) {
+    return true;
+  }
+  return system.ownerRoles.some((role) => employeeRoles.includes(role));
+}

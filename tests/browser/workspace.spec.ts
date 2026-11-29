@@ -124,3 +124,119 @@ test('administrator onboards an employee, grants a role and signs out on mobile'
   await page.goto('/dashboard');
   await expect(page).toHaveURL(/sign-in$/);
 });
+
+test('interactive control center switches systems, probes health and fits every viewport', async ({
+  page,
+}) => {
+  const shotDir = process.env.SCREENSHOT_DIR;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+
+  const inspector = page.getByLabel('Selected system details');
+  await expect(
+    inspector.getByRole('heading', { name: 'Workforce & Access' }),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: /Sales Pipeline/ }).click();
+  await expect(
+    inspector.getByRole('heading', { name: 'Sales Pipeline' }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\?system=sales/);
+
+  await inspector.getByRole('button', { name: 'Finance', exact: true }).click();
+  await expect(
+    inspector.getByRole('heading', { name: 'Finance Management' }),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.getByText(/Connected \(\d+ ms\)/)).toBeVisible();
+
+  if (shotDir) {
+    await page.waitForTimeout(450);
+    await page.screenshot({
+      path: `${shotDir}/dashboard-1440-light.png`,
+      fullPage: true,
+    });
+  }
+
+  await page.getByRole('button', { name: 'Open connected apps' }).click();
+  await expect(page.getByText('Kodernet One apps')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Quick jump and search' }).click();
+  await expect(
+    page.getByPlaceholder('Search systems, directory, or actions…'),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  const ecosystem = page.getByRole('region', { name: 'Kodernet ecosystem' });
+  await ecosystem.getByRole('tab', { name: 'Live' }).click();
+  await expect(
+    page.getByRole('button', { name: /Sales Pipeline/ }),
+  ).toHaveCount(0);
+  await ecosystem.getByRole('tab', { name: 'All' }).click();
+
+  await page.getByLabel('Filter connected systems').fill('Licensing');
+  await expect(
+    page.getByRole('button', { name: /Licensing & Devices/ }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Clear system filter' }).click();
+
+  const desktopOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(desktopOverflow).toBe(false);
+
+  if (shotDir) {
+    await page
+      .getByRole('button', { name: 'Switch light or dark theme' })
+      .click();
+    await page.waitForTimeout(250);
+    await page.screenshot({
+      path: `${shotDir}/dashboard-1440-dark.png`,
+      fullPage: true,
+    });
+    await page
+      .getByRole('button', { name: 'Switch light or dark theme' })
+      .click();
+  }
+
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const tabletOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(tabletOverflow).toBe(false);
+  if (shotDir) {
+    await page.waitForTimeout(250);
+    await page.screenshot({
+      path: `${shotDir}/dashboard-768-light.png`,
+      fullPage: true,
+    });
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(mobileOverflow).toBe(false);
+  if (shotDir) {
+    await page.waitForTimeout(250);
+    await page.screenshot({
+      path: `${shotDir}/dashboard-390-light.png`,
+      fullPage: true,
+    });
+  }
+
+  await page.getByRole('button', { name: /Licensing & Devices/ }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(
+    sheet.getByRole('heading', { name: 'Licensing & Devices' }),
+  ).toBeVisible();
+  if (shotDir) {
+    await page.waitForTimeout(250);
+    await page.screenshot({
+      path: `${shotDir}/dashboard-390-sheet.png`,
+    });
+  }
+});
