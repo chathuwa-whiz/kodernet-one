@@ -10,7 +10,7 @@ export const metadata = { title: 'Dashboard' };
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-8" role="status" aria-label="Loading dashboard">
+    <div className="space-y-6 sm:space-y-8" role="status" aria-label="Loading dashboard">
       <Skeleton className="h-24 w-full rounded-2xl" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -30,14 +30,8 @@ async function DashboardContent() {
   const snapshot = await getDashboardSnapshot(await sessionToken());
 
   return (
-    <div className="space-y-8 sm:space-y-10">
-      <header className="space-y-1.5">
-        <h1>Dashboard</h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Welcome back, {snapshot.employee.name}. Control your Kodernet One
-          access, connected systems and workspace readiness from one place.
-        </p>
-      </header>
+    <div className="space-y-6 sm:space-y-8">
+      <h1 className="sr-only">Dashboard</h1>
 
       <ReadinessStrip
         employee={snapshot.employee}

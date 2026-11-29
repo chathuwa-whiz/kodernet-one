@@ -11,10 +11,6 @@ export const metadata = { title: 'Users' };
 function UsersSkeleton() {
   return (
     <div className="space-y-6" role="status" aria-label="Loading users">
-      <div className="space-y-2">
-        <Skeleton className="h-9 w-40 rounded-lg" />
-        <Skeleton className="h-5 w-80 max-w-full rounded-lg" />
-      </div>
       <Skeleton className="h-24 w-full rounded-2xl" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Skeleton className="h-72 rounded-2xl" />

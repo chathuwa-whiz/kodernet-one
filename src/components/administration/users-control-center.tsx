@@ -537,38 +537,8 @@ export function UsersControlCenter({
       .join(' · ') || 'Read-only directory';
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1.5">
-          <h1>Users</h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Approve @kodernet.com staff, manage role memberships and control
-            workspace access.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {canApprove && (
-            <Button
-              type="button"
-              onClick={jumpToOnboarding}
-              className="h-10 gap-2 rounded-xl bg-brand px-4 text-brand-foreground hover:bg-brand/90"
-            >
-              <UserPlus className="size-4" />
-              Onboard employee
-            </Button>
-          )}
-          {canReadRoles && (
-            <Link
-              href="/administration/roles"
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-            >
-              Role matrix
-              <ArrowRight className="size-4" />
-            </Link>
-          )}
-        </div>
-      </header>
+    <div className="space-y-6 sm:space-y-8">
+      <h1 className="sr-only">Users</h1>
 
       <section
         aria-label="Directory summary"
@@ -637,41 +607,67 @@ export function UsersControlCenter({
         aria-label="Workforce directory"
         className="space-y-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 motion-safe:delay-75"
       >
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <Tabs
-            value={filter}
-            onValueChange={(v) => setFilter(v as StatusFilter)}
-          >
-            <TabsList className="h-9 w-full justify-start sm:w-auto">
-              <TabsTrigger value="all">All</TabsTrigger>
-              <TabsTrigger value="active">Active</TabsTrigger>
-              <TabsTrigger value="restricted">Restricted</TabsTrigger>
-            </TabsList>
-          </Tabs>
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Tabs
+              value={filter}
+              onValueChange={(v) => setFilter(v as StatusFilter)}
+            >
+              <TabsList className="h-9 w-full justify-start sm:w-auto">
+                <TabsTrigger value="all">All</TabsTrigger>
+                <TabsTrigger value="active">Active</TabsTrigger>
+                <TabsTrigger value="restricted">Restricted</TabsTrigger>
+              </TabsList>
+            </Tabs>
 
-          <div className="relative w-full md:w-72">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-              strokeWidth={1.75}
-            />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search name, email, role…"
-              aria-label="Filter workforce accounts"
-              className="h-9 rounded-xl bg-muted/50 pr-8 pl-9 text-sm"
-            />
-            {query && (
-              <button
-                type="button"
-                aria-label="Clear user filter"
-                onClick={() => setQuery('')}
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
-              >
-                <X className="size-3.5" />
-              </button>
-            )}
+            <div className="relative w-full sm:w-64">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                strokeWidth={1.75}
+              />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search name, email, role…"
+                aria-label="Filter workforce accounts"
+                className="h-9 rounded-xl bg-muted/50 pr-8 pl-9 text-sm"
+              />
+              {query && (
+                <button
+                  type="button"
+                  aria-label="Clear user filter"
+                  onClick={() => setQuery('')}
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </div>
           </div>
+
+          {(canApprove || canReadRoles) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {canApprove && (
+                <Button
+                  type="button"
+                  onClick={jumpToOnboarding}
+                  className="h-9 gap-2 rounded-xl bg-brand px-3.5 text-brand-foreground hover:bg-brand/90"
+                >
+                  <UserPlus className="size-4" />
+                  Onboard employee
+                </Button>
+              )}
+              {canReadRoles && (
+                <Link
+                  href="/administration/roles"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border bg-background px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                >
+                  Role matrix
+                  <ArrowRight className="size-4" />
+                </Link>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
