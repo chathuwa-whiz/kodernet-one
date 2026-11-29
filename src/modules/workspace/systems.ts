@@ -195,15 +195,15 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
     shortName: 'Support',
     summary: 'Tickets, installations and warranty work.',
     purpose:
-      'Coordinates customer onboarding, hardware installations, warranty claims, service handovers and device diagnostics.',
-    status: 'planned',
-    phase: 'Phase 5',
+      'Coordinates customer onboarding, hardware installations, warranty tracking, service handovers and device diagnostics.',
+    status: 'live',
+    phase: 'Tickets, installations and warranties',
     ownerRoles: ['support', 'inventory', 'management', 'administrator'],
     connectsTo: ['customers', 'licensing', 'inventory'],
     safeguards: [
-      'Links field installation jobs directly to customer devices and serials.',
-      'Tracks service SLAs, escalation paths and handover records.',
-      'Restricts customer telemetry fields strictly to diagnostic need.',
+      'Links installation handovers and warranty records explicitly to registered PosInstallation terminals.',
+      'Enforces ticket resolution notes, SLA tracking, and validated status transitions.',
+      'Restricts POS device telemetry fields strictly to diagnostic need and masks activation keys.',
     ],
     route: '/support',
   },
@@ -231,6 +231,9 @@ export function hasSystemRoleAccess(
     return true;
   }
   if (system.id === 'customers' && employeePermissions.includes('customers.read')) {
+    return true;
+  }
+  if (system.id === 'support' && employeePermissions.includes('support.read')) {
     return true;
   }
   if (

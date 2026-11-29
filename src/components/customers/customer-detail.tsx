@@ -27,6 +27,7 @@ import {
   UnlinkLicenseDialog,
 } from './customers-forms';
 import { CustomerStatusBadge } from './customers-ui';
+import { SupportSummaryPanel } from '@/components/support/support-summary-panel';
 
 export function CustomerDetailPage({ view }: { view: CustomerDetailView }) {
   const { customer: c, contacts, leads, orders, licenses } = view;
@@ -366,6 +367,14 @@ export function CustomerDetailPage({ view }: { view: CustomerDetailView }) {
           )}
         </div>
       </section>
+
+      {view.support && (
+        <SupportSummaryPanel
+          support={view.support}
+          headingId="customer-support-heading"
+          dataUi="customer-support-summary"
+        />
+      )}
     </div>
   );
 }

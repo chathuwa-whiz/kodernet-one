@@ -1,3 +1,5 @@
+import type { CustomerSupportSummary } from '@/modules/support/types';
+
 export const LICENSE_PLAN_TYPES = ['lifetime', '1year', '6month'] as const;
 export type LicensePlanType = (typeof LICENSE_PLAN_TYPES)[number];
 
@@ -285,4 +287,5 @@ export interface DeviceDetailView {
   commands: DeviceCommandRecord[];
   logs: LogEntryRecord[];
   audit: LicensingAuditRecord[];
+  support?: CustomerSupportSummary | null;
 }

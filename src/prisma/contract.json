@@ -164,6 +164,22 @@
       "model": "SignInAttempt",
       "namespace": "public"
     },
+    "SupportInstallationJob": {
+      "model": "SupportInstallationJob",
+      "namespace": "public"
+    },
+    "SupportTicket": {
+      "model": "SupportTicket",
+      "namespace": "public"
+    },
+    "SupportTicketEvent": {
+      "model": "SupportTicketEvent",
+      "namespace": "public"
+    },
+    "SupportWarranty": {
+      "model": "SupportWarranty",
+      "namespace": "public"
+    },
     "User": {
       "model": "User",
       "namespace": "public"
@@ -574,6 +590,148 @@
                 "value": "cancelled"
               }
             ]
+          },
+          "SupportInstallationStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "scheduled",
+                "value": "scheduled"
+              },
+              {
+                "name": "in_progress",
+                "value": "in_progress"
+              },
+              {
+                "name": "completed",
+                "value": "completed"
+              },
+              {
+                "name": "cancelled",
+                "value": "cancelled"
+              }
+            ]
+          },
+          "SupportTicketCategory": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "pos_software",
+                "value": "pos_software"
+              },
+              {
+                "name": "hardware_fault",
+                "value": "hardware_fault"
+              },
+              {
+                "name": "license_sync",
+                "value": "license_sync"
+              },
+              {
+                "name": "installation_setup",
+                "value": "installation_setup"
+              },
+              {
+                "name": "billing_account",
+                "value": "billing_account"
+              },
+              {
+                "name": "other",
+                "value": "other"
+              }
+            ]
+          },
+          "SupportTicketEventKind": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "created",
+                "value": "created"
+              },
+              {
+                "name": "status_changed",
+                "value": "status_changed"
+              },
+              {
+                "name": "assigned",
+                "value": "assigned"
+              },
+              {
+                "name": "priority_changed",
+                "value": "priority_changed"
+              },
+              {
+                "name": "note",
+                "value": "note"
+              },
+              {
+                "name": "installation_linked",
+                "value": "installation_linked"
+              },
+              {
+                "name": "warranty_linked",
+                "value": "warranty_linked"
+              }
+            ]
+          },
+          "SupportTicketPriority": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "low",
+                "value": "low"
+              },
+              {
+                "name": "normal",
+                "value": "normal"
+              },
+              {
+                "name": "high",
+                "value": "high"
+              },
+              {
+                "name": "urgent",
+                "value": "urgent"
+              }
+            ]
+          },
+          "SupportTicketStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "open",
+                "value": "open"
+              },
+              {
+                "name": "in_progress",
+                "value": "in_progress"
+              },
+              {
+                "name": "waiting_customer",
+                "value": "waiting_customer"
+              },
+              {
+                "name": "resolved",
+                "value": "resolved"
+              },
+              {
+                "name": "closed",
+                "value": "closed"
+              }
+            ]
+          },
+          "SupportWarrantyStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "active",
+                "value": "active"
+              },
+              {
+                "name": "void",
+                "value": "void"
+              }
+            ]
           }
         },
         "models": {
@@ -832,6 +990,51 @@
                 },
                 "to": {
                   "model": "PosLicense",
+                  "namespace": "public"
+                }
+              },
+              "supportInstallations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "customerId"
+                  ]
+                },
+                "to": {
+                  "model": "SupportInstallationJob",
+                  "namespace": "public"
+                }
+              },
+              "supportTickets": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "customerId"
+                  ]
+                },
+                "to": {
+                  "model": "SupportTicket",
+                  "namespace": "public"
+                }
+              },
+              "supportWarranties": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "customerId"
+                  ]
+                },
+                "to": {
+                  "model": "SupportWarranty",
                   "namespace": "public"
                 }
               }
@@ -4258,6 +4461,51 @@
                   "model": "PosInstallationStats",
                   "namespace": "public"
                 }
+              },
+              "supportInstallations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "machineId"
+                  ],
+                  "targetFields": [
+                    "machineId"
+                  ]
+                },
+                "to": {
+                  "model": "SupportInstallationJob",
+                  "namespace": "public"
+                }
+              },
+              "supportTickets": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "machineId"
+                  ],
+                  "targetFields": [
+                    "machineId"
+                  ]
+                },
+                "to": {
+                  "model": "SupportTicket",
+                  "namespace": "public"
+                }
+              },
+              "supportWarranties": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "machineId"
+                  ],
+                  "targetFields": [
+                    "machineId"
+                  ]
+                },
+                "to": {
+                  "model": "SupportWarranty",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -7233,6 +7481,1195 @@
               },
               "namespaceId": "public",
               "table": "SignInAttempt"
+            }
+          },
+          "SupportInstallationJob": {
+            "fields": {
+              "assignedToId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "cancelledById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "completedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "completedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "contactName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "contactPhone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "customerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "handoverNote": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "machineId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "notes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "orderId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "scheduledDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "siteAddress": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "startedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SupportInstallationStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "assignedTo": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "assignedToId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "cancelledBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "cancelledById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "completedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "completedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "createdBy": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "customer": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "customerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Customer",
+                  "namespace": "public"
+                }
+              },
+              "installation": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "machineId"
+                  ],
+                  "targetFields": [
+                    "machineId"
+                  ]
+                },
+                "to": {
+                  "model": "PosInstallation",
+                  "namespace": "public"
+                }
+              },
+              "order": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "orderId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "SalesOrder",
+                  "namespace": "public"
+                }
+              },
+              "tickets": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "installationJobId"
+                  ]
+                },
+                "to": {
+                  "model": "SupportTicket",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "assignedToId": {
+                  "column": "assignedToId"
+                },
+                "cancelReason": {
+                  "column": "cancelReason"
+                },
+                "cancelledAt": {
+                  "column": "cancelledAt"
+                },
+                "cancelledById": {
+                  "column": "cancelledById"
+                },
+                "completedAt": {
+                  "column": "completedAt"
+                },
+                "completedById": {
+                  "column": "completedById"
+                },
+                "contactName": {
+                  "column": "contactName"
+                },
+                "contactPhone": {
+                  "column": "contactPhone"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "customerId": {
+                  "column": "customerId"
+                },
+                "handoverNote": {
+                  "column": "handoverNote"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "machineId": {
+                  "column": "machineId"
+                },
+                "notes": {
+                  "column": "notes"
+                },
+                "orderId": {
+                  "column": "orderId"
+                },
+                "scheduledDate": {
+                  "column": "scheduledDate"
+                },
+                "siteAddress": {
+                  "column": "siteAddress"
+                },
+                "startedAt": {
+                  "column": "startedAt"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SupportInstallationJob"
+            }
+          },
+          "SupportTicket": {
+            "fields": {
+              "assignedToId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "category": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SupportTicketCategory",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "closedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "customerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "installationJobId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "machineId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "priority": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SupportTicketPriority",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "resolutionNote": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "resolvedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "slaDueAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SupportTicketStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "subject": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "warrantyId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "assignedTo": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "assignedToId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "createdBy": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "customer": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "customerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Customer",
+                  "namespace": "public"
+                }
+              },
+              "events": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ticketId"
+                  ]
+                },
+                "to": {
+                  "model": "SupportTicketEvent",
+                  "namespace": "public"
+                }
+              },
+              "installation": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "machineId"
+                  ],
+                  "targetFields": [
+                    "machineId"
+                  ]
+                },
+                "to": {
+                  "model": "PosInstallation",
+                  "namespace": "public"
+                }
+              },
+              "installationJob": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "installationJobId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "SupportInstallationJob",
+                  "namespace": "public"
+                }
+              },
+              "warranty": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "warrantyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "SupportWarranty",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "assignedToId": {
+                  "column": "assignedToId"
+                },
+                "category": {
+                  "column": "category"
+                },
+                "closedAt": {
+                  "column": "closedAt"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "customerId": {
+                  "column": "customerId"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "installationJobId": {
+                  "column": "installationJobId"
+                },
+                "machineId": {
+                  "column": "machineId"
+                },
+                "priority": {
+                  "column": "priority"
+                },
+                "resolutionNote": {
+                  "column": "resolutionNote"
+                },
+                "resolvedAt": {
+                  "column": "resolvedAt"
+                },
+                "slaDueAt": {
+                  "column": "slaDueAt"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "subject": {
+                  "column": "subject"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "version": {
+                  "column": "version"
+                },
+                "warrantyId": {
+                  "column": "warrantyId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SupportTicket"
+            }
+          },
+          "SupportTicketEvent": {
+            "fields": {
+              "actorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "fromStatus": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SupportTicketStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SupportTicketEventKind",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "note": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ticketId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "toStatus": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SupportTicketStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "actor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "actorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "ticket": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "ticketId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "SupportTicket",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actorId": {
+                  "column": "actorId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "fromStatus": {
+                  "column": "fromStatus"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "note": {
+                  "column": "note"
+                },
+                "ticketId": {
+                  "column": "ticketId"
+                },
+                "toStatus": {
+                  "column": "toStatus"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SupportTicketEvent"
+            }
+          },
+          "SupportWarranty": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "customerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "endDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "itemName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "machineId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "notes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "orderId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "productId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "serialNumber": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 80
+                  }
+                }
+              },
+              "startDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SupportWarrantyStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "voidReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "voidedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "voidedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "warrantyMonths": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "createdBy": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "customer": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "customerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Customer",
+                  "namespace": "public"
+                }
+              },
+              "installation": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "machineId"
+                  ],
+                  "targetFields": [
+                    "machineId"
+                  ]
+                },
+                "to": {
+                  "model": "PosInstallation",
+                  "namespace": "public"
+                }
+              },
+              "order": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "orderId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "SalesOrder",
+                  "namespace": "public"
+                }
+              },
+              "product": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "productId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Product",
+                  "namespace": "public"
+                }
+              },
+              "tickets": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "warrantyId"
+                  ]
+                },
+                "to": {
+                  "model": "SupportTicket",
+                  "namespace": "public"
+                }
+              },
+              "voidedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "voidedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "customerId": {
+                  "column": "customerId"
+                },
+                "endDate": {
+                  "column": "endDate"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "itemName": {
+                  "column": "itemName"
+                },
+                "machineId": {
+                  "column": "machineId"
+                },
+                "notes": {
+                  "column": "notes"
+                },
+                "orderId": {
+                  "column": "orderId"
+                },
+                "productId": {
+                  "column": "productId"
+                },
+                "serialNumber": {
+                  "column": "serialNumber"
+                },
+                "startDate": {
+                  "column": "startDate"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "version": {
+                  "column": "version"
+                },
+                "voidReason": {
+                  "column": "voidReason"
+                },
+                "voidedAt": {
+                  "column": "voidedAt"
+                },
+                "voidedById": {
+                  "column": "voidedById"
+                },
+                "warrantyMonths": {
+                  "column": "warrantyMonths"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SupportWarranty"
             }
           },
           "User": {
@@ -13747,6 +15184,1320 @@
               },
               "uniques": []
             },
+            "SupportInstallationJob": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('scheduled', 'in_progress', 'completed', 'cancelled')",
+                  "name": "SupportInstallationJob_status_check_ec511b8b",
+                  "prefix": "SupportInstallationJob_status_check"
+                },
+                {
+                  "expression": "status <> 'cancelled' OR (\"cancelledAt\" IS NOT NULL AND \"cancelledById\" IS NOT NULL AND \"cancelReason\" IS NOT NULL)",
+                  "name": "support_install_cancelled_fefe30aa",
+                  "prefix": "support_install_cancelled"
+                },
+                {
+                  "expression": "status <> 'completed' OR (\"machineId\" IS NOT NULL AND \"completedAt\" IS NOT NULL AND \"completedById\" IS NOT NULL AND \"handoverNote\" IS NOT NULL)",
+                  "name": "support_install_completed_41e9b8d0",
+                  "prefix": "support_install_completed"
+                }
+              ],
+              "columns": {
+                "assignedToId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "cancelReason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "cancelledAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "cancelledById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "completedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "completedById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "contactName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "contactPhone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "customerId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "handoverNote": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "machineId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "notes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "orderId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "scheduledDate": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": false
+                },
+                "siteAddress": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "startedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "scheduled"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SupportInstallationStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "SupportInstallationJob_customerId_idx_b2a8a46c"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "customerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportInstallationJob"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Customer"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportInstallationJob_orderId_idx_d284871b"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "orderId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportInstallationJob"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SalesOrder"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportInstallationJob_machineId_idx_285fc70b"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "machineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportInstallationJob"
+                  },
+                  "target": {
+                    "columns": [
+                      "machineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PosInstallation"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportInstallationJob_assignedToId_idx_45a131c2"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "assignedToId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportInstallationJob"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportInstallationJob_completedById_idx_47fde12d"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "completedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportInstallationJob"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportInstallationJob_cancelledById_idx_03ce7bea"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "cancelledById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportInstallationJob"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportInstallationJob_createdById_idx_8bf640ed"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportInstallationJob"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "assignedToId"
+                  ],
+                  "name": "SupportInstallationJob_assignedToId_idx_45a131c2",
+                  "prefix": "SupportInstallationJob_assignedToId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "assignedToId",
+                    "status"
+                  ],
+                  "name": "SupportInstallationJob_assignedToId_status_idx_06a25d86",
+                  "prefix": "SupportInstallationJob_assignedToId_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "cancelledById"
+                  ],
+                  "name": "SupportInstallationJob_cancelledById_idx_03ce7bea",
+                  "prefix": "SupportInstallationJob_cancelledById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "completedById"
+                  ],
+                  "name": "SupportInstallationJob_completedById_idx_47fde12d",
+                  "prefix": "SupportInstallationJob_completedById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "createdById"
+                  ],
+                  "name": "SupportInstallationJob_createdById_idx_8bf640ed",
+                  "prefix": "SupportInstallationJob_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "customerId",
+                    "createdAt"
+                  ],
+                  "name": "SupportInstallationJob_customerId_createdAt_idx_f10a1fb1",
+                  "prefix": "SupportInstallationJob_customerId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "customerId"
+                  ],
+                  "name": "SupportInstallationJob_customerId_idx_b2a8a46c",
+                  "prefix": "SupportInstallationJob_customerId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "machineId"
+                  ],
+                  "name": "SupportInstallationJob_machineId_idx_285fc70b",
+                  "prefix": "SupportInstallationJob_machineId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "orderId"
+                  ],
+                  "name": "SupportInstallationJob_orderId_idx_d284871b",
+                  "prefix": "SupportInstallationJob_orderId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "scheduledDate"
+                  ],
+                  "name": "SupportInstallationJob_status_scheduledDate_idx_b684f30b",
+                  "prefix": "SupportInstallationJob_status_scheduledDate_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "SupportTicket": {
+              "checks": [
+                {
+                  "expression": "\"category\" IN ('pos_software', 'hardware_fault', 'license_sync', 'installation_setup', 'billing_account', 'other')",
+                  "name": "SupportTicket_category_check_87fb6647",
+                  "prefix": "SupportTicket_category_check"
+                },
+                {
+                  "expression": "\"priority\" IN ('low', 'normal', 'high', 'urgent')",
+                  "name": "SupportTicket_priority_check_f8340615",
+                  "prefix": "SupportTicket_priority_check"
+                },
+                {
+                  "expression": "\"status\" IN ('open', 'in_progress', 'waiting_customer', 'resolved', 'closed')",
+                  "name": "SupportTicket_status_check_8e008169",
+                  "prefix": "SupportTicket_status_check"
+                },
+                {
+                  "expression": "status <> 'closed' OR \"closedAt\" IS NOT NULL",
+                  "name": "support_ticket_closed_49cc92f5",
+                  "prefix": "support_ticket_closed"
+                },
+                {
+                  "expression": "status NOT IN ('resolved', 'closed') OR (\"resolvedAt\" IS NOT NULL AND \"resolutionNote\" IS NOT NULL)",
+                  "name": "support_ticket_resolved_e978053d",
+                  "prefix": "support_ticket_resolved"
+                }
+              ],
+              "columns": {
+                "assignedToId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "category": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SupportTicketCategory",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "closedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "customerId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "installationJobId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "machineId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "priority": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "normal"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SupportTicketPriority",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "resolutionNote": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "resolvedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "slaDueAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "open"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SupportTicketStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "subject": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "warrantyId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "SupportTicket_customerId_idx_b2a8a46c"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "customerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportTicket"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Customer"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportTicket_machineId_idx_285fc70b"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "machineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportTicket"
+                  },
+                  "target": {
+                    "columns": [
+                      "machineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PosInstallation"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportTicket_installationJobId_idx_6a238caf"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "installationJobId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportTicket"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportInstallationJob"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportTicket_warrantyId_idx_a02c4d25"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "warrantyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportTicket"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportWarranty"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportTicket_assignedToId_idx_45a131c2"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "assignedToId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportTicket"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportTicket_createdById_idx_8bf640ed"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportTicket"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "assignedToId"
+                  ],
+                  "name": "SupportTicket_assignedToId_idx_45a131c2",
+                  "prefix": "SupportTicket_assignedToId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "assignedToId",
+                    "status"
+                  ],
+                  "name": "SupportTicket_assignedToId_status_idx_06a25d86",
+                  "prefix": "SupportTicket_assignedToId_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "createdById"
+                  ],
+                  "name": "SupportTicket_createdById_idx_8bf640ed",
+                  "prefix": "SupportTicket_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "customerId",
+                    "createdAt"
+                  ],
+                  "name": "SupportTicket_customerId_createdAt_idx_f10a1fb1",
+                  "prefix": "SupportTicket_customerId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "customerId"
+                  ],
+                  "name": "SupportTicket_customerId_idx_b2a8a46c",
+                  "prefix": "SupportTicket_customerId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "installationJobId"
+                  ],
+                  "name": "SupportTicket_installationJobId_idx_6a238caf",
+                  "prefix": "SupportTicket_installationJobId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "machineId"
+                  ],
+                  "name": "SupportTicket_machineId_idx_285fc70b",
+                  "prefix": "SupportTicket_machineId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "machineId",
+                    "status"
+                  ],
+                  "name": "SupportTicket_machineId_status_idx_5a57f76b",
+                  "prefix": "SupportTicket_machineId_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "slaDueAt"
+                  ],
+                  "name": "SupportTicket_status_slaDueAt_idx_e9ec80d1",
+                  "prefix": "SupportTicket_status_slaDueAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "warrantyId"
+                  ],
+                  "name": "SupportTicket_warrantyId_idx_a02c4d25",
+                  "prefix": "SupportTicket_warrantyId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "SupportTicketEvent": {
+              "checks": [
+                {
+                  "expression": "\"fromStatus\" IN ('open', 'in_progress', 'waiting_customer', 'resolved', 'closed')",
+                  "name": "SupportTicketEvent_fromStatus_check_d4cdc10d",
+                  "prefix": "SupportTicketEvent_fromStatus_check"
+                },
+                {
+                  "expression": "\"kind\" IN ('created', 'status_changed', 'assigned', 'priority_changed', 'note', 'installation_linked', 'warranty_linked')",
+                  "name": "SupportTicketEvent_kind_check_0e3c9e28",
+                  "prefix": "SupportTicketEvent_kind_check"
+                },
+                {
+                  "expression": "\"toStatus\" IN ('open', 'in_progress', 'waiting_customer', 'resolved', 'closed')",
+                  "name": "SupportTicketEvent_toStatus_check_ea700bfb",
+                  "prefix": "SupportTicketEvent_toStatus_check"
+                }
+              ],
+              "columns": {
+                "actorId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "fromStatus": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SupportTicketStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SupportTicketEventKind",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "note": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "ticketId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "toStatus": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SupportTicketStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "SupportTicketEvent_ticketId_idx_2fe526c3"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "ticketId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportTicketEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportTicket"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportTicketEvent_actorId_idx_a58f6b4b"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "actorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportTicketEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "actorId"
+                  ],
+                  "name": "SupportTicketEvent_actorId_idx_a58f6b4b",
+                  "prefix": "SupportTicketEvent_actorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "ticketId",
+                    "createdAt"
+                  ],
+                  "name": "SupportTicketEvent_ticketId_createdAt_idx_bc482a25",
+                  "prefix": "SupportTicketEvent_ticketId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "ticketId"
+                  ],
+                  "name": "SupportTicketEvent_ticketId_idx_2fe526c3",
+                  "prefix": "SupportTicketEvent_ticketId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "SupportWarranty": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('active', 'void')",
+                  "name": "SupportWarranty_status_check_f8daa8db",
+                  "prefix": "SupportWarranty_status_check"
+                },
+                {
+                  "expression": "\"endDate\" >= \"startDate\" AND \"warrantyMonths\" >= 1 AND \"warrantyMonths\" <= 120",
+                  "name": "support_warranty_terms_0783aa3d",
+                  "prefix": "support_warranty_terms"
+                },
+                {
+                  "expression": "status <> 'void' OR (\"voidedById\" IS NOT NULL AND \"voidedAt\" IS NOT NULL AND \"voidReason\" IS NOT NULL)",
+                  "name": "support_warranty_void_756a175b",
+                  "prefix": "support_warranty_void"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "customerId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "endDate": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "itemName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "machineId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "notes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "orderId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "productId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "serialNumber": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 80
+                  }
+                },
+                "startDate": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "active"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SupportWarrantyStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "voidReason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "voidedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "voidedById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "warrantyMonths": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "SupportWarranty_customerId_idx_b2a8a46c"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "customerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportWarranty"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Customer"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportWarranty_machineId_idx_285fc70b"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "machineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportWarranty"
+                  },
+                  "target": {
+                    "columns": [
+                      "machineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PosInstallation"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportWarranty_productId_idx_5858600a"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "productId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportWarranty"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Product"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportWarranty_orderId_idx_d284871b"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "orderId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportWarranty"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SalesOrder"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportWarranty_createdById_idx_8bf640ed"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportWarranty"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportWarranty_voidedById_idx_f2001ee2"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "voidedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportWarranty"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdById"
+                  ],
+                  "name": "SupportWarranty_createdById_idx_8bf640ed",
+                  "prefix": "SupportWarranty_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "customerId"
+                  ],
+                  "name": "SupportWarranty_customerId_idx_b2a8a46c",
+                  "prefix": "SupportWarranty_customerId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "customerId",
+                    "status"
+                  ],
+                  "name": "SupportWarranty_customerId_status_idx_2986b558",
+                  "prefix": "SupportWarranty_customerId_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "endDate",
+                    "status"
+                  ],
+                  "name": "SupportWarranty_endDate_status_idx_bd1d714b",
+                  "prefix": "SupportWarranty_endDate_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "machineId"
+                  ],
+                  "name": "SupportWarranty_machineId_idx_285fc70b",
+                  "prefix": "SupportWarranty_machineId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "orderId"
+                  ],
+                  "name": "SupportWarranty_orderId_idx_d284871b",
+                  "prefix": "SupportWarranty_orderId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "productId"
+                  ],
+                  "name": "SupportWarranty_productId_idx_5858600a",
+                  "prefix": "SupportWarranty_productId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "voidedById"
+                  ],
+                  "name": "SupportWarranty_voidedById_idx_f2001ee2",
+                  "prefix": "SupportWarranty_voidedById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "serialNumber"
+                  ],
+                  "name": "support_warranty_active_serial_a69dac35",
+                  "prefix": "support_warranty_active_serial",
+                  "unique": true,
+                  "where": "status = 'active' AND \"serialNumber\" IS NOT NULL"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "User": {
               "columns": {
                 "approved": {
@@ -14047,6 +16798,64 @@
                 "expired",
                 "cancelled"
               ]
+            },
+            "SupportInstallationStatus": {
+              "kind": "valueSet",
+              "values": [
+                "scheduled",
+                "in_progress",
+                "completed",
+                "cancelled"
+              ]
+            },
+            "SupportTicketCategory": {
+              "kind": "valueSet",
+              "values": [
+                "pos_software",
+                "hardware_fault",
+                "license_sync",
+                "installation_setup",
+                "billing_account",
+                "other"
+              ]
+            },
+            "SupportTicketEventKind": {
+              "kind": "valueSet",
+              "values": [
+                "created",
+                "status_changed",
+                "assigned",
+                "priority_changed",
+                "note",
+                "installation_linked",
+                "warranty_linked"
+              ]
+            },
+            "SupportTicketPriority": {
+              "kind": "valueSet",
+              "values": [
+                "low",
+                "normal",
+                "high",
+                "urgent"
+              ]
+            },
+            "SupportTicketStatus": {
+              "kind": "valueSet",
+              "values": [
+                "open",
+                "in_progress",
+                "waiting_customer",
+                "resolved",
+                "closed"
+              ]
+            },
+            "SupportWarrantyStatus": {
+              "kind": "valueSet",
+              "values": [
+                "active",
+                "void"
+              ]
             }
           }
         },
@@ -14054,7 +16863,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d6900e28ce4fb17169b69ee30457b64e45a379a8dbd963e557c26652fc65d005"
+    "storageHash": "95bb5d9eadd47447e3d7f2a18dba99e7d2c8eeeb6093c062e7bbfd9cb4f28695"
   },
   "capabilities": {
     "postgres": {

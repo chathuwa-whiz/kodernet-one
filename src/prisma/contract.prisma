@@ -145,6 +145,9 @@ model PosInstallation {
   dailyStats PosDailyStat[]
   logs PosRemoteLog[]
   commands PosDeviceCommand[]
+  supportTickets SupportTicket[]
+  supportInstallations SupportInstallationJob[]
+  supportWarranties SupportWarranty[]
 
   @@index([lastSeenAt])
   @@index([licenseKey])
@@ -862,9 +865,12 @@ model Customer {
   createdBy      User @relation("CustomerCreator", fields: [createdById], references: [id], onDelete: Restrict)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @default(now())
-  contacts       CustomerContact[]
-  leads          SalesLead[]
-  licenses       PosLicense[]
+  contacts             CustomerContact[]
+  leads                SalesLead[]
+  licenses             PosLicense[]
+  supportTickets       SupportTicket[]
+  supportInstallations SupportInstallationJob[]
+  supportWarranties    SupportWarranty[]
 
   @@index([status, businessName])
   @@index([businessName])
@@ -961,4 +967,187 @@ model FinanceExpenseAllocation {
   @@index([transactionId])
   @@check(expression: sql`amount > 0`, name: "finance_expense_allocation_amount")
   @@check(expression: sql`("reversedAt" IS NULL) = ("reversedById" IS NULL) AND ("reversedAt" IS NULL) = ("reverseReason" IS NULL)`, name: "finance_expense_allocation_reversal")
+}
+
+// Support & Field Ops: customer tickets, on-site POS installation handovers,
+// and hardware/software warranty tracking linked explicitly to PosInstallation.
+
+enum SupportTicketStatus {
+  @@type("pg/text@1")
+  open             = "open"
+  in_progress      = "in_progress"
+  waiting_customer = "waiting_customer"
+  resolved         = "resolved"
+  closed           = "closed"
+}
+
+enum SupportTicketPriority {
+  @@type("pg/text@1")
+  low    = "low"
+  normal = "normal"
+  high   = "high"
+  urgent = "urgent"
+}
+
+enum SupportTicketCategory {
+  @@type("pg/text@1")
+  pos_software       = "pos_software"
+  hardware_fault     = "hardware_fault"
+  license_sync       = "license_sync"
+  installation_setup = "installation_setup"
+  billing_account    = "billing_account"
+  other              = "other"
+}
+
+enum SupportTicketEventKind {
+  @@type("pg/text@1")
+  created             = "created"
+  status_changed      = "status_changed"
+  assigned            = "assigned"
+  priority_changed    = "priority_changed"
+  note                = "note"
+  installation_linked = "installation_linked"
+  warranty_linked     = "warranty_linked"
+}
+
+enum SupportInstallationStatus {
+  @@type("pg/text@1")
+  scheduled   = "scheduled"
+  in_progress = "in_progress"
+  completed   = "completed"
+  cancelled   = "cancelled"
+}
+
+enum SupportWarrantyStatus {
+  @@type("pg/text@1")
+  active = "active"
+  void   = "void"
+}
+
+model SupportWarranty {
+  id             Int @id @default(autoincrement())
+  customerId     Int
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  machineId      String?
+  installation   PosInstallation? @relation(fields: [machineId], references: [machineId], onDelete: Restrict)
+  productId      Int?
+  product        Product? @relation(fields: [productId], references: [id], onDelete: Restrict)
+  orderId        Int?
+  order          SalesOrder? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  itemName       String
+  serialNumber   String(storage: varchar, length: 80)?
+  warrantyMonths Int
+  startDate      Date
+  endDate        Date
+  status         SupportWarrantyStatus @default(active)
+  notes          String?
+  createdById    Int
+  createdBy      User @relation("SupportWarrantyCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now())
+  voidedById     Int?
+  voidedBy       User? @relation("SupportWarrantyVoider", fields: [voidedById], references: [id], onDelete: Restrict)
+  voidedAt       DateTime?
+  voidReason     String?
+  version        Int @default(0)
+  tickets        SupportTicket[]
+
+  @@index([customerId, status])
+  @@index([machineId])
+  @@index([endDate, status])
+  @@index([serialNumber], unique: true, where: sql`status = 'active' AND "serialNumber" IS NOT NULL`, name: "support_warranty_active_serial")
+  @@check(expression: sql`"endDate" >= "startDate" AND "warrantyMonths" >= 1 AND "warrantyMonths" <= 120`, name: "support_warranty_terms")
+  @@check(expression: sql`status <> 'void' OR ("voidedById" IS NOT NULL AND "voidedAt" IS NOT NULL AND "voidReason" IS NOT NULL)`, name: "support_warranty_void")
+}
+
+model SupportInstallationJob {
+  id            Int @id @default(autoincrement())
+  customerId    Int
+  customer      Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  orderId       Int?
+  order         SalesOrder? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  machineId     String?
+  installation  PosInstallation? @relation(fields: [machineId], references: [machineId], onDelete: Restrict)
+  siteAddress   String
+  contactName   String
+  contactPhone  String?
+  scheduledDate Date
+  status        SupportInstallationStatus @default(scheduled)
+  assignedToId  Int?
+  assignedTo    User? @relation("SupportInstallAssignee", fields: [assignedToId], references: [id], onDelete: Restrict)
+  startedAt     DateTime?
+  completedAt   DateTime?
+  completedById Int?
+  completedBy   User? @relation("SupportInstallCompleter", fields: [completedById], references: [id], onDelete: Restrict)
+  handoverNote  String?
+  cancelReason  String?
+  cancelledById Int?
+  cancelledBy   User? @relation("SupportInstallCanceller", fields: [cancelledById], references: [id], onDelete: Restrict)
+  cancelledAt   DateTime?
+  notes         String?
+  createdById   Int
+  createdBy     User @relation("SupportInstallCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now())
+  version       Int @default(0)
+  tickets       SupportTicket[]
+
+  @@index([status, scheduledDate])
+  @@index([customerId, createdAt])
+  @@index([machineId])
+  @@index([assignedToId, status])
+  @@check(expression: sql`status <> 'completed' OR ("machineId" IS NOT NULL AND "completedAt" IS NOT NULL AND "completedById" IS NOT NULL AND "handoverNote" IS NOT NULL)`, name: "support_install_completed")
+  @@check(expression: sql`status <> 'cancelled' OR ("cancelledAt" IS NOT NULL AND "cancelledById" IS NOT NULL AND "cancelReason" IS NOT NULL)`, name: "support_install_cancelled")
+}
+
+model SupportTicket {
+  id                Int @id @default(autoincrement())
+  customerId        Int
+  customer          Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  machineId         String?
+  installation      PosInstallation? @relation(fields: [machineId], references: [machineId], onDelete: Restrict)
+  installationJobId Int?
+  installationJob   SupportInstallationJob? @relation(fields: [installationJobId], references: [id], onDelete: Restrict)
+  warrantyId        Int?
+  warranty          SupportWarranty? @relation(fields: [warrantyId], references: [id], onDelete: Restrict)
+  category          SupportTicketCategory
+  priority          SupportTicketPriority @default(normal)
+  status            SupportTicketStatus @default(open)
+  subject           String
+  description       String
+  slaDueAt          DateTime
+  assignedToId      Int?
+  assignedTo        User? @relation("SupportTicketAssignee", fields: [assignedToId], references: [id], onDelete: Restrict)
+  resolutionNote    String?
+  resolvedAt        DateTime?
+  closedAt          DateTime?
+  createdById       Int
+  createdBy         User @relation("SupportTicketCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @default(now())
+  version           Int @default(0)
+  events            SupportTicketEvent[]
+
+  @@index([status, slaDueAt])
+  @@index([customerId, createdAt])
+  @@index([machineId, status])
+  @@index([assignedToId, status])
+  @@index([installationJobId])
+  @@index([warrantyId])
+  @@check(expression: sql`status NOT IN ('resolved', 'closed') OR ("resolvedAt" IS NOT NULL AND "resolutionNote" IS NOT NULL)`, name: "support_ticket_resolved")
+  @@check(expression: sql`status <> 'closed' OR "closedAt" IS NOT NULL`, name: "support_ticket_closed")
+}
+
+model SupportTicketEvent {
+  id         Int @id @default(autoincrement())
+  ticketId   Int
+  ticket     SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  kind       SupportTicketEventKind
+  fromStatus SupportTicketStatus?
+  toStatus   SupportTicketStatus?
+  note       String
+  actorId    Int
+  actor      User @relation("SupportTicketEventActor", fields: [actorId], references: [id], onDelete: Restrict)
+  createdAt  DateTime @default(now())
+
+  @@index([ticketId, createdAt])
 }

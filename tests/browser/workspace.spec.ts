@@ -1169,3 +1169,156 @@ test('Finance Expenses enforces independent approval, matches recorded debits an
     }
   }
 });
+
+test('Support & Field Ops manages tickets, PosInstallation handovers, warranties and cross-links across viewports', async ({
+  page,
+  request,
+}) => {
+  const machineId = 'MACH-E2E-SUP-01';
+  const regRes = await request.post('/api/register', {
+    data: {
+      machine_id: machineId,
+      hostname: 'E2E-SUPPORT-POS',
+      platform: 'win32',
+      os_version: '11.0',
+      app_version: '4.3.0',
+    },
+  });
+  expect(regRes.status()).toBe(200);
+
+  await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // Create an active customer for Support E2E (redirects to /customers/[id]).
+  await page.goto('/customers');
+  await page.locator('[data-ui="add-customer"]').click();
+  let dialog = page.getByRole('dialog', { name: 'New customer' });
+  await dialog.getByLabel('Business name').fill('E2E Kandy Mart');
+  await dialog.getByLabel('City (optional)').fill('Kandy');
+  await dialog.getByLabel('Primary contact name').fill('Kasun Wijeratne');
+  await dialog.getByLabel('Phone').fill('+94 81 444 5566');
+  await dialog.getByRole('button', { name: 'Create customer' }).click();
+  await expect(page).toHaveURL(/\/customers\/\d+$/);
+  const customerPath = new URL(page.url()).pathname;
+
+  // Navigate to /support via sidebar.
+  await page
+    .getByLabel('Workspace navigation')
+    .first()
+    .getByRole('link', { name: 'Support', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/support$/);
+  await expect(page.locator('[data-ui="support-summary"]')).toBeVisible();
+
+  // 1. Open support ticket linked to PosInstallation, add note, and resolve with note.
+  await page.locator('[data-ui="new-ticket"]').click();
+  dialog = page.getByRole('dialog', { name: 'Open support ticket' });
+  const custOption = await dialog
+    .locator('select[name="customerId"] option', { hasText: 'E2E Kandy Mart' })
+    .getAttribute('value');
+  await dialog.locator('select[name="customerId"]').selectOption(custOption!);
+  await dialog.locator('select[name="category"]').selectOption('hardware_fault');
+  await dialog.locator('select[name="priority"]').selectOption('urgent');
+  await dialog.locator('select[name="machineId"]').selectOption(machineId);
+  await dialog.getByLabel('Subject').fill('Cash drawer not kicking after print');
+  await dialog.getByLabel('Issue details').fill('Thermal printer fires cleanly, RJ11 kick drops.');
+  await dialog.getByRole('button', { name: 'Open ticket' }).click();
+  await expect(page).toHaveURL(/\/support\/tickets\/\d+$/);
+  const ticketPath = new URL(page.url()).pathname;
+
+  await expect(page.locator('[data-ui="support-device-card"]')).toContainText('E2E-SUPPORT-POS');
+  const noteForm = page.locator('[data-ui="ticket-note-form"]');
+  await noteForm.getByLabel('Add internal support note').fill('Checked 24V solenoid output.');
+  await noteForm.getByRole('button', { name: 'Post note' }).click();
+  await expect(page.locator('[data-ui="ticket-timeline"]')).toContainText('Checked 24V solenoid output.');
+
+  await page.locator('[data-ui="ticket-status-btn"]').click();
+  dialog = page.getByRole('dialog', { name: 'Update ticket status' });
+  await dialog.locator('select[name="status"]').selectOption('resolved');
+  await dialog.getByLabel('Resolution summary (required)').fill('Replaced RJ11 kick cable and tested 10 cycles.');
+  await dialog.getByRole('button', { name: 'Save status' }).click();
+  await expect(page.locator('[data-ui="ticket-timeline"]')).toContainText('Replaced RJ11 kick cable');
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  // 2. Schedule installation job -> start -> complete handover linked to PosInstallation.
+  await page.goto('/support');
+  await page.locator('[data-ui="new-installation"]').click();
+  dialog = page.getByRole('dialog', { name: 'Schedule installation job' });
+  await dialog.locator('select[name="customerId"]').selectOption(custOption!);
+  await dialog.getByLabel('On-site contact name').fill('Kasun Wijeratne');
+  await dialog.getByLabel('Contact phone (optional)').fill('+94 81 444 5566');
+  await dialog.getByLabel('Installation site address').fill('210 Peradeniya Rd, Kandy');
+  await dialog.getByRole('button', { name: 'Schedule job' }).click();
+  await expect(page).toHaveURL(/\/support\/installations\/\d+$/);
+  const installPath = new URL(page.url()).pathname;
+
+  await page.locator('[data-ui="install-start-btn"]').click();
+  dialog = page.getByRole('dialog', { name: 'Start installation' });
+  await dialog.getByRole('button', { name: 'Start job' }).click();
+  await expect(page.locator('[data-ui="install-complete-btn"]')).toBeVisible();
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  await page.locator('[data-ui="install-complete-btn"]').click();
+  dialog = page.getByRole('dialog', { name: 'Complete installation handover' });
+  await dialog.locator('select[name="machineId"]').selectOption(machineId);
+  await dialog.getByLabel('Handover checklist & sign-off').fill('POS activated, printer & cash drawer signed off.');
+  await dialog.getByRole('button', { name: 'Complete handover' }).click();
+  await expect(page.locator('[data-ui="support-device-card"]')).toContainText(machineId);
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  // 3. Register warranty, confirm duplicate active serial fails, then void.
+  await page.goto('/support?tab=warranties');
+  await page.locator('[data-ui="new-warranty"]').click();
+  dialog = page.getByRole('dialog', { name: 'Register warranty' });
+  await dialog.locator('select[name="customerId"]').selectOption(custOption!);
+  await dialog.getByLabel('Covered item name').fill('Kodernet E2E Terminal');
+  await dialog.getByLabel('Hardware serial number (optional)').fill('SN-E2E-9001');
+  await dialog.getByLabel('Warranty term (months)').fill('12');
+  await dialog.locator('select[name="machineId"]').selectOption(machineId);
+  await dialog.getByRole('button', { name: 'Register warranty' }).click();
+  await expect(page.locator('[data-ui="support-warranties"]')).toContainText('SN-E2E-9001');
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  await page.locator('[data-ui="new-warranty"]').click();
+  dialog = page.getByRole('dialog', { name: 'Register warranty' });
+  await dialog.locator('select[name="customerId"]').selectOption(custOption!);
+  await dialog.getByLabel('Covered item name').fill('Duplicate Attempt');
+  await dialog.getByLabel('Hardware serial number (optional)').fill('SN-E2E-9001');
+  await dialog.getByLabel('Warranty term (months)').fill('12');
+  await dialog.getByRole('button', { name: 'Register warranty' }).click();
+  await expect(dialog.getByRole('status')).toContainText(/already registered/i);
+  await page.keyboard.press('Escape');
+
+  const wRow = page.getByRole('row').filter({ hasText: 'SN-E2E-9001' });
+  await wRow.getByRole('button', { name: 'Void' }).click();
+  dialog = page.getByRole('dialog', { name: /Void WT-/ });
+  await dialog.getByLabel('Void reason').fill('E2E replacement swap');
+  await dialog.getByRole('button', { name: 'Void warranty' }).click();
+  await expect(wRow).toContainText('Voided');
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  // 4. Verify Support summaries on Customer 360 & Device Console without raw key leakage.
+  await page.goto(customerPath);
+  const custSupport = page.locator('[data-ui="customer-support-summary"]');
+  await expect(custSupport).toContainText('Cash drawer not kicking after print');
+  await expect(custSupport).toContainText('210 Peradeniya Rd, Kandy');
+  await expect(custSupport).toContainText('Kodernet E2E Terminal');
+
+  await page.goto(`/licensing/devices/${machineId}`);
+  const devSupport = page.locator('[data-ui="device-support-summary"]');
+  await expect(devSupport).toContainText('Cash drawer not kicking after print');
+  await expect(devSupport).toContainText('210 Peradeniya Rd, Kandy');
+
+  // 5. Responsive overflow check across desktop, tablet and mobile viewports.
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/support', '/support?tab=installations', '/support?tab=warranties', ticketPath, installPath]) {
+      await page.goto(path);
+      await expect(page.locator('h1').first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow, `${path} at ${width}px`).toBe(false);
+    }
+  }
+});

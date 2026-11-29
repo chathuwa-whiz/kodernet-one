@@ -14,6 +14,7 @@ import {
   requiredNote,
 } from '@/modules/sales/shared';
 import type { LeadStage, OrderStatus } from '@/modules/sales/types';
+import { customerSupportSummary } from '@/modules/support/service';
 import { db } from '@/prisma/db';
 import {
   CUSTOMER_PAGE_SIZE,
@@ -255,6 +256,7 @@ export async function getCustomerDetail(
   return db.transaction(async (tx) => {
     const actor = await authorize(tx, token, 'customers.read');
     const canManage = actor.permissions.includes('customers.manage');
+    const canSupport = actor.permissions.includes('support.read');
 
     const [row] = await tx.query(
       tx.raw.sql`
@@ -491,6 +493,7 @@ export async function getCustomerDetail(
       licenses,
       linkableLeads,
       linkableLicenses,
+      support: canSupport ? await customerSupportSummary(tx, id, today) : null,
     };
   });
 }

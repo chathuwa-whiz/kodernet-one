@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d6900e28ce4fb17169b69ee30457b64e45a379a8dbd963e557c26652fc65d005'>;
+  StorageHashBase<'95bb5d9eadd47447e3d7f2a18dba99e7d2c8eeeb6093c062e7bbfd9cb4f28695'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -483,6 +483,69 @@ type FieldTypeOverrides = {
           readonly input: 'software' | 'hardware' | 'service' | 'other';
         };
       };
+      readonly SupportInstallationJob: {
+        readonly status: {
+          readonly output: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
+          readonly input: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
+        };
+      };
+      readonly SupportTicket: {
+        readonly category: {
+          readonly output:
+            | 'pos_software'
+            | 'hardware_fault'
+            | 'license_sync'
+            | 'installation_setup'
+            | 'billing_account'
+            | 'other';
+          readonly input:
+            | 'pos_software'
+            | 'hardware_fault'
+            | 'license_sync'
+            | 'installation_setup'
+            | 'billing_account'
+            | 'other';
+        };
+        readonly priority: {
+          readonly output: 'low' | 'normal' | 'high' | 'urgent';
+          readonly input: 'low' | 'normal' | 'high' | 'urgent';
+        };
+        readonly status: {
+          readonly output: 'open' | 'in_progress' | 'waiting_customer' | 'resolved' | 'closed';
+          readonly input: 'open' | 'in_progress' | 'waiting_customer' | 'resolved' | 'closed';
+        };
+      };
+      readonly SupportTicketEvent: {
+        readonly fromStatus: {
+          readonly output: 'open' | 'in_progress' | 'waiting_customer' | 'resolved' | 'closed';
+          readonly input: 'open' | 'in_progress' | 'waiting_customer' | 'resolved' | 'closed';
+        };
+        readonly kind: {
+          readonly output:
+            | 'created'
+            | 'status_changed'
+            | 'assigned'
+            | 'priority_changed'
+            | 'note'
+            | 'installation_linked'
+            | 'warranty_linked';
+          readonly input:
+            | 'created'
+            | 'status_changed'
+            | 'assigned'
+            | 'priority_changed'
+            | 'note'
+            | 'installation_linked'
+            | 'warranty_linked';
+        };
+        readonly toStatus: {
+          readonly output: 'open' | 'in_progress' | 'waiting_customer' | 'resolved' | 'closed';
+          readonly input: 'open' | 'in_progress' | 'waiting_customer' | 'resolved' | 'closed';
+        };
+      };
+      readonly SupportWarranty: {
+        readonly status: { readonly output: 'active' | 'void'; readonly input: 'active' | 'void' };
+      };
     };
   };
 };
@@ -679,6 +742,69 @@ type ColumnTypeOverrides = {
         readonly input: 'software' | 'hardware' | 'service' | 'other';
       };
     };
+    readonly SupportInstallationJob: {
+      readonly status: {
+        readonly output: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
+        readonly input: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
+      };
+    };
+    readonly SupportTicket: {
+      readonly category: {
+        readonly output:
+          | 'pos_software'
+          | 'hardware_fault'
+          | 'license_sync'
+          | 'installation_setup'
+          | 'billing_account'
+          | 'other';
+        readonly input:
+          | 'pos_software'
+          | 'hardware_fault'
+          | 'license_sync'
+          | 'installation_setup'
+          | 'billing_account'
+          | 'other';
+      };
+      readonly priority: {
+        readonly output: 'low' | 'normal' | 'high' | 'urgent';
+        readonly input: 'low' | 'normal' | 'high' | 'urgent';
+      };
+      readonly status: {
+        readonly output: 'open' | 'in_progress' | 'waiting_customer' | 'resolved' | 'closed';
+        readonly input: 'open' | 'in_progress' | 'waiting_customer' | 'resolved' | 'closed';
+      };
+    };
+    readonly SupportTicketEvent: {
+      readonly fromStatus: {
+        readonly output: 'open' | 'in_progress' | 'waiting_customer' | 'resolved' | 'closed';
+        readonly input: 'open' | 'in_progress' | 'waiting_customer' | 'resolved' | 'closed';
+      };
+      readonly kind: {
+        readonly output:
+          | 'created'
+          | 'status_changed'
+          | 'assigned'
+          | 'priority_changed'
+          | 'note'
+          | 'installation_linked'
+          | 'warranty_linked';
+        readonly input:
+          | 'created'
+          | 'status_changed'
+          | 'assigned'
+          | 'priority_changed'
+          | 'note'
+          | 'installation_linked'
+          | 'warranty_linked';
+      };
+      readonly toStatus: {
+        readonly output: 'open' | 'in_progress' | 'waiting_customer' | 'resolved' | 'closed';
+        readonly input: 'open' | 'in_progress' | 'waiting_customer' | 'resolved' | 'closed';
+      };
+    };
+    readonly SupportWarranty: {
+      readonly status: { readonly output: 'active' | 'void'; readonly input: 'active' | 'void' };
+    };
   };
 };
 export type StorageColumnTypes = ColumnTypesFromStorage<
@@ -724,7 +850,17 @@ export namespace Models {
     createdBy: public_User;
     leads: public_SalesLead[];
     licenses: public_PosLicense[];
-    readonly [RelationKeys]?: 'contacts' | 'createdBy' | 'leads' | 'licenses';
+    supportInstallations: public_SupportInstallationJob[];
+    supportTickets: public_SupportTicket[];
+    supportWarranties: public_SupportWarranty[];
+    readonly [RelationKeys]?:
+      | 'contacts'
+      | 'createdBy'
+      | 'leads'
+      | 'licenses'
+      | 'supportInstallations'
+      | 'supportTickets'
+      | 'supportWarranties';
   };
   export type public_CustomerContact = {
     active: FieldOutputTypes['public']['CustomerContact']['active'];
@@ -1052,8 +1188,19 @@ export namespace Models {
     logs: public_PosRemoteLog[];
     posUsers: public_PosDeviceUser[];
     stats: public_PosInstallationStats | null;
+    supportInstallations: public_SupportInstallationJob[];
+    supportTickets: public_SupportTicket[];
+    supportWarranties: public_SupportWarranty[];
     readonly [RelationKeys]?:
-      'branches' | 'commands' | 'dailyStats' | 'logs' | 'posUsers' | 'stats';
+      | 'branches'
+      | 'commands'
+      | 'dailyStats'
+      | 'logs'
+      | 'posUsers'
+      | 'stats'
+      | 'supportInstallations'
+      | 'supportTickets'
+      | 'supportWarranties';
   };
   export type public_PosInstallationStats = {
     appVersion: FieldOutputTypes['public']['PosInstallationStats']['appVersion'];
@@ -1333,6 +1480,125 @@ export namespace Models {
     verifier: FieldOutputTypes['public']['SignInAttempt']['verifier'];
     readonly [RelationKeys]?: never;
   };
+  export type public_SupportInstallationJob = {
+    assignedToId: FieldOutputTypes['public']['SupportInstallationJob']['assignedToId'];
+    cancelReason: FieldOutputTypes['public']['SupportInstallationJob']['cancelReason'];
+    cancelledAt: FieldOutputTypes['public']['SupportInstallationJob']['cancelledAt'];
+    cancelledById: FieldOutputTypes['public']['SupportInstallationJob']['cancelledById'];
+    completedAt: FieldOutputTypes['public']['SupportInstallationJob']['completedAt'];
+    completedById: FieldOutputTypes['public']['SupportInstallationJob']['completedById'];
+    contactName: FieldOutputTypes['public']['SupportInstallationJob']['contactName'];
+    contactPhone: FieldOutputTypes['public']['SupportInstallationJob']['contactPhone'];
+    createdAt: FieldOutputTypes['public']['SupportInstallationJob']['createdAt'];
+    createdById: FieldOutputTypes['public']['SupportInstallationJob']['createdById'];
+    customerId: FieldOutputTypes['public']['SupportInstallationJob']['customerId'];
+    handoverNote: FieldOutputTypes['public']['SupportInstallationJob']['handoverNote'];
+    id: FieldOutputTypes['public']['SupportInstallationJob']['id'];
+    machineId: FieldOutputTypes['public']['SupportInstallationJob']['machineId'];
+    notes: FieldOutputTypes['public']['SupportInstallationJob']['notes'];
+    orderId: FieldOutputTypes['public']['SupportInstallationJob']['orderId'];
+    scheduledDate: FieldOutputTypes['public']['SupportInstallationJob']['scheduledDate'];
+    siteAddress: FieldOutputTypes['public']['SupportInstallationJob']['siteAddress'];
+    startedAt: FieldOutputTypes['public']['SupportInstallationJob']['startedAt'];
+    status: FieldOutputTypes['public']['SupportInstallationJob']['status'];
+    updatedAt: FieldOutputTypes['public']['SupportInstallationJob']['updatedAt'];
+    version: FieldOutputTypes['public']['SupportInstallationJob']['version'];
+    assignedTo: public_User | null;
+    cancelledBy: public_User | null;
+    completedBy: public_User | null;
+    createdBy: public_User;
+    customer: public_Customer;
+    installation: public_PosInstallation | null;
+    order: public_SalesOrder | null;
+    tickets: public_SupportTicket[];
+    readonly [RelationKeys]?:
+      | 'assignedTo'
+      | 'cancelledBy'
+      | 'completedBy'
+      | 'createdBy'
+      | 'customer'
+      | 'installation'
+      | 'order'
+      | 'tickets';
+  };
+  export type public_SupportTicket = {
+    assignedToId: FieldOutputTypes['public']['SupportTicket']['assignedToId'];
+    category: FieldOutputTypes['public']['SupportTicket']['category'];
+    closedAt: FieldOutputTypes['public']['SupportTicket']['closedAt'];
+    createdAt: FieldOutputTypes['public']['SupportTicket']['createdAt'];
+    createdById: FieldOutputTypes['public']['SupportTicket']['createdById'];
+    customerId: FieldOutputTypes['public']['SupportTicket']['customerId'];
+    description: FieldOutputTypes['public']['SupportTicket']['description'];
+    id: FieldOutputTypes['public']['SupportTicket']['id'];
+    installationJobId: FieldOutputTypes['public']['SupportTicket']['installationJobId'];
+    machineId: FieldOutputTypes['public']['SupportTicket']['machineId'];
+    priority: FieldOutputTypes['public']['SupportTicket']['priority'];
+    resolutionNote: FieldOutputTypes['public']['SupportTicket']['resolutionNote'];
+    resolvedAt: FieldOutputTypes['public']['SupportTicket']['resolvedAt'];
+    slaDueAt: FieldOutputTypes['public']['SupportTicket']['slaDueAt'];
+    status: FieldOutputTypes['public']['SupportTicket']['status'];
+    subject: FieldOutputTypes['public']['SupportTicket']['subject'];
+    updatedAt: FieldOutputTypes['public']['SupportTicket']['updatedAt'];
+    version: FieldOutputTypes['public']['SupportTicket']['version'];
+    warrantyId: FieldOutputTypes['public']['SupportTicket']['warrantyId'];
+    assignedTo: public_User | null;
+    createdBy: public_User;
+    customer: public_Customer;
+    events: public_SupportTicketEvent[];
+    installation: public_PosInstallation | null;
+    installationJob: public_SupportInstallationJob | null;
+    warranty: public_SupportWarranty | null;
+    readonly [RelationKeys]?:
+      | 'assignedTo'
+      | 'createdBy'
+      | 'customer'
+      | 'events'
+      | 'installation'
+      | 'installationJob'
+      | 'warranty';
+  };
+  export type public_SupportTicketEvent = {
+    actorId: FieldOutputTypes['public']['SupportTicketEvent']['actorId'];
+    createdAt: FieldOutputTypes['public']['SupportTicketEvent']['createdAt'];
+    fromStatus: FieldOutputTypes['public']['SupportTicketEvent']['fromStatus'];
+    id: FieldOutputTypes['public']['SupportTicketEvent']['id'];
+    kind: FieldOutputTypes['public']['SupportTicketEvent']['kind'];
+    note: FieldOutputTypes['public']['SupportTicketEvent']['note'];
+    ticketId: FieldOutputTypes['public']['SupportTicketEvent']['ticketId'];
+    toStatus: FieldOutputTypes['public']['SupportTicketEvent']['toStatus'];
+    actor: public_User;
+    ticket: public_SupportTicket;
+    readonly [RelationKeys]?: 'actor' | 'ticket';
+  };
+  export type public_SupportWarranty = {
+    createdAt: FieldOutputTypes['public']['SupportWarranty']['createdAt'];
+    createdById: FieldOutputTypes['public']['SupportWarranty']['createdById'];
+    customerId: FieldOutputTypes['public']['SupportWarranty']['customerId'];
+    endDate: FieldOutputTypes['public']['SupportWarranty']['endDate'];
+    id: FieldOutputTypes['public']['SupportWarranty']['id'];
+    itemName: FieldOutputTypes['public']['SupportWarranty']['itemName'];
+    machineId: FieldOutputTypes['public']['SupportWarranty']['machineId'];
+    notes: FieldOutputTypes['public']['SupportWarranty']['notes'];
+    orderId: FieldOutputTypes['public']['SupportWarranty']['orderId'];
+    productId: FieldOutputTypes['public']['SupportWarranty']['productId'];
+    serialNumber: FieldOutputTypes['public']['SupportWarranty']['serialNumber'];
+    startDate: FieldOutputTypes['public']['SupportWarranty']['startDate'];
+    status: FieldOutputTypes['public']['SupportWarranty']['status'];
+    version: FieldOutputTypes['public']['SupportWarranty']['version'];
+    voidReason: FieldOutputTypes['public']['SupportWarranty']['voidReason'];
+    voidedAt: FieldOutputTypes['public']['SupportWarranty']['voidedAt'];
+    voidedById: FieldOutputTypes['public']['SupportWarranty']['voidedById'];
+    warrantyMonths: FieldOutputTypes['public']['SupportWarranty']['warrantyMonths'];
+    createdBy: public_User;
+    customer: public_Customer;
+    installation: public_PosInstallation | null;
+    order: public_SalesOrder | null;
+    product: public_Product | null;
+    tickets: public_SupportTicket[];
+    voidedBy: public_User | null;
+    readonly [RelationKeys]?:
+      'createdBy' | 'customer' | 'installation' | 'order' | 'product' | 'tickets' | 'voidedBy';
+  };
   export type public_User = {
     approved: FieldOutputTypes['public']['User']['approved'];
     email: FieldOutputTypes['public']['User']['email'];
@@ -1396,6 +1662,10 @@ export declare const models: {
     SalesQuotationLine: Models.public_SalesQuotationLine;
     Session: Models.public_Session;
     SignInAttempt: Models.public_SignInAttempt;
+    SupportInstallationJob: Models.public_SupportInstallationJob;
+    SupportTicket: Models.public_SupportTicket;
+    SupportTicketEvent: Models.public_SupportTicketEvent;
+    SupportWarranty: Models.public_SupportWarranty;
     User: Models.public_User;
     UserRole: Models.public_UserRole;
   };
@@ -6117,6 +6387,957 @@ type ContractBase = Omit<
               ];
               foreignKeys: readonly [];
             };
+            readonly SupportInstallationJob: {
+              columns: {
+                readonly assignedToId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly cancelReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly cancelledAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly cancelledById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly completedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly completedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly contactName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly contactPhone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly customerId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly handoverNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly machineId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly notes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly orderId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly scheduledDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly siteAddress: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly startedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'scheduled'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SupportInstallationJob_assignedToId_idx_45a131c2';
+                  readonly prefix: 'SupportInstallationJob_assignedToId_idx';
+                  readonly columns: readonly ['assignedToId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportInstallationJob_assignedToId_status_idx_06a25d86';
+                  readonly prefix: 'SupportInstallationJob_assignedToId_status_idx';
+                  readonly columns: readonly ['assignedToId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportInstallationJob_cancelledById_idx_03ce7bea';
+                  readonly prefix: 'SupportInstallationJob_cancelledById_idx';
+                  readonly columns: readonly ['cancelledById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportInstallationJob_completedById_idx_47fde12d';
+                  readonly prefix: 'SupportInstallationJob_completedById_idx';
+                  readonly columns: readonly ['completedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportInstallationJob_createdById_idx_8bf640ed';
+                  readonly prefix: 'SupportInstallationJob_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportInstallationJob_customerId_createdAt_idx_f10a1fb1';
+                  readonly prefix: 'SupportInstallationJob_customerId_createdAt_idx';
+                  readonly columns: readonly ['customerId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportInstallationJob_customerId_idx_b2a8a46c';
+                  readonly prefix: 'SupportInstallationJob_customerId_idx';
+                  readonly columns: readonly ['customerId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportInstallationJob_machineId_idx_285fc70b';
+                  readonly prefix: 'SupportInstallationJob_machineId_idx';
+                  readonly columns: readonly ['machineId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportInstallationJob_orderId_idx_d284871b';
+                  readonly prefix: 'SupportInstallationJob_orderId_idx';
+                  readonly columns: readonly ['orderId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportInstallationJob_status_scheduledDate_idx_b684f30b';
+                  readonly prefix: 'SupportInstallationJob_status_scheduledDate_idx';
+                  readonly columns: readonly ['status', 'scheduledDate'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportInstallationJob';
+                    readonly columns: readonly ['customerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Customer';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportInstallationJob';
+                    readonly columns: readonly ['orderId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SalesOrder';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportInstallationJob';
+                    readonly columns: readonly ['machineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosInstallation';
+                    readonly columns: readonly ['machineId'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportInstallationJob';
+                    readonly columns: readonly ['assignedToId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportInstallationJob';
+                    readonly columns: readonly ['completedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportInstallationJob';
+                    readonly columns: readonly ['cancelledById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportInstallationJob';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly SupportTicket: {
+              columns: {
+                readonly assignedToId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly closedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly customerId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly installationJobId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly machineId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly priority: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'normal'>;
+                  };
+                  readonly many: false;
+                };
+                readonly resolutionNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly resolvedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly slaDueAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'open'>;
+                  };
+                  readonly many: false;
+                };
+                readonly subject: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly warrantyId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SupportTicket_assignedToId_idx_45a131c2';
+                  readonly prefix: 'SupportTicket_assignedToId_idx';
+                  readonly columns: readonly ['assignedToId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_assignedToId_status_idx_06a25d86';
+                  readonly prefix: 'SupportTicket_assignedToId_status_idx';
+                  readonly columns: readonly ['assignedToId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_createdById_idx_8bf640ed';
+                  readonly prefix: 'SupportTicket_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_customerId_createdAt_idx_f10a1fb1';
+                  readonly prefix: 'SupportTicket_customerId_createdAt_idx';
+                  readonly columns: readonly ['customerId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_customerId_idx_b2a8a46c';
+                  readonly prefix: 'SupportTicket_customerId_idx';
+                  readonly columns: readonly ['customerId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_installationJobId_idx_6a238caf';
+                  readonly prefix: 'SupportTicket_installationJobId_idx';
+                  readonly columns: readonly ['installationJobId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_machineId_idx_285fc70b';
+                  readonly prefix: 'SupportTicket_machineId_idx';
+                  readonly columns: readonly ['machineId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_machineId_status_idx_5a57f76b';
+                  readonly prefix: 'SupportTicket_machineId_status_idx';
+                  readonly columns: readonly ['machineId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_status_slaDueAt_idx_e9ec80d1';
+                  readonly prefix: 'SupportTicket_status_slaDueAt_idx';
+                  readonly columns: readonly ['status', 'slaDueAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_warrantyId_idx_a02c4d25';
+                  readonly prefix: 'SupportTicket_warrantyId_idx';
+                  readonly columns: readonly ['warrantyId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportTicket';
+                    readonly columns: readonly ['customerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Customer';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportTicket';
+                    readonly columns: readonly ['machineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosInstallation';
+                    readonly columns: readonly ['machineId'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportTicket';
+                    readonly columns: readonly ['installationJobId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportInstallationJob';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportTicket';
+                    readonly columns: readonly ['warrantyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportWarranty';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportTicket';
+                    readonly columns: readonly ['assignedToId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportTicket';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly SupportTicketEvent: {
+              columns: {
+                readonly actorId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly fromStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly note: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly ticketId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly toStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SupportTicketEvent_actorId_idx_a58f6b4b';
+                  readonly prefix: 'SupportTicketEvent_actorId_idx';
+                  readonly columns: readonly ['actorId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicketEvent_ticketId_createdAt_idx_bc482a25';
+                  readonly prefix: 'SupportTicketEvent_ticketId_createdAt_idx';
+                  readonly columns: readonly ['ticketId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicketEvent_ticketId_idx_2fe526c3';
+                  readonly prefix: 'SupportTicketEvent_ticketId_idx';
+                  readonly columns: readonly ['ticketId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportTicketEvent';
+                    readonly columns: readonly ['ticketId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportTicket';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportTicketEvent';
+                    readonly columns: readonly ['actorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly SupportWarranty: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly customerId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly endDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly itemName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly machineId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly notes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly orderId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly productId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly serialNumber: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 80 };
+                  readonly many: false;
+                };
+                readonly startDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'active'>;
+                  };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly voidReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly voidedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly voidedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly warrantyMonths: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SupportWarranty_createdById_idx_8bf640ed';
+                  readonly prefix: 'SupportWarranty_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportWarranty_customerId_idx_b2a8a46c';
+                  readonly prefix: 'SupportWarranty_customerId_idx';
+                  readonly columns: readonly ['customerId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportWarranty_customerId_status_idx_2986b558';
+                  readonly prefix: 'SupportWarranty_customerId_status_idx';
+                  readonly columns: readonly ['customerId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportWarranty_endDate_status_idx_bd1d714b';
+                  readonly prefix: 'SupportWarranty_endDate_status_idx';
+                  readonly columns: readonly ['endDate', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportWarranty_machineId_idx_285fc70b';
+                  readonly prefix: 'SupportWarranty_machineId_idx';
+                  readonly columns: readonly ['machineId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportWarranty_orderId_idx_d284871b';
+                  readonly prefix: 'SupportWarranty_orderId_idx';
+                  readonly columns: readonly ['orderId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportWarranty_productId_idx_5858600a';
+                  readonly prefix: 'SupportWarranty_productId_idx';
+                  readonly columns: readonly ['productId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportWarranty_voidedById_idx_f2001ee2';
+                  readonly prefix: 'SupportWarranty_voidedById_idx';
+                  readonly columns: readonly ['voidedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'support_warranty_active_serial_a69dac35';
+                  readonly prefix: 'support_warranty_active_serial';
+                  readonly columns: readonly ['serialNumber'];
+                  readonly where: 'status = \'active\' AND "serialNumber" IS NOT NULL';
+                  readonly unique: true;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportWarranty';
+                    readonly columns: readonly ['customerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Customer';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportWarranty';
+                    readonly columns: readonly ['machineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PosInstallation';
+                    readonly columns: readonly ['machineId'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportWarranty';
+                    readonly columns: readonly ['productId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Product';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportWarranty';
+                    readonly columns: readonly ['orderId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SalesOrder';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportWarranty';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportWarranty';
+                    readonly columns: readonly ['voidedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly User: {
               columns: {
                 readonly approved: {
@@ -6354,6 +7575,51 @@ type ContractBase = Omit<
                 'cancelled',
               ];
             };
+            readonly SupportInstallationStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['scheduled', 'in_progress', 'completed', 'cancelled'];
+            };
+            readonly SupportTicketCategory: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'pos_software',
+                'hardware_fault',
+                'license_sync',
+                'installation_setup',
+                'billing_account',
+                'other',
+              ];
+            };
+            readonly SupportTicketEventKind: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'created',
+                'status_changed',
+                'assigned',
+                'priority_changed',
+                'note',
+                'installation_linked',
+                'warranty_linked',
+              ];
+            };
+            readonly SupportTicketPriority: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['low', 'normal', 'high', 'urgent'];
+            };
+            readonly SupportTicketStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'open',
+                'in_progress',
+                'waiting_customer',
+                'resolved',
+                'closed',
+              ];
+            };
+            readonly SupportWarrantyStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['active', 'void'];
+            };
           };
         };
       };
@@ -6503,6 +7769,22 @@ type ContractBase = Omit<
     readonly SignInAttempt: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'SignInAttempt';
+    };
+    readonly SupportInstallationJob: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SupportInstallationJob';
+    };
+    readonly SupportTicket: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SupportTicket';
+    };
+    readonly SupportTicketEvent: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SupportTicketEvent';
+    };
+    readonly SupportWarranty: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SupportWarranty';
     };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly UserRole: { readonly namespace: 'public' & NamespaceId; readonly model: 'UserRole' };
@@ -6666,6 +7948,39 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'PosLicense';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['customerId'];
+                };
+              };
+              readonly supportInstallations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportInstallationJob';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['customerId'];
+                };
+              };
+              readonly supportTickets: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportTicket';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['customerId'];
+                };
+              };
+              readonly supportWarranties: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportWarranty';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -8766,6 +10081,39 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['machineId'];
                 };
               };
+              readonly supportInstallations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportInstallationJob';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+              readonly supportTickets: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportTicket';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+              readonly supportWarranties: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportWarranty';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'PosInstallation';
@@ -10573,6 +11921,703 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly SupportInstallationJob: {
+            readonly fields: {
+              readonly assignedToId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly cancelReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cancelledAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly cancelledById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly completedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly completedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly contactName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly contactPhone: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly customerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly handoverNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly machineId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly notes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly orderId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly scheduledDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly siteAddress: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly startedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly assignedTo: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['assignedToId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly cancelledBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['cancelledById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly completedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['completedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly createdBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly customer: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Customer';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['customerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly installation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosInstallation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+              readonly order: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SalesOrder';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['orderId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly tickets: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportTicket';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['installationJobId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SupportInstallationJob';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly assignedToId: { readonly column: 'assignedToId' };
+                readonly cancelReason: { readonly column: 'cancelReason' };
+                readonly cancelledAt: { readonly column: 'cancelledAt' };
+                readonly cancelledById: { readonly column: 'cancelledById' };
+                readonly completedAt: { readonly column: 'completedAt' };
+                readonly completedById: { readonly column: 'completedById' };
+                readonly contactName: { readonly column: 'contactName' };
+                readonly contactPhone: { readonly column: 'contactPhone' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly customerId: { readonly column: 'customerId' };
+                readonly handoverNote: { readonly column: 'handoverNote' };
+                readonly id: { readonly column: 'id' };
+                readonly machineId: { readonly column: 'machineId' };
+                readonly notes: { readonly column: 'notes' };
+                readonly orderId: { readonly column: 'orderId' };
+                readonly scheduledDate: { readonly column: 'scheduledDate' };
+                readonly siteAddress: { readonly column: 'siteAddress' };
+                readonly startedAt: { readonly column: 'startedAt' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly SupportTicket: {
+            readonly fields: {
+              readonly assignedToId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly category: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly closedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly customerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly description: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly installationJobId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly machineId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly priority: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly resolutionNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly resolvedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly slaDueAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly subject: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly warrantyId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly assignedTo: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['assignedToId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly createdBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly customer: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Customer';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['customerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly events: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportTicketEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['ticketId'];
+                };
+              };
+              readonly installation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosInstallation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+              readonly installationJob: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportInstallationJob';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['installationJobId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly warranty: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportWarranty';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['warrantyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SupportTicket';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly assignedToId: { readonly column: 'assignedToId' };
+                readonly category: { readonly column: 'category' };
+                readonly closedAt: { readonly column: 'closedAt' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly customerId: { readonly column: 'customerId' };
+                readonly description: { readonly column: 'description' };
+                readonly id: { readonly column: 'id' };
+                readonly installationJobId: { readonly column: 'installationJobId' };
+                readonly machineId: { readonly column: 'machineId' };
+                readonly priority: { readonly column: 'priority' };
+                readonly resolutionNote: { readonly column: 'resolutionNote' };
+                readonly resolvedAt: { readonly column: 'resolvedAt' };
+                readonly slaDueAt: { readonly column: 'slaDueAt' };
+                readonly status: { readonly column: 'status' };
+                readonly subject: { readonly column: 'subject' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly version: { readonly column: 'version' };
+                readonly warrantyId: { readonly column: 'warrantyId' };
+              };
+            };
+          };
+          readonly SupportTicketEvent: {
+            readonly fields: {
+              readonly actorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly fromStatus: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly note: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly ticketId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly toStatus: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly actor: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['actorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly ticket: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportTicket';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['ticketId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SupportTicketEvent';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly actorId: { readonly column: 'actorId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly fromStatus: { readonly column: 'fromStatus' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly note: { readonly column: 'note' };
+                readonly ticketId: { readonly column: 'ticketId' };
+                readonly toStatus: { readonly column: 'toStatus' };
+              };
+            };
+          };
+          readonly SupportWarranty: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly customerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly endDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly itemName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly machineId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly notes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly orderId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly productId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly serialNumber: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 80 };
+                };
+              };
+              readonly startDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly voidReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly voidedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly voidedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly warrantyMonths: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly createdBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly customer: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Customer';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['customerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly installation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PosInstallation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['machineId'];
+                  readonly targetFields: readonly ['machineId'];
+                };
+              };
+              readonly order: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SalesOrder';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['orderId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly product: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Product';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['productId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly tickets: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportTicket';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['warrantyId'];
+                };
+              };
+              readonly voidedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['voidedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SupportWarranty';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly customerId: { readonly column: 'customerId' };
+                readonly endDate: { readonly column: 'endDate' };
+                readonly id: { readonly column: 'id' };
+                readonly itemName: { readonly column: 'itemName' };
+                readonly machineId: { readonly column: 'machineId' };
+                readonly notes: { readonly column: 'notes' };
+                readonly orderId: { readonly column: 'orderId' };
+                readonly productId: { readonly column: 'productId' };
+                readonly serialNumber: { readonly column: 'serialNumber' };
+                readonly startDate: { readonly column: 'startDate' };
+                readonly status: { readonly column: 'status' };
+                readonly version: { readonly column: 'version' };
+                readonly voidReason: { readonly column: 'voidReason' };
+                readonly voidedAt: { readonly column: 'voidedAt' };
+                readonly voidedById: { readonly column: 'voidedById' };
+                readonly warrantyMonths: { readonly column: 'warrantyMonths' };
+              };
+            };
+          };
           readonly User: {
             readonly fields: {
               readonly approved: {
@@ -10864,6 +12909,64 @@ type ContractBase = Omit<
               { readonly name: 'cancelled'; readonly value: 'cancelled' },
             ];
           };
+          readonly SupportInstallationStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'scheduled'; readonly value: 'scheduled' },
+              { readonly name: 'in_progress'; readonly value: 'in_progress' },
+              { readonly name: 'completed'; readonly value: 'completed' },
+              { readonly name: 'cancelled'; readonly value: 'cancelled' },
+            ];
+          };
+          readonly SupportTicketCategory: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'pos_software'; readonly value: 'pos_software' },
+              { readonly name: 'hardware_fault'; readonly value: 'hardware_fault' },
+              { readonly name: 'license_sync'; readonly value: 'license_sync' },
+              { readonly name: 'installation_setup'; readonly value: 'installation_setup' },
+              { readonly name: 'billing_account'; readonly value: 'billing_account' },
+              { readonly name: 'other'; readonly value: 'other' },
+            ];
+          };
+          readonly SupportTicketEventKind: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'created'; readonly value: 'created' },
+              { readonly name: 'status_changed'; readonly value: 'status_changed' },
+              { readonly name: 'assigned'; readonly value: 'assigned' },
+              { readonly name: 'priority_changed'; readonly value: 'priority_changed' },
+              { readonly name: 'note'; readonly value: 'note' },
+              { readonly name: 'installation_linked'; readonly value: 'installation_linked' },
+              { readonly name: 'warranty_linked'; readonly value: 'warranty_linked' },
+            ];
+          };
+          readonly SupportTicketPriority: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'low'; readonly value: 'low' },
+              { readonly name: 'normal'; readonly value: 'normal' },
+              { readonly name: 'high'; readonly value: 'high' },
+              { readonly name: 'urgent'; readonly value: 'urgent' },
+            ];
+          };
+          readonly SupportTicketStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'open'; readonly value: 'open' },
+              { readonly name: 'in_progress'; readonly value: 'in_progress' },
+              { readonly name: 'waiting_customer'; readonly value: 'waiting_customer' },
+              { readonly name: 'resolved'; readonly value: 'resolved' },
+              { readonly name: 'closed'; readonly value: 'closed' },
+            ];
+          };
+          readonly SupportWarrantyStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'active'; readonly value: 'active' },
+              { readonly name: 'void'; readonly value: 'void' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly CustomerStatus: readonly [
@@ -10978,6 +13081,46 @@ type ContractBase = Omit<
             { readonly name: 'rejected'; readonly value: 'rejected' },
             { readonly name: 'expired'; readonly value: 'expired' },
             { readonly name: 'cancelled'; readonly value: 'cancelled' },
+          ];
+          readonly SupportInstallationStatus: readonly [
+            { readonly name: 'scheduled'; readonly value: 'scheduled' },
+            { readonly name: 'in_progress'; readonly value: 'in_progress' },
+            { readonly name: 'completed'; readonly value: 'completed' },
+            { readonly name: 'cancelled'; readonly value: 'cancelled' },
+          ];
+          readonly SupportTicketCategory: readonly [
+            { readonly name: 'pos_software'; readonly value: 'pos_software' },
+            { readonly name: 'hardware_fault'; readonly value: 'hardware_fault' },
+            { readonly name: 'license_sync'; readonly value: 'license_sync' },
+            { readonly name: 'installation_setup'; readonly value: 'installation_setup' },
+            { readonly name: 'billing_account'; readonly value: 'billing_account' },
+            { readonly name: 'other'; readonly value: 'other' },
+          ];
+          readonly SupportTicketEventKind: readonly [
+            { readonly name: 'created'; readonly value: 'created' },
+            { readonly name: 'status_changed'; readonly value: 'status_changed' },
+            { readonly name: 'assigned'; readonly value: 'assigned' },
+            { readonly name: 'priority_changed'; readonly value: 'priority_changed' },
+            { readonly name: 'note'; readonly value: 'note' },
+            { readonly name: 'installation_linked'; readonly value: 'installation_linked' },
+            { readonly name: 'warranty_linked'; readonly value: 'warranty_linked' },
+          ];
+          readonly SupportTicketPriority: readonly [
+            { readonly name: 'low'; readonly value: 'low' },
+            { readonly name: 'normal'; readonly value: 'normal' },
+            { readonly name: 'high'; readonly value: 'high' },
+            { readonly name: 'urgent'; readonly value: 'urgent' },
+          ];
+          readonly SupportTicketStatus: readonly [
+            { readonly name: 'open'; readonly value: 'open' },
+            { readonly name: 'in_progress'; readonly value: 'in_progress' },
+            { readonly name: 'waiting_customer'; readonly value: 'waiting_customer' },
+            { readonly name: 'resolved'; readonly value: 'resolved' },
+            { readonly name: 'closed'; readonly value: 'closed' },
+          ];
+          readonly SupportWarrantyStatus: readonly [
+            { readonly name: 'active'; readonly value: 'active' },
+            { readonly name: 'void'; readonly value: 'void' },
           ];
         };
       };

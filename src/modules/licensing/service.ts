@@ -2,6 +2,7 @@ import 'server-only';
 import { InputError } from '@/modules/identity/policy';
 import { audit, authorize, type Tx } from '@/modules/identity/store';
 import { db } from '@/prisma/db';
+import { deviceSupportSummary } from '@/modules/support/service';
 import {
   addDaysUtc,
   clampPositiveInt,
@@ -489,6 +490,7 @@ export async function getDeviceDetail(
 
   return db.transaction(async (tx) => {
     const actor = await authorize(tx, token, 'licensing.read');
+    const canSupport = actor.permissions.includes('support.read');
     const now = new Date();
 
     const rows = await queryDeviceRows(tx, cleanId);
@@ -707,6 +709,7 @@ export async function getDeviceDetail(
       commands,
       logs,
       audit: auditLogs,
+      support: canSupport ? await deviceSupportSummary(tx, cleanId) : null,
     };
   });
 }

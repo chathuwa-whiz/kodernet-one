@@ -1,0 +1,2826 @@
+[
+  {
+    "id": "table.SupportInstallationJob",
+    "label": "Create table \"SupportInstallationJob\"",
+    "summary": "Creates table \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SupportInstallationJob\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SupportInstallationJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SupportInstallationJob\"",
+        "sql": "CREATE TABLE \"public\".\"SupportInstallationJob\" (\n  \"assignedToId\" int4,\n  \"cancelReason\" text,\n  \"cancelledAt\" timestamptz(3),\n  \"cancelledById\" int4,\n  \"completedAt\" timestamptz(3),\n  \"completedById\" int4,\n  \"contactName\" text NOT NULL,\n  \"contactPhone\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" int4 NOT NULL,\n  \"customerId\" int4 NOT NULL,\n  \"handoverNote\" text,\n  \"id\" SERIAL NOT NULL,\n  \"machineId\" text,\n  \"notes\" text,\n  \"orderId\" int4,\n  \"scheduledDate\" date NOT NULL,\n  \"siteAddress\" text NOT NULL,\n  \"startedAt\" timestamptz(3),\n  \"status\" text DEFAULT 'scheduled' NOT NULL,\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SupportInstallationJob_status_check_ec511b8b\" CHECK (\"status\" IN ('scheduled', 'in_progress', 'completed', 'cancelled')),\n  CONSTRAINT \"support_install_cancelled_fefe30aa\" CHECK (status <> 'cancelled' OR (\"cancelledAt\" IS NOT NULL AND \"cancelledById\" IS NOT NULL AND \"cancelReason\" IS NOT NULL)),\n  CONSTRAINT \"support_install_completed_41e9b8d0\" CHECK (status <> 'completed' OR (\"machineId\" IS NOT NULL AND \"completedAt\" IS NOT NULL AND \"completedById\" IS NOT NULL AND \"handoverNote\" IS NOT NULL))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SupportInstallationJob\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SupportInstallationJob\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SupportTicket",
+    "label": "Create table \"SupportTicket\"",
+    "summary": "Creates table \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SupportTicket\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SupportTicket\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SupportTicket\"",
+        "sql": "CREATE TABLE \"public\".\"SupportTicket\" (\n  \"assignedToId\" int4,\n  \"category\" text NOT NULL,\n  \"closedAt\" timestamptz(3),\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" int4 NOT NULL,\n  \"customerId\" int4 NOT NULL,\n  \"description\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"installationJobId\" int4,\n  \"machineId\" text,\n  \"priority\" text DEFAULT 'normal' NOT NULL,\n  \"resolutionNote\" text,\n  \"resolvedAt\" timestamptz(3),\n  \"slaDueAt\" timestamptz(3) NOT NULL,\n  \"status\" text DEFAULT 'open' NOT NULL,\n  \"subject\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  \"warrantyId\" int4,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SupportTicket_category_check_87fb6647\" CHECK (\"category\" IN ('pos_software', 'hardware_fault', 'license_sync', 'installation_setup', 'billing_account', 'other')),\n  CONSTRAINT \"SupportTicket_priority_check_f8340615\" CHECK (\"priority\" IN ('low', 'normal', 'high', 'urgent')),\n  CONSTRAINT \"SupportTicket_status_check_8e008169\" CHECK (\"status\" IN ('open', 'in_progress', 'waiting_customer', 'resolved', 'closed')),\n  CONSTRAINT \"support_ticket_closed_49cc92f5\" CHECK (status <> 'closed' OR \"closedAt\" IS NOT NULL),\n  CONSTRAINT \"support_ticket_resolved_e978053d\" CHECK (status NOT IN ('resolved', 'closed') OR (\"resolvedAt\" IS NOT NULL AND \"resolutionNote\" IS NOT NULL))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SupportTicket\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SupportTicket\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SupportTicketEvent",
+    "label": "Create table \"SupportTicketEvent\"",
+    "summary": "Creates table \"SupportTicketEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SupportTicketEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SupportTicketEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicketEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SupportTicketEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SupportTicketEvent\"",
+        "sql": "CREATE TABLE \"public\".\"SupportTicketEvent\" (\n  \"actorId\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"fromStatus\" text,\n  \"id\" SERIAL NOT NULL,\n  \"kind\" text NOT NULL,\n  \"note\" text NOT NULL,\n  \"ticketId\" int4 NOT NULL,\n  \"toStatus\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SupportTicketEvent_fromStatus_check_d4cdc10d\" CHECK (\"fromStatus\" IN ('open', 'in_progress', 'waiting_customer', 'resolved', 'closed')),\n  CONSTRAINT \"SupportTicketEvent_kind_check_0e3c9e28\" CHECK (\"kind\" IN ('created', 'status_changed', 'assigned', 'priority_changed', 'note', 'installation_linked', 'warranty_linked')),\n  CONSTRAINT \"SupportTicketEvent_toStatus_check_ea700bfb\" CHECK (\"toStatus\" IN ('open', 'in_progress', 'waiting_customer', 'resolved', 'closed'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SupportTicketEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicketEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SupportTicketEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SupportWarranty",
+    "label": "Create table \"SupportWarranty\"",
+    "summary": "Creates table \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SupportWarranty\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SupportWarranty\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SupportWarranty\"",
+        "sql": "CREATE TABLE \"public\".\"SupportWarranty\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" int4 NOT NULL,\n  \"customerId\" int4 NOT NULL,\n  \"endDate\" date NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"itemName\" text NOT NULL,\n  \"machineId\" text,\n  \"notes\" text,\n  \"orderId\" int4,\n  \"productId\" int4,\n  \"serialNumber\" character varying(80),\n  \"startDate\" date NOT NULL,\n  \"status\" text DEFAULT 'active' NOT NULL,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  \"voidReason\" text,\n  \"voidedAt\" timestamptz(3),\n  \"voidedById\" int4,\n  \"warrantyMonths\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SupportWarranty_status_check_f8daa8db\" CHECK (\"status\" IN ('active', 'void')),\n  CONSTRAINT \"support_warranty_terms_0783aa3d\" CHECK (\"endDate\" >= \"startDate\" AND \"warrantyMonths\" >= 1 AND \"warrantyMonths\" <= 120),\n  CONSTRAINT \"support_warranty_void_756a175b\" CHECK (status <> 'void' OR (\"voidedById\" IS NOT NULL AND \"voidedAt\" IS NOT NULL AND \"voidReason\" IS NOT NULL))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SupportWarranty\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SupportWarranty\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.SupportInstallationJob.SupportInstallationJob_assignedToId_idx_45a131c2",
+    "label": "Create index \"SupportInstallationJob_assignedToId_idx_45a131c2\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportInstallationJob_assignedToId_idx_45a131c2",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportInstallationJob_assignedToId_idx_45a131c2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_assignedToId_idx_45a131c2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportInstallationJob_assignedToId_idx_45a131c2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportInstallationJob_assignedToId_idx_45a131c2\"",
+        "sql": "CREATE INDEX \"SupportInstallationJob_assignedToId_idx_45a131c2\" ON \"public\".\"SupportInstallationJob\" (\"assignedToId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportInstallationJob_assignedToId_idx_45a131c2\" exists on \"SupportInstallationJob\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_assignedToId_idx_45a131c2\"",
+          "i",
+          "I",
+          "\"public\".\"SupportInstallationJob\"",
+          "btree",
+          "[\"assignedToId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportInstallationJob.SupportInstallationJob_assignedToId_status_idx_06a25d86",
+    "label": "Create index \"SupportInstallationJob_assignedToId_status_idx_06a25d86\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportInstallationJob_assignedToId_status_idx_06a25d86",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportInstallationJob_assignedToId_status_idx_06a25d86\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_assignedToId_status_idx_06a25d86\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportInstallationJob_assignedToId_status_idx_06a25d86\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportInstallationJob_assignedToId_status_idx_06a25d86\"",
+        "sql": "CREATE INDEX \"SupportInstallationJob_assignedToId_status_idx_06a25d86\" ON \"public\".\"SupportInstallationJob\" (\"assignedToId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportInstallationJob_assignedToId_status_idx_06a25d86\" exists on \"SupportInstallationJob\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_assignedToId_status_idx_06a25d86\"",
+          "i",
+          "I",
+          "\"public\".\"SupportInstallationJob\"",
+          "btree",
+          "[\"assignedToId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportInstallationJob.SupportInstallationJob_cancelledById_idx_03ce7bea",
+    "label": "Create index \"SupportInstallationJob_cancelledById_idx_03ce7bea\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportInstallationJob_cancelledById_idx_03ce7bea",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportInstallationJob_cancelledById_idx_03ce7bea\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_cancelledById_idx_03ce7bea\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportInstallationJob_cancelledById_idx_03ce7bea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportInstallationJob_cancelledById_idx_03ce7bea\"",
+        "sql": "CREATE INDEX \"SupportInstallationJob_cancelledById_idx_03ce7bea\" ON \"public\".\"SupportInstallationJob\" (\"cancelledById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportInstallationJob_cancelledById_idx_03ce7bea\" exists on \"SupportInstallationJob\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_cancelledById_idx_03ce7bea\"",
+          "i",
+          "I",
+          "\"public\".\"SupportInstallationJob\"",
+          "btree",
+          "[\"cancelledById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportInstallationJob.SupportInstallationJob_completedById_idx_47fde12d",
+    "label": "Create index \"SupportInstallationJob_completedById_idx_47fde12d\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportInstallationJob_completedById_idx_47fde12d",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportInstallationJob_completedById_idx_47fde12d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_completedById_idx_47fde12d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportInstallationJob_completedById_idx_47fde12d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportInstallationJob_completedById_idx_47fde12d\"",
+        "sql": "CREATE INDEX \"SupportInstallationJob_completedById_idx_47fde12d\" ON \"public\".\"SupportInstallationJob\" (\"completedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportInstallationJob_completedById_idx_47fde12d\" exists on \"SupportInstallationJob\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_completedById_idx_47fde12d\"",
+          "i",
+          "I",
+          "\"public\".\"SupportInstallationJob\"",
+          "btree",
+          "[\"completedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportInstallationJob.SupportInstallationJob_createdById_idx_8bf640ed",
+    "label": "Create index \"SupportInstallationJob_createdById_idx_8bf640ed\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportInstallationJob_createdById_idx_8bf640ed",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportInstallationJob_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportInstallationJob_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportInstallationJob_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"SupportInstallationJob_createdById_idx_8bf640ed\" ON \"public\".\"SupportInstallationJob\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportInstallationJob_createdById_idx_8bf640ed\" exists on \"SupportInstallationJob\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"SupportInstallationJob\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportInstallationJob.SupportInstallationJob_customerId_createdAt_idx_f10a1fb1",
+    "label": "Create index \"SupportInstallationJob_customerId_createdAt_idx_f10a1fb1\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportInstallationJob_customerId_createdAt_idx_f10a1fb1",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportInstallationJob_customerId_createdAt_idx_f10a1fb1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_customerId_createdAt_idx_f10a1fb1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportInstallationJob_customerId_createdAt_idx_f10a1fb1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportInstallationJob_customerId_createdAt_idx_f10a1fb1\"",
+        "sql": "CREATE INDEX \"SupportInstallationJob_customerId_createdAt_idx_f10a1fb1\" ON \"public\".\"SupportInstallationJob\" (\"customerId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportInstallationJob_customerId_createdAt_idx_f10a1fb1\" exists on \"SupportInstallationJob\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_customerId_createdAt_idx_f10a1fb1\"",
+          "i",
+          "I",
+          "\"public\".\"SupportInstallationJob\"",
+          "btree",
+          "[\"customerId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportInstallationJob.SupportInstallationJob_customerId_idx_b2a8a46c",
+    "label": "Create index \"SupportInstallationJob_customerId_idx_b2a8a46c\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportInstallationJob_customerId_idx_b2a8a46c",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportInstallationJob_customerId_idx_b2a8a46c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_customerId_idx_b2a8a46c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportInstallationJob_customerId_idx_b2a8a46c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportInstallationJob_customerId_idx_b2a8a46c\"",
+        "sql": "CREATE INDEX \"SupportInstallationJob_customerId_idx_b2a8a46c\" ON \"public\".\"SupportInstallationJob\" (\"customerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportInstallationJob_customerId_idx_b2a8a46c\" exists on \"SupportInstallationJob\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_customerId_idx_b2a8a46c\"",
+          "i",
+          "I",
+          "\"public\".\"SupportInstallationJob\"",
+          "btree",
+          "[\"customerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportInstallationJob.SupportInstallationJob_machineId_idx_285fc70b",
+    "label": "Create index \"SupportInstallationJob_machineId_idx_285fc70b\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportInstallationJob_machineId_idx_285fc70b",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportInstallationJob_machineId_idx_285fc70b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_machineId_idx_285fc70b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportInstallationJob_machineId_idx_285fc70b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportInstallationJob_machineId_idx_285fc70b\"",
+        "sql": "CREATE INDEX \"SupportInstallationJob_machineId_idx_285fc70b\" ON \"public\".\"SupportInstallationJob\" (\"machineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportInstallationJob_machineId_idx_285fc70b\" exists on \"SupportInstallationJob\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_machineId_idx_285fc70b\"",
+          "i",
+          "I",
+          "\"public\".\"SupportInstallationJob\"",
+          "btree",
+          "[\"machineId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportInstallationJob.SupportInstallationJob_orderId_idx_d284871b",
+    "label": "Create index \"SupportInstallationJob_orderId_idx_d284871b\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportInstallationJob_orderId_idx_d284871b",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportInstallationJob_orderId_idx_d284871b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_orderId_idx_d284871b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportInstallationJob_orderId_idx_d284871b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportInstallationJob_orderId_idx_d284871b\"",
+        "sql": "CREATE INDEX \"SupportInstallationJob_orderId_idx_d284871b\" ON \"public\".\"SupportInstallationJob\" (\"orderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportInstallationJob_orderId_idx_d284871b\" exists on \"SupportInstallationJob\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_orderId_idx_d284871b\"",
+          "i",
+          "I",
+          "\"public\".\"SupportInstallationJob\"",
+          "btree",
+          "[\"orderId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportInstallationJob.SupportInstallationJob_status_scheduledDate_idx_b684f30b",
+    "label": "Create index \"SupportInstallationJob_status_scheduledDate_idx_b684f30b\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportInstallationJob_status_scheduledDate_idx_b684f30b",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportInstallationJob_status_scheduledDate_idx_b684f30b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_status_scheduledDate_idx_b684f30b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportInstallationJob_status_scheduledDate_idx_b684f30b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportInstallationJob_status_scheduledDate_idx_b684f30b\"",
+        "sql": "CREATE INDEX \"SupportInstallationJob_status_scheduledDate_idx_b684f30b\" ON \"public\".\"SupportInstallationJob\" (\"status\", \"scheduledDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportInstallationJob_status_scheduledDate_idx_b684f30b\" exists on \"SupportInstallationJob\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportInstallationJob_status_scheduledDate_idx_b684f30b\"",
+          "i",
+          "I",
+          "\"public\".\"SupportInstallationJob\"",
+          "btree",
+          "[\"status\",\"scheduledDate\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportTicket.SupportTicket_assignedToId_idx_45a131c2",
+    "label": "Create index \"SupportTicket_assignedToId_idx_45a131c2\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportTicket_assignedToId_idx_45a131c2",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportTicket_assignedToId_idx_45a131c2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_assignedToId_idx_45a131c2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportTicket_assignedToId_idx_45a131c2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportTicket_assignedToId_idx_45a131c2\"",
+        "sql": "CREATE INDEX \"SupportTicket_assignedToId_idx_45a131c2\" ON \"public\".\"SupportTicket\" (\"assignedToId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportTicket_assignedToId_idx_45a131c2\" exists on \"SupportTicket\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_assignedToId_idx_45a131c2\"",
+          "i",
+          "I",
+          "\"public\".\"SupportTicket\"",
+          "btree",
+          "[\"assignedToId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportTicket.SupportTicket_assignedToId_status_idx_06a25d86",
+    "label": "Create index \"SupportTicket_assignedToId_status_idx_06a25d86\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportTicket_assignedToId_status_idx_06a25d86",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportTicket_assignedToId_status_idx_06a25d86\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_assignedToId_status_idx_06a25d86\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportTicket_assignedToId_status_idx_06a25d86\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportTicket_assignedToId_status_idx_06a25d86\"",
+        "sql": "CREATE INDEX \"SupportTicket_assignedToId_status_idx_06a25d86\" ON \"public\".\"SupportTicket\" (\"assignedToId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportTicket_assignedToId_status_idx_06a25d86\" exists on \"SupportTicket\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_assignedToId_status_idx_06a25d86\"",
+          "i",
+          "I",
+          "\"public\".\"SupportTicket\"",
+          "btree",
+          "[\"assignedToId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportTicket.SupportTicket_createdById_idx_8bf640ed",
+    "label": "Create index \"SupportTicket_createdById_idx_8bf640ed\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportTicket_createdById_idx_8bf640ed",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportTicket_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportTicket_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportTicket_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"SupportTicket_createdById_idx_8bf640ed\" ON \"public\".\"SupportTicket\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportTicket_createdById_idx_8bf640ed\" exists on \"SupportTicket\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"SupportTicket\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportTicket.SupportTicket_customerId_createdAt_idx_f10a1fb1",
+    "label": "Create index \"SupportTicket_customerId_createdAt_idx_f10a1fb1\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportTicket_customerId_createdAt_idx_f10a1fb1",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportTicket_customerId_createdAt_idx_f10a1fb1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_customerId_createdAt_idx_f10a1fb1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportTicket_customerId_createdAt_idx_f10a1fb1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportTicket_customerId_createdAt_idx_f10a1fb1\"",
+        "sql": "CREATE INDEX \"SupportTicket_customerId_createdAt_idx_f10a1fb1\" ON \"public\".\"SupportTicket\" (\"customerId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportTicket_customerId_createdAt_idx_f10a1fb1\" exists on \"SupportTicket\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_customerId_createdAt_idx_f10a1fb1\"",
+          "i",
+          "I",
+          "\"public\".\"SupportTicket\"",
+          "btree",
+          "[\"customerId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportTicket.SupportTicket_customerId_idx_b2a8a46c",
+    "label": "Create index \"SupportTicket_customerId_idx_b2a8a46c\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportTicket_customerId_idx_b2a8a46c",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportTicket_customerId_idx_b2a8a46c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_customerId_idx_b2a8a46c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportTicket_customerId_idx_b2a8a46c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportTicket_customerId_idx_b2a8a46c\"",
+        "sql": "CREATE INDEX \"SupportTicket_customerId_idx_b2a8a46c\" ON \"public\".\"SupportTicket\" (\"customerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportTicket_customerId_idx_b2a8a46c\" exists on \"SupportTicket\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_customerId_idx_b2a8a46c\"",
+          "i",
+          "I",
+          "\"public\".\"SupportTicket\"",
+          "btree",
+          "[\"customerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportTicket.SupportTicket_installationJobId_idx_6a238caf",
+    "label": "Create index \"SupportTicket_installationJobId_idx_6a238caf\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportTicket_installationJobId_idx_6a238caf",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportTicket_installationJobId_idx_6a238caf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_installationJobId_idx_6a238caf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportTicket_installationJobId_idx_6a238caf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportTicket_installationJobId_idx_6a238caf\"",
+        "sql": "CREATE INDEX \"SupportTicket_installationJobId_idx_6a238caf\" ON \"public\".\"SupportTicket\" (\"installationJobId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportTicket_installationJobId_idx_6a238caf\" exists on \"SupportTicket\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_installationJobId_idx_6a238caf\"",
+          "i",
+          "I",
+          "\"public\".\"SupportTicket\"",
+          "btree",
+          "[\"installationJobId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportTicket.SupportTicket_machineId_idx_285fc70b",
+    "label": "Create index \"SupportTicket_machineId_idx_285fc70b\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportTicket_machineId_idx_285fc70b",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportTicket_machineId_idx_285fc70b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_machineId_idx_285fc70b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportTicket_machineId_idx_285fc70b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportTicket_machineId_idx_285fc70b\"",
+        "sql": "CREATE INDEX \"SupportTicket_machineId_idx_285fc70b\" ON \"public\".\"SupportTicket\" (\"machineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportTicket_machineId_idx_285fc70b\" exists on \"SupportTicket\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_machineId_idx_285fc70b\"",
+          "i",
+          "I",
+          "\"public\".\"SupportTicket\"",
+          "btree",
+          "[\"machineId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportTicket.SupportTicket_machineId_status_idx_5a57f76b",
+    "label": "Create index \"SupportTicket_machineId_status_idx_5a57f76b\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportTicket_machineId_status_idx_5a57f76b",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportTicket_machineId_status_idx_5a57f76b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_machineId_status_idx_5a57f76b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportTicket_machineId_status_idx_5a57f76b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportTicket_machineId_status_idx_5a57f76b\"",
+        "sql": "CREATE INDEX \"SupportTicket_machineId_status_idx_5a57f76b\" ON \"public\".\"SupportTicket\" (\"machineId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportTicket_machineId_status_idx_5a57f76b\" exists on \"SupportTicket\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_machineId_status_idx_5a57f76b\"",
+          "i",
+          "I",
+          "\"public\".\"SupportTicket\"",
+          "btree",
+          "[\"machineId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportTicket.SupportTicket_status_slaDueAt_idx_e9ec80d1",
+    "label": "Create index \"SupportTicket_status_slaDueAt_idx_e9ec80d1\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportTicket_status_slaDueAt_idx_e9ec80d1",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportTicket_status_slaDueAt_idx_e9ec80d1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_status_slaDueAt_idx_e9ec80d1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportTicket_status_slaDueAt_idx_e9ec80d1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportTicket_status_slaDueAt_idx_e9ec80d1\"",
+        "sql": "CREATE INDEX \"SupportTicket_status_slaDueAt_idx_e9ec80d1\" ON \"public\".\"SupportTicket\" (\"status\", \"slaDueAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportTicket_status_slaDueAt_idx_e9ec80d1\" exists on \"SupportTicket\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_status_slaDueAt_idx_e9ec80d1\"",
+          "i",
+          "I",
+          "\"public\".\"SupportTicket\"",
+          "btree",
+          "[\"status\",\"slaDueAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportTicket.SupportTicket_warrantyId_idx_a02c4d25",
+    "label": "Create index \"SupportTicket_warrantyId_idx_a02c4d25\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportTicket_warrantyId_idx_a02c4d25",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportTicket_warrantyId_idx_a02c4d25\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_warrantyId_idx_a02c4d25\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportTicket_warrantyId_idx_a02c4d25\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportTicket_warrantyId_idx_a02c4d25\"",
+        "sql": "CREATE INDEX \"SupportTicket_warrantyId_idx_a02c4d25\" ON \"public\".\"SupportTicket\" (\"warrantyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportTicket_warrantyId_idx_a02c4d25\" exists on \"SupportTicket\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicket_warrantyId_idx_a02c4d25\"",
+          "i",
+          "I",
+          "\"public\".\"SupportTicket\"",
+          "btree",
+          "[\"warrantyId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportTicketEvent.SupportTicketEvent_actorId_idx_a58f6b4b",
+    "label": "Create index \"SupportTicketEvent_actorId_idx_a58f6b4b\" on \"SupportTicketEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportTicketEvent_actorId_idx_a58f6b4b",
+        "table": "SupportTicketEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportTicketEvent_actorId_idx_a58f6b4b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicketEvent_actorId_idx_a58f6b4b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportTicketEvent_actorId_idx_a58f6b4b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportTicketEvent_actorId_idx_a58f6b4b\"",
+        "sql": "CREATE INDEX \"SupportTicketEvent_actorId_idx_a58f6b4b\" ON \"public\".\"SupportTicketEvent\" (\"actorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportTicketEvent_actorId_idx_a58f6b4b\" exists on \"SupportTicketEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicketEvent_actorId_idx_a58f6b4b\"",
+          "i",
+          "I",
+          "\"public\".\"SupportTicketEvent\"",
+          "btree",
+          "[\"actorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportTicketEvent.SupportTicketEvent_ticketId_createdAt_idx_bc482a25",
+    "label": "Create index \"SupportTicketEvent_ticketId_createdAt_idx_bc482a25\" on \"SupportTicketEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportTicketEvent_ticketId_createdAt_idx_bc482a25",
+        "table": "SupportTicketEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportTicketEvent_ticketId_createdAt_idx_bc482a25\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicketEvent_ticketId_createdAt_idx_bc482a25\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportTicketEvent_ticketId_createdAt_idx_bc482a25\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportTicketEvent_ticketId_createdAt_idx_bc482a25\"",
+        "sql": "CREATE INDEX \"SupportTicketEvent_ticketId_createdAt_idx_bc482a25\" ON \"public\".\"SupportTicketEvent\" (\"ticketId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportTicketEvent_ticketId_createdAt_idx_bc482a25\" exists on \"SupportTicketEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicketEvent_ticketId_createdAt_idx_bc482a25\"",
+          "i",
+          "I",
+          "\"public\".\"SupportTicketEvent\"",
+          "btree",
+          "[\"ticketId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportTicketEvent.SupportTicketEvent_ticketId_idx_2fe526c3",
+    "label": "Create index \"SupportTicketEvent_ticketId_idx_2fe526c3\" on \"SupportTicketEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportTicketEvent_ticketId_idx_2fe526c3",
+        "table": "SupportTicketEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportTicketEvent_ticketId_idx_2fe526c3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicketEvent_ticketId_idx_2fe526c3\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportTicketEvent_ticketId_idx_2fe526c3\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportTicketEvent_ticketId_idx_2fe526c3\"",
+        "sql": "CREATE INDEX \"SupportTicketEvent_ticketId_idx_2fe526c3\" ON \"public\".\"SupportTicketEvent\" (\"ticketId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportTicketEvent_ticketId_idx_2fe526c3\" exists on \"SupportTicketEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportTicketEvent_ticketId_idx_2fe526c3\"",
+          "i",
+          "I",
+          "\"public\".\"SupportTicketEvent\"",
+          "btree",
+          "[\"ticketId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportWarranty.SupportWarranty_createdById_idx_8bf640ed",
+    "label": "Create index \"SupportWarranty_createdById_idx_8bf640ed\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportWarranty_createdById_idx_8bf640ed",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportWarranty_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportWarranty_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportWarranty_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"SupportWarranty_createdById_idx_8bf640ed\" ON \"public\".\"SupportWarranty\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportWarranty_createdById_idx_8bf640ed\" exists on \"SupportWarranty\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"SupportWarranty\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportWarranty.SupportWarranty_customerId_idx_b2a8a46c",
+    "label": "Create index \"SupportWarranty_customerId_idx_b2a8a46c\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportWarranty_customerId_idx_b2a8a46c",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportWarranty_customerId_idx_b2a8a46c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_customerId_idx_b2a8a46c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportWarranty_customerId_idx_b2a8a46c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportWarranty_customerId_idx_b2a8a46c\"",
+        "sql": "CREATE INDEX \"SupportWarranty_customerId_idx_b2a8a46c\" ON \"public\".\"SupportWarranty\" (\"customerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportWarranty_customerId_idx_b2a8a46c\" exists on \"SupportWarranty\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_customerId_idx_b2a8a46c\"",
+          "i",
+          "I",
+          "\"public\".\"SupportWarranty\"",
+          "btree",
+          "[\"customerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportWarranty.SupportWarranty_customerId_status_idx_2986b558",
+    "label": "Create index \"SupportWarranty_customerId_status_idx_2986b558\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportWarranty_customerId_status_idx_2986b558",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportWarranty_customerId_status_idx_2986b558\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_customerId_status_idx_2986b558\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportWarranty_customerId_status_idx_2986b558\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportWarranty_customerId_status_idx_2986b558\"",
+        "sql": "CREATE INDEX \"SupportWarranty_customerId_status_idx_2986b558\" ON \"public\".\"SupportWarranty\" (\"customerId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportWarranty_customerId_status_idx_2986b558\" exists on \"SupportWarranty\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_customerId_status_idx_2986b558\"",
+          "i",
+          "I",
+          "\"public\".\"SupportWarranty\"",
+          "btree",
+          "[\"customerId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportWarranty.SupportWarranty_endDate_status_idx_bd1d714b",
+    "label": "Create index \"SupportWarranty_endDate_status_idx_bd1d714b\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportWarranty_endDate_status_idx_bd1d714b",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportWarranty_endDate_status_idx_bd1d714b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_endDate_status_idx_bd1d714b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportWarranty_endDate_status_idx_bd1d714b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportWarranty_endDate_status_idx_bd1d714b\"",
+        "sql": "CREATE INDEX \"SupportWarranty_endDate_status_idx_bd1d714b\" ON \"public\".\"SupportWarranty\" (\"endDate\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportWarranty_endDate_status_idx_bd1d714b\" exists on \"SupportWarranty\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_endDate_status_idx_bd1d714b\"",
+          "i",
+          "I",
+          "\"public\".\"SupportWarranty\"",
+          "btree",
+          "[\"endDate\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportWarranty.SupportWarranty_machineId_idx_285fc70b",
+    "label": "Create index \"SupportWarranty_machineId_idx_285fc70b\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportWarranty_machineId_idx_285fc70b",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportWarranty_machineId_idx_285fc70b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_machineId_idx_285fc70b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportWarranty_machineId_idx_285fc70b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportWarranty_machineId_idx_285fc70b\"",
+        "sql": "CREATE INDEX \"SupportWarranty_machineId_idx_285fc70b\" ON \"public\".\"SupportWarranty\" (\"machineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportWarranty_machineId_idx_285fc70b\" exists on \"SupportWarranty\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_machineId_idx_285fc70b\"",
+          "i",
+          "I",
+          "\"public\".\"SupportWarranty\"",
+          "btree",
+          "[\"machineId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportWarranty.SupportWarranty_orderId_idx_d284871b",
+    "label": "Create index \"SupportWarranty_orderId_idx_d284871b\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportWarranty_orderId_idx_d284871b",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportWarranty_orderId_idx_d284871b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_orderId_idx_d284871b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportWarranty_orderId_idx_d284871b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportWarranty_orderId_idx_d284871b\"",
+        "sql": "CREATE INDEX \"SupportWarranty_orderId_idx_d284871b\" ON \"public\".\"SupportWarranty\" (\"orderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportWarranty_orderId_idx_d284871b\" exists on \"SupportWarranty\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_orderId_idx_d284871b\"",
+          "i",
+          "I",
+          "\"public\".\"SupportWarranty\"",
+          "btree",
+          "[\"orderId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportWarranty.SupportWarranty_productId_idx_5858600a",
+    "label": "Create index \"SupportWarranty_productId_idx_5858600a\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportWarranty_productId_idx_5858600a",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportWarranty_productId_idx_5858600a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_productId_idx_5858600a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportWarranty_productId_idx_5858600a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportWarranty_productId_idx_5858600a\"",
+        "sql": "CREATE INDEX \"SupportWarranty_productId_idx_5858600a\" ON \"public\".\"SupportWarranty\" (\"productId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportWarranty_productId_idx_5858600a\" exists on \"SupportWarranty\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_productId_idx_5858600a\"",
+          "i",
+          "I",
+          "\"public\".\"SupportWarranty\"",
+          "btree",
+          "[\"productId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportWarranty.SupportWarranty_voidedById_idx_f2001ee2",
+    "label": "Create index \"SupportWarranty_voidedById_idx_f2001ee2\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SupportWarranty_voidedById_idx_f2001ee2",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SupportWarranty_voidedById_idx_f2001ee2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_voidedById_idx_f2001ee2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SupportWarranty_voidedById_idx_f2001ee2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SupportWarranty_voidedById_idx_f2001ee2\"",
+        "sql": "CREATE INDEX \"SupportWarranty_voidedById_idx_f2001ee2\" ON \"public\".\"SupportWarranty\" (\"voidedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SupportWarranty_voidedById_idx_f2001ee2\" exists on \"SupportWarranty\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SupportWarranty_voidedById_idx_f2001ee2\"",
+          "i",
+          "I",
+          "\"public\".\"SupportWarranty\"",
+          "btree",
+          "[\"voidedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SupportWarranty.support_warranty_active_serial_a69dac35",
+    "label": "Create index \"support_warranty_active_serial_a69dac35\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "support_warranty_active_serial_a69dac35",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"support_warranty_active_serial_a69dac35\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"support_warranty_active_serial_a69dac35\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"support_warranty_active_serial_a69dac35\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"support_warranty_active_serial_a69dac35\"",
+        "sql": "CREATE UNIQUE INDEX \"support_warranty_active_serial_a69dac35\" ON \"public\".\"SupportWarranty\" (\"serialNumber\") WHERE (status = 'active' AND \"serialNumber\" IS NOT NULL)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"support_warranty_active_serial_a69dac35\" exists on \"SupportWarranty\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"support_warranty_active_serial_a69dac35\"",
+          "i",
+          "I",
+          "\"public\".\"SupportWarranty\"",
+          "btree",
+          "[\"serialNumber\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportInstallationJob.SupportInstallationJob_customerId_fkey",
+    "label": "Add foreign key \"SupportInstallationJob_customerId_fkey\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportInstallationJob_customerId_fkey",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportInstallationJob_customerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_customerId_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportInstallationJob_customerId_fkey\" on \"SupportInstallationJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportInstallationJob_customerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportInstallationJob\"\nADD CONSTRAINT \"SupportInstallationJob_customerId_fkey\"\nFOREIGN KEY (\"customerId\")\nREFERENCES \"public\".\"Customer\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportInstallationJob_customerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_customerId_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\"",
+          "f",
+          "[\"customerId\"]",
+          "\"public\".\"Customer\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportInstallationJob.SupportInstallationJob_orderId_fkey",
+    "label": "Add foreign key \"SupportInstallationJob_orderId_fkey\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportInstallationJob_orderId_fkey",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportInstallationJob_orderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_orderId_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportInstallationJob_orderId_fkey\" on \"SupportInstallationJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportInstallationJob_orderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportInstallationJob\"\nADD CONSTRAINT \"SupportInstallationJob_orderId_fkey\"\nFOREIGN KEY (\"orderId\")\nREFERENCES \"public\".\"SalesOrder\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportInstallationJob_orderId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_orderId_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\"",
+          "f",
+          "[\"orderId\"]",
+          "\"public\".\"SalesOrder\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportInstallationJob.SupportInstallationJob_machineId_fkey",
+    "label": "Add foreign key \"SupportInstallationJob_machineId_fkey\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportInstallationJob_machineId_fkey",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportInstallationJob_machineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_machineId_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportInstallationJob_machineId_fkey\" on \"SupportInstallationJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportInstallationJob_machineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportInstallationJob\"\nADD CONSTRAINT \"SupportInstallationJob_machineId_fkey\"\nFOREIGN KEY (\"machineId\")\nREFERENCES \"public\".\"PosInstallation\" (\"machineId\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportInstallationJob_machineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_machineId_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\"",
+          "f",
+          "[\"machineId\"]",
+          "\"public\".\"PosInstallation\"",
+          "[\"machineId\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportInstallationJob.SupportInstallationJob_assignedToId_fkey",
+    "label": "Add foreign key \"SupportInstallationJob_assignedToId_fkey\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportInstallationJob_assignedToId_fkey",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportInstallationJob_assignedToId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_assignedToId_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportInstallationJob_assignedToId_fkey\" on \"SupportInstallationJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportInstallationJob_assignedToId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportInstallationJob\"\nADD CONSTRAINT \"SupportInstallationJob_assignedToId_fkey\"\nFOREIGN KEY (\"assignedToId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportInstallationJob_assignedToId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_assignedToId_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\"",
+          "f",
+          "[\"assignedToId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportInstallationJob.SupportInstallationJob_completedById_fkey",
+    "label": "Add foreign key \"SupportInstallationJob_completedById_fkey\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportInstallationJob_completedById_fkey",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportInstallationJob_completedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_completedById_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportInstallationJob_completedById_fkey\" on \"SupportInstallationJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportInstallationJob_completedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportInstallationJob\"\nADD CONSTRAINT \"SupportInstallationJob_completedById_fkey\"\nFOREIGN KEY (\"completedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportInstallationJob_completedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_completedById_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\"",
+          "f",
+          "[\"completedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportInstallationJob.SupportInstallationJob_cancelledById_fkey",
+    "label": "Add foreign key \"SupportInstallationJob_cancelledById_fkey\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportInstallationJob_cancelledById_fkey",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportInstallationJob_cancelledById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_cancelledById_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportInstallationJob_cancelledById_fkey\" on \"SupportInstallationJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportInstallationJob_cancelledById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportInstallationJob\"\nADD CONSTRAINT \"SupportInstallationJob_cancelledById_fkey\"\nFOREIGN KEY (\"cancelledById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportInstallationJob_cancelledById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_cancelledById_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\"",
+          "f",
+          "[\"cancelledById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportInstallationJob.SupportInstallationJob_createdById_fkey",
+    "label": "Add foreign key \"SupportInstallationJob_createdById_fkey\" on \"SupportInstallationJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportInstallationJob_createdById_fkey",
+        "table": "SupportInstallationJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportInstallationJob_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_createdById_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportInstallationJob_createdById_fkey\" on \"SupportInstallationJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportInstallationJob_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportInstallationJob\"\nADD CONSTRAINT \"SupportInstallationJob_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportInstallationJob_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportInstallationJob_createdById_fkey",
+          "public",
+          "\"public\".\"SupportInstallationJob\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportTicket.SupportTicket_customerId_fkey",
+    "label": "Add foreign key \"SupportTicket_customerId_fkey\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportTicket_customerId_fkey",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportTicket_customerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportTicket_customerId_fkey",
+          "public",
+          "\"public\".\"SupportTicket\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportTicket_customerId_fkey\" on \"SupportTicket\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportTicket_customerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportTicket\"\nADD CONSTRAINT \"SupportTicket_customerId_fkey\"\nFOREIGN KEY (\"customerId\")\nREFERENCES \"public\".\"Customer\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportTicket_customerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportTicket_customerId_fkey",
+          "public",
+          "\"public\".\"SupportTicket\"",
+          "f",
+          "[\"customerId\"]",
+          "\"public\".\"Customer\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportTicket.SupportTicket_machineId_fkey",
+    "label": "Add foreign key \"SupportTicket_machineId_fkey\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportTicket_machineId_fkey",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportTicket_machineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportTicket_machineId_fkey",
+          "public",
+          "\"public\".\"SupportTicket\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportTicket_machineId_fkey\" on \"SupportTicket\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportTicket_machineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportTicket\"\nADD CONSTRAINT \"SupportTicket_machineId_fkey\"\nFOREIGN KEY (\"machineId\")\nREFERENCES \"public\".\"PosInstallation\" (\"machineId\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportTicket_machineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportTicket_machineId_fkey",
+          "public",
+          "\"public\".\"SupportTicket\"",
+          "f",
+          "[\"machineId\"]",
+          "\"public\".\"PosInstallation\"",
+          "[\"machineId\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportTicket.SupportTicket_installationJobId_fkey",
+    "label": "Add foreign key \"SupportTicket_installationJobId_fkey\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportTicket_installationJobId_fkey",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportTicket_installationJobId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportTicket_installationJobId_fkey",
+          "public",
+          "\"public\".\"SupportTicket\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportTicket_installationJobId_fkey\" on \"SupportTicket\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportTicket_installationJobId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportTicket\"\nADD CONSTRAINT \"SupportTicket_installationJobId_fkey\"\nFOREIGN KEY (\"installationJobId\")\nREFERENCES \"public\".\"SupportInstallationJob\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportTicket_installationJobId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportTicket_installationJobId_fkey",
+          "public",
+          "\"public\".\"SupportTicket\"",
+          "f",
+          "[\"installationJobId\"]",
+          "\"public\".\"SupportInstallationJob\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportTicket.SupportTicket_warrantyId_fkey",
+    "label": "Add foreign key \"SupportTicket_warrantyId_fkey\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportTicket_warrantyId_fkey",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportTicket_warrantyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportTicket_warrantyId_fkey",
+          "public",
+          "\"public\".\"SupportTicket\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportTicket_warrantyId_fkey\" on \"SupportTicket\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportTicket_warrantyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportTicket\"\nADD CONSTRAINT \"SupportTicket_warrantyId_fkey\"\nFOREIGN KEY (\"warrantyId\")\nREFERENCES \"public\".\"SupportWarranty\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportTicket_warrantyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportTicket_warrantyId_fkey",
+          "public",
+          "\"public\".\"SupportTicket\"",
+          "f",
+          "[\"warrantyId\"]",
+          "\"public\".\"SupportWarranty\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportTicket.SupportTicket_assignedToId_fkey",
+    "label": "Add foreign key \"SupportTicket_assignedToId_fkey\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportTicket_assignedToId_fkey",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportTicket_assignedToId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportTicket_assignedToId_fkey",
+          "public",
+          "\"public\".\"SupportTicket\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportTicket_assignedToId_fkey\" on \"SupportTicket\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportTicket_assignedToId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportTicket\"\nADD CONSTRAINT \"SupportTicket_assignedToId_fkey\"\nFOREIGN KEY (\"assignedToId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportTicket_assignedToId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportTicket_assignedToId_fkey",
+          "public",
+          "\"public\".\"SupportTicket\"",
+          "f",
+          "[\"assignedToId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportTicket.SupportTicket_createdById_fkey",
+    "label": "Add foreign key \"SupportTicket_createdById_fkey\" on \"SupportTicket\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportTicket_createdById_fkey",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportTicket_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportTicket_createdById_fkey",
+          "public",
+          "\"public\".\"SupportTicket\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportTicket_createdById_fkey\" on \"SupportTicket\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportTicket_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportTicket\"\nADD CONSTRAINT \"SupportTicket_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportTicket_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportTicket_createdById_fkey",
+          "public",
+          "\"public\".\"SupportTicket\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportTicketEvent.SupportTicketEvent_ticketId_fkey",
+    "label": "Add foreign key \"SupportTicketEvent_ticketId_fkey\" on \"SupportTicketEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportTicketEvent_ticketId_fkey",
+        "table": "SupportTicketEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportTicketEvent_ticketId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportTicketEvent_ticketId_fkey",
+          "public",
+          "\"public\".\"SupportTicketEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportTicketEvent_ticketId_fkey\" on \"SupportTicketEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportTicketEvent_ticketId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportTicketEvent\"\nADD CONSTRAINT \"SupportTicketEvent_ticketId_fkey\"\nFOREIGN KEY (\"ticketId\")\nREFERENCES \"public\".\"SupportTicket\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportTicketEvent_ticketId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportTicketEvent_ticketId_fkey",
+          "public",
+          "\"public\".\"SupportTicketEvent\"",
+          "f",
+          "[\"ticketId\"]",
+          "\"public\".\"SupportTicket\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportTicketEvent.SupportTicketEvent_actorId_fkey",
+    "label": "Add foreign key \"SupportTicketEvent_actorId_fkey\" on \"SupportTicketEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportTicketEvent_actorId_fkey",
+        "table": "SupportTicketEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportTicketEvent_actorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportTicketEvent_actorId_fkey",
+          "public",
+          "\"public\".\"SupportTicketEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportTicketEvent_actorId_fkey\" on \"SupportTicketEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportTicketEvent_actorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportTicketEvent\"\nADD CONSTRAINT \"SupportTicketEvent_actorId_fkey\"\nFOREIGN KEY (\"actorId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportTicketEvent_actorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportTicketEvent_actorId_fkey",
+          "public",
+          "\"public\".\"SupportTicketEvent\"",
+          "f",
+          "[\"actorId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportWarranty.SupportWarranty_customerId_fkey",
+    "label": "Add foreign key \"SupportWarranty_customerId_fkey\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportWarranty_customerId_fkey",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportWarranty_customerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportWarranty_customerId_fkey",
+          "public",
+          "\"public\".\"SupportWarranty\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportWarranty_customerId_fkey\" on \"SupportWarranty\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportWarranty_customerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportWarranty\"\nADD CONSTRAINT \"SupportWarranty_customerId_fkey\"\nFOREIGN KEY (\"customerId\")\nREFERENCES \"public\".\"Customer\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportWarranty_customerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportWarranty_customerId_fkey",
+          "public",
+          "\"public\".\"SupportWarranty\"",
+          "f",
+          "[\"customerId\"]",
+          "\"public\".\"Customer\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportWarranty.SupportWarranty_machineId_fkey",
+    "label": "Add foreign key \"SupportWarranty_machineId_fkey\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportWarranty_machineId_fkey",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportWarranty_machineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportWarranty_machineId_fkey",
+          "public",
+          "\"public\".\"SupportWarranty\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportWarranty_machineId_fkey\" on \"SupportWarranty\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportWarranty_machineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportWarranty\"\nADD CONSTRAINT \"SupportWarranty_machineId_fkey\"\nFOREIGN KEY (\"machineId\")\nREFERENCES \"public\".\"PosInstallation\" (\"machineId\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportWarranty_machineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportWarranty_machineId_fkey",
+          "public",
+          "\"public\".\"SupportWarranty\"",
+          "f",
+          "[\"machineId\"]",
+          "\"public\".\"PosInstallation\"",
+          "[\"machineId\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportWarranty.SupportWarranty_productId_fkey",
+    "label": "Add foreign key \"SupportWarranty_productId_fkey\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportWarranty_productId_fkey",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportWarranty_productId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportWarranty_productId_fkey",
+          "public",
+          "\"public\".\"SupportWarranty\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportWarranty_productId_fkey\" on \"SupportWarranty\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportWarranty_productId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportWarranty\"\nADD CONSTRAINT \"SupportWarranty_productId_fkey\"\nFOREIGN KEY (\"productId\")\nREFERENCES \"public\".\"Product\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportWarranty_productId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportWarranty_productId_fkey",
+          "public",
+          "\"public\".\"SupportWarranty\"",
+          "f",
+          "[\"productId\"]",
+          "\"public\".\"Product\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportWarranty.SupportWarranty_orderId_fkey",
+    "label": "Add foreign key \"SupportWarranty_orderId_fkey\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportWarranty_orderId_fkey",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportWarranty_orderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportWarranty_orderId_fkey",
+          "public",
+          "\"public\".\"SupportWarranty\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportWarranty_orderId_fkey\" on \"SupportWarranty\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportWarranty_orderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportWarranty\"\nADD CONSTRAINT \"SupportWarranty_orderId_fkey\"\nFOREIGN KEY (\"orderId\")\nREFERENCES \"public\".\"SalesOrder\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportWarranty_orderId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportWarranty_orderId_fkey",
+          "public",
+          "\"public\".\"SupportWarranty\"",
+          "f",
+          "[\"orderId\"]",
+          "\"public\".\"SalesOrder\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportWarranty.SupportWarranty_createdById_fkey",
+    "label": "Add foreign key \"SupportWarranty_createdById_fkey\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportWarranty_createdById_fkey",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportWarranty_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportWarranty_createdById_fkey",
+          "public",
+          "\"public\".\"SupportWarranty\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportWarranty_createdById_fkey\" on \"SupportWarranty\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportWarranty_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportWarranty\"\nADD CONSTRAINT \"SupportWarranty_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportWarranty_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportWarranty_createdById_fkey",
+          "public",
+          "\"public\".\"SupportWarranty\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SupportWarranty.SupportWarranty_voidedById_fkey",
+    "label": "Add foreign key \"SupportWarranty_voidedById_fkey\" on \"SupportWarranty\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportWarranty_voidedById_fkey",
+        "table": "SupportWarranty"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SupportWarranty_voidedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportWarranty_voidedById_fkey",
+          "public",
+          "\"public\".\"SupportWarranty\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SupportWarranty_voidedById_fkey\" on \"SupportWarranty\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SupportWarranty_voidedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportWarranty\"\nADD CONSTRAINT \"SupportWarranty_voidedById_fkey\"\nFOREIGN KEY (\"voidedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SupportWarranty_voidedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SupportWarranty_voidedById_fkey",
+          "public",
+          "\"public\".\"SupportWarranty\"",
+          "f",
+          "[\"voidedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]

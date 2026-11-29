@@ -27,6 +27,7 @@ import {
   type LicensingActionResult,
 } from '@/modules/licensing/actions';
 import type { DeviceDetailView } from '@/modules/licensing/types';
+import { SupportSummaryPanel } from '@/components/support/support-summary-panel';
 import { CommandComposerForm } from './command-dialog';
 import { LicenseInspectorPanel } from './license-inspector';
 import {
@@ -562,6 +563,15 @@ export function DeviceDetailConsole({ view }: { view: DeviceDetailView }) {
             </p>
           )}
         </div>
+      )}
+
+      {view.support && (
+        <SupportSummaryPanel
+          support={view.support}
+          headingId="device-support-heading"
+          dataUi="device-support-summary"
+          title="Support tickets, installations & warranties"
+        />
       )}
     </div>
   );
