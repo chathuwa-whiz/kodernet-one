@@ -346,6 +346,7 @@ model FinanceBankTransaction {
   createdAt       DateTime @default(now())
   lines           FinanceStatementLine[]
   reviews         FinanceTransactionReview[]
+  allocations     FinanceAllocation[]
 
   @@unique([accountId, reference])
   @@index([accountId, bookingDate])
@@ -383,4 +384,359 @@ model FinanceTransactionReview {
   createdAt     DateTime @default(now())
 
   @@index([transactionId, createdAt])
+}
+
+// Sales Pipeline: leads, quotations and orders.
+// Amounts are pre-tax (tax rules are not decided yet). Pipeline estimates on leads are
+// not revenue; an order is a confirmed commitment, not an invoice or a collection.
+
+enum SalesLeadSource {
+  @@type("pg/text@1")
+  referral = "referral"
+  walk_in  = "walk_in"
+  website  = "website"
+  campaign = "campaign"
+  phone    = "phone"
+  other    = "other"
+}
+
+enum SalesLeadStage {
+  @@type("pg/text@1")
+  new       = "new"
+  contacted = "contacted"
+  qualified = "qualified"
+  quotation = "quotation"
+  won       = "won"
+  lost      = "lost"
+}
+
+enum SalesLeadEventKind {
+  @@type("pg/text@1")
+  created           = "created"
+  stage_changed     = "stage_changed"
+  note              = "note"
+  follow_up_set     = "follow_up_set"
+  assigned          = "assigned"
+  quotation_created = "quotation_created"
+  order_created     = "order_created"
+}
+
+enum SalesQuotationStatus {
+  @@type("pg/text@1")
+  draft            = "draft"
+  pending_approval = "pending_approval"
+  sent             = "sent"
+  accepted         = "accepted"
+  rejected         = "rejected"
+  expired          = "expired"
+  cancelled        = "cancelled"
+}
+
+enum SalesLineKind {
+  @@type("pg/text@1")
+  software = "software"
+  hardware = "hardware"
+  service  = "service"
+  other    = "other"
+}
+
+enum SalesOrderStatus {
+  @@type("pg/text@1")
+  confirmed = "confirmed"
+  cancelled = "cancelled"
+}
+
+model SalesLead {
+  id             Int @id @default(autoincrement())
+  businessName   String
+  contactName    String
+  phone          String?
+  email          String?
+  source         SalesLeadSource
+  sourceDetail   String?
+  stage          SalesLeadStage @default(new)
+  lostReason     String?
+  ownerId        Int?
+  owner          User? @relation("SalesLeadOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  estimatedValue Decimal(precision: 18, scale: 2)?
+  currency       String(storage: char, length: 3) @default("LKR")
+  nextFollowUpOn Date?
+  notes          String?
+  version        Int @default(0)
+  createdById    Int
+  createdBy      User @relation("SalesLeadCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  events         SalesLeadEvent[]
+  quotations     SalesQuotation[]
+  orders         SalesOrder[]
+
+  @@index([stage, updatedAt])
+  @@index([ownerId])
+  @@index([nextFollowUpOn])
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "sales_lead_currency")
+  @@check(expression: sql`"estimatedValue" IS NULL OR "estimatedValue" >= 0`, name: "sales_lead_estimate")
+  @@check(expression: sql`stage <> 'lost' OR "lostReason" IS NOT NULL`, name: "sales_lead_lost_reason")
+}
+
+model SalesLeadEvent {
+  id        Int @id @default(autoincrement())
+  leadId    Int
+  lead      SalesLead @relation(fields: [leadId], references: [id], onDelete: Restrict)
+  kind      SalesLeadEventKind
+  fromStage SalesLeadStage?
+  toStage   SalesLeadStage?
+  note      String
+  actorId   Int
+  actor     User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+
+  @@index([leadId, createdAt])
+}
+
+model SalesQuotation {
+  id               Int @id @default(autoincrement())
+  leadId           Int
+  lead             SalesLead @relation(fields: [leadId], references: [id], onDelete: Restrict)
+  status           SalesQuotationStatus @default(draft)
+  currency         String(storage: char, length: 3) @default("LKR")
+  validUntil       Date
+  terms            String?
+  subtotal         Decimal(precision: 18, scale: 2) @default(0)
+  discountTotal    Decimal(precision: 18, scale: 2) @default(0)
+  total            Decimal(precision: 18, scale: 2) @default(0)
+  discountBps      Int @default(0)
+  requiresApproval Boolean @default(false)
+  createdById      Int
+  createdBy        User @relation("SalesQuotationCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedById     Int?
+  approvedBy       User? @relation("SalesQuotationApprover", fields: [approvedById], references: [id], onDelete: Restrict)
+  approvedAt       DateTime?
+  sentAt           DateTime?
+  decidedAt        DateTime?
+  version          Int @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @default(now())
+  lines            SalesQuotationLine[]
+  events           SalesQuotationEvent[]
+  order            SalesOrder?
+
+  @@index([leadId])
+  @@index([status, updatedAt])
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "sales_quote_currency")
+  @@check(expression: sql`subtotal >= 0 AND "discountTotal" >= 0 AND "discountTotal" <= subtotal`, name: "sales_quote_amounts")
+  @@check(expression: sql`total = subtotal - "discountTotal"`, name: "sales_quote_total")
+  @@check(expression: sql`"discountBps" >= 0 AND "discountBps" <= 10000`, name: "sales_quote_discount_bps")
+  @@check(expression: sql`"approvedById" IS NULL OR "approvedById" <> "createdById"`, name: "sales_quote_approver_independent")
+}
+
+model SalesQuotationLine {
+  id          Int @id @default(autoincrement())
+  quotationId Int
+  quotation   SalesQuotation @relation(fields: [quotationId], references: [id], onDelete: Restrict)
+  position    Int
+  kind        SalesLineKind
+  description String
+  quantity    Int
+  unitPrice   Decimal(precision: 18, scale: 2)
+  discount    Decimal(precision: 18, scale: 2) @default(0)
+  lineTotal   Decimal(precision: 18, scale: 2)
+
+  @@unique([quotationId, position])
+  @@check(expression: sql`quantity > 0 AND quantity <= 100000`, name: "sales_quote_line_quantity")
+  @@check(expression: sql`"unitPrice" >= 0 AND discount >= 0 AND discount <= quantity * "unitPrice"`, name: "sales_quote_line_amounts")
+  @@check(expression: sql`"lineTotal" = quantity * "unitPrice" - discount`, name: "sales_quote_line_total")
+}
+
+model SalesQuotationEvent {
+  id          Int @id @default(autoincrement())
+  quotationId Int
+  quotation   SalesQuotation @relation(fields: [quotationId], references: [id], onDelete: Restrict)
+  fromStatus  SalesQuotationStatus?
+  toStatus    SalesQuotationStatus
+  note        String
+  actorId     Int
+  actor       User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now())
+
+  @@index([quotationId, createdAt])
+}
+
+model SalesOrder {
+  id            Int @id @default(autoincrement())
+  quotationId   Int @unique
+  quotation     SalesQuotation @relation(fields: [quotationId], references: [id], onDelete: Restrict)
+  leadId        Int
+  lead          SalesLead @relation(fields: [leadId], references: [id], onDelete: Restrict)
+  status        SalesOrderStatus @default(confirmed)
+  currency      String(storage: char, length: 3)
+  subtotal      Decimal(precision: 18, scale: 2)
+  discountTotal Decimal(precision: 18, scale: 2)
+  total         Decimal(precision: 18, scale: 2)
+  businessName  String
+  contactName   String
+  phone         String?
+  email         String?
+  terms         String?
+  createdById   Int
+  createdBy     User @relation("SalesOrderCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+  cancelledById Int?
+  cancelledBy   User? @relation("SalesOrderCanceller", fields: [cancelledById], references: [id], onDelete: Restrict)
+  cancelledAt   DateTime?
+  cancelReason  String?
+  version       Int @default(0)
+  lines         SalesOrderLine[]
+  invoices      FinanceInvoice[]
+
+  @@index([status, createdAt])
+  @@index([leadId])
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "sales_order_currency")
+  @@check(expression: sql`total = subtotal - "discountTotal" AND subtotal >= 0 AND "discountTotal" >= 0`, name: "sales_order_total")
+  @@check(expression: sql`status <> 'cancelled' OR ("cancelReason" IS NOT NULL AND "cancelledAt" IS NOT NULL AND "cancelledById" IS NOT NULL)`, name: "sales_order_cancel")
+}
+
+model SalesOrderLine {
+  id          Int @id @default(autoincrement())
+  orderId     Int
+  order       SalesOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  position    Int
+  kind        SalesLineKind
+  description String
+  quantity    Int
+  unitPrice   Decimal(precision: 18, scale: 2)
+  discount    Decimal(precision: 18, scale: 2)
+  lineTotal   Decimal(precision: 18, scale: 2)
+
+  @@unique([orderId, position])
+  @@check(expression: sql`quantity > 0 AND "lineTotal" = quantity * "unitPrice" - discount`, name: "sales_order_line_total")
+}
+
+// Receivables: invoices, payment claims and verified allocations.
+// An invoice is an immutable demand for payment (void it, never edit it). A payment claim is
+// what staff report the customer says they paid; it is NOT money. Only a claim that finance
+// matches to an observed bank credit (FinanceAllocation) counts as a verified collection.
+
+enum FinanceInvoiceStatus {
+  @@type("pg/text@1")
+  issued = "issued"
+  void   = "void"
+}
+
+enum FinanceClaimMethod {
+  @@type("pg/text@1")
+  bank_transfer = "bank_transfer"
+  cash_deposit  = "cash_deposit"
+  cheque        = "cheque"
+  card          = "card"
+  other         = "other"
+}
+
+enum FinanceClaimStatus {
+  @@type("pg/text@1")
+  submitted = "submitted"
+  verified  = "verified"
+  rejected  = "rejected"
+  withdrawn = "withdrawn"
+  reversed  = "reversed"
+}
+
+model FinanceInvoice {
+  id            Int @id @default(autoincrement())
+  orderId       Int
+  order         SalesOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  status        FinanceInvoiceStatus @default(issued)
+  currency      String(storage: char, length: 3)
+  subtotal      Decimal(precision: 18, scale: 2)
+  discountTotal Decimal(precision: 18, scale: 2)
+  total         Decimal(precision: 18, scale: 2)
+  businessName  String
+  contactName   String
+  phone         String?
+  email         String?
+  terms         String?
+  notes         String?
+  issueDate     Date
+  dueDate       Date
+  issuedById    Int
+  issuedBy      User @relation("FinanceInvoiceIssuer", fields: [issuedById], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+  voidedById    Int?
+  voidedBy      User? @relation("FinanceInvoiceVoider", fields: [voidedById], references: [id], onDelete: Restrict)
+  voidedAt      DateTime?
+  voidReason    String?
+  version       Int @default(0)
+  lines         FinanceInvoiceLine[]
+  claims        FinancePaymentClaim[]
+
+  @@index([orderId], unique: true, where: sql`status <> 'void'`, name: "finance_invoice_one_live_per_order")
+  @@index([orderId])
+  @@index([status, dueDate])
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "finance_invoice_currency")
+  @@check(expression: sql`total = subtotal - "discountTotal" AND subtotal >= 0 AND "discountTotal" >= 0 AND total > 0`, name: "finance_invoice_total")
+  @@check(expression: sql`"dueDate" >= "issueDate"`, name: "finance_invoice_due")
+  @@check(expression: sql`status <> 'void' OR ("voidReason" IS NOT NULL AND "voidedAt" IS NOT NULL AND "voidedById" IS NOT NULL)`, name: "finance_invoice_void")
+}
+
+model FinanceInvoiceLine {
+  id          Int @id @default(autoincrement())
+  invoiceId   Int
+  invoice     FinanceInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  position    Int
+  kind        SalesLineKind
+  description String
+  quantity    Int
+  unitPrice   Decimal(precision: 18, scale: 2)
+  discount    Decimal(precision: 18, scale: 2)
+  lineTotal   Decimal(precision: 18, scale: 2)
+
+  @@unique([invoiceId, position])
+  @@check(expression: sql`quantity > 0 AND "lineTotal" = quantity * "unitPrice" - discount`, name: "finance_invoice_line_total")
+}
+
+model FinancePaymentClaim {
+  id             Int @id @default(autoincrement())
+  invoiceId      Int
+  invoice        FinanceInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  amount         Decimal(precision: 18, scale: 2)
+  method         FinanceClaimMethod
+  paidOn         Date
+  payerReference String?
+  note           String?
+  status         FinanceClaimStatus @default(submitted)
+  claimedById    Int
+  claimedBy      User @relation("FinanceClaimClaimant", fields: [claimedById], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now())
+  decidedById    Int?
+  decidedBy      User? @relation("FinanceClaimDecider", fields: [decidedById], references: [id], onDelete: Restrict)
+  decidedAt      DateTime?
+  decisionNote   String?
+  version        Int @default(0)
+  allocation     FinanceAllocation?
+
+  @@index([invoiceId, status])
+  @@index([status, createdAt])
+  @@check(expression: sql`amount > 0`, name: "finance_claim_amount")
+  @@check(expression: sql`status = 'submitted' OR ("decidedById" IS NOT NULL AND "decidedAt" IS NOT NULL AND "decisionNote" IS NOT NULL)`, name: "finance_claim_decision")
+  @@check(expression: sql`status <> 'verified' OR "decidedById" <> "claimedById"`, name: "finance_claim_independent")
+}
+
+model FinanceAllocation {
+  id            Int @id @default(autoincrement())
+  claimId       Int @unique
+  claim         FinancePaymentClaim @relation(fields: [claimId], references: [id], onDelete: Restrict)
+  transactionId Int
+  transaction   FinanceBankTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  amount        Decimal(precision: 18, scale: 2)
+  allocatedById Int
+  allocatedBy   User @relation("FinanceAllocationAllocator", fields: [allocatedById], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+  reversedById  Int?
+  reversedBy    User? @relation("FinanceAllocationReverser", fields: [reversedById], references: [id], onDelete: Restrict)
+  reversedAt    DateTime?
+  reverseReason String?
+
+  @@index([transactionId])
+  @@check(expression: sql`amount > 0`, name: "finance_allocation_amount")
+  @@check(expression: sql`("reversedAt" IS NULL) = ("reversedById" IS NULL) AND ("reversedAt" IS NULL) = ("reverseReason" IS NULL)`, name: "finance_allocation_reversal")
 }

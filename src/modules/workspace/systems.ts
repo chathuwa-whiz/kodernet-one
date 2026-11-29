@@ -67,17 +67,17 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
     id: 'sales',
     name: 'Sales Pipeline',
     shortName: 'Sales',
-    summary: 'Leads, quotations, orders and invoices.',
+    summary: 'Leads, quotations and confirmed orders.',
     purpose:
-      'Manages POS software, hardware and custom bundle deals from initial inquiry through quotation approval, ordering and invoicing.',
-    status: 'planned',
-    phase: 'Phase 3',
+      'Manages POS software, hardware and custom bundle deals from initial inquiry through quotation approval and order confirmation. Invoices, payment claims and stock reservations follow once Finance matching and Inventory are live.',
+    status: 'live',
+    phase: 'Leads to orders',
     ownerRoles: ['sales', 'management', 'administrator'],
     connectsTo: ['customers', 'products', 'inventory', 'finance', 'licensing'],
     safeguards: [
-      'Snapshots accepted prices, hardware costs and terms on confirmed orders.',
-      'Enforces discount approvals and prevents duplicate order creation.',
-      'Coordinates stock reservations and invoice issuance atomically.',
+      'Copies accepted prices, discounts and terms onto each confirmed order.',
+      'Routes large discounts to an independent approver and allows one order per quotation.',
+      'Keeps pipeline estimates separate from confirmed orders, invoices and collected funds.',
     ],
     route: '/sales',
   },
@@ -222,6 +222,9 @@ export function hasSystemRoleAccess(
     return true;
   }
   if (system.id === 'finance' && employeePermissions.includes('finance.read')) {
+    return true;
+  }
+  if (system.id === 'sales' && employeePermissions.includes('sales.read')) {
     return true;
   }
   if (

@@ -192,6 +192,9 @@ test('interactive control center switches systems, probes health and fits every 
   await ecosystem.getByRole('tab', { name: 'Live' }).click();
   await expect(
     page.getByRole('button', { name: /Sales Pipeline/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /CRM & Customers/ }),
   ).toHaveCount(0);
   await ecosystem.getByRole('tab', { name: 'All' }).click();
 
@@ -688,6 +691,141 @@ test('finance statement import, duplicate refusal and review work across viewpor
     if (shotDir) {
       await page.waitForTimeout(250);
       await page.screenshot({ path: `${shotDir}/finance-${width}.png`, fullPage: true });
+    }
+  }
+});
+
+test('sales lead becomes a confirmed order and large discounts block self-approval', async ({
+  page,
+}) => {
+  const shotDir = process.env.SCREENSHOT_DIR;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await page.goto('/sales');
+  await expect(page.getByRole('heading', { name: 'Sales Pipeline' })).toBeVisible();
+  await expect(page.getByText('No leads yet.')).toBeVisible();
+
+  async function newLead(business: string) {
+    await page.goto('/sales');
+    await page.getByRole('button', { name: 'New lead' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Business name').fill(business);
+    await dialog.getByLabel('Contact person').fill('Synthetic Contact');
+    await dialog.getByLabel('Phone', { exact: true }).fill('+94 77 000 0000');
+    await dialog.getByLabel(/^Estimated value/).fill('120000.00');
+    await dialog.getByRole('button', { name: 'Create lead' }).click();
+    await expect(page).toHaveURL(/\/sales\/leads\/\d+$/);
+    await expect(page.getByRole('heading', { name: business })).toBeVisible();
+  }
+
+  async function draftQuotation(discount: string) {
+    await page.getByRole('link', { name: 'New quotation' }).click();
+    await expect(page).toHaveURL(/\/sales\/quotations\/new\?lead=\d+$/);
+    await page.getByLabel('Line 1 description').fill('Kodernet POS licence');
+    await page.getByLabel('Line 1 unit price').fill('100000.00');
+    await page.getByLabel('Line 1 discount').fill(discount);
+    await page.getByRole('button', { name: 'Add line' }).click();
+    await page.getByLabel('Line 2 description').fill('On-site installation');
+    await page.getByLabel('Line 2 unit price').fill('0.50');
+  }
+
+  // 5% discount: no approval step, ends in a confirmed order.
+  await newLead('E2E Bakery');
+  await draftQuotation('5000.00');
+  const summary = page.locator('[data-ui="quote-summary"]');
+  await expect(summary.getByText('LKR 100,000.50')).toBeVisible();
+  await expect(summary.getByText('LKR 95,000.50')).toBeVisible();
+  await expect(page.getByText(/need approval/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page).toHaveURL(/\/sales\/quotations\/\d+$/);
+  await expect(page.getByRole('heading', { name: /^QT-\d+$/ })).toBeVisible();
+  const actions = page.locator('[data-ui="quotation-actions"]');
+  await actions.getByRole('button', { name: 'Submit' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click();
+  await expect(page.getByText('Issued', { exact: true }).first()).toBeVisible();
+  await actions.getByRole('button', { name: 'Mark accepted' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Mark accepted' }).click();
+  await expect(actions.getByRole('button', { name: 'Confirm order' })).toBeVisible();
+  await actions.getByRole('button', { name: 'Confirm order' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirm order' }).click();
+  await expect(page).toHaveURL(/\/sales\/orders\/\d+$/);
+  await expect(page.getByRole('heading', { name: /^SO-\d+$/ })).toBeVisible();
+  const totals = page.locator('[data-ui="order-totals"]');
+  await expect(totals.getByText('LKR 95,000.50')).toBeVisible();
+  await expect(page.locator('[data-ui="order-lines"]').getByText('On-site installation')).toBeVisible();
+
+  // Invoice and payment claim: a claim is not money, and its author cannot verify it.
+  await page.getByRole('button', { name: 'Issue invoice' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Issue invoice' }).click();
+  const orderInvoice = page.locator('[data-ui="order-invoice"]');
+  await expect(orderInvoice.getByText('LKR 95,000.50').first()).toBeVisible();
+  await orderInvoice.getByRole('link', { name: /^Open INV-\d+$/ }).click();
+  await expect(page).toHaveURL(/\/finance\/invoices\/\d+$/);
+  const invoiceUrl = page.url();
+  const invoiceAmounts = page.locator('[data-ui="invoice-amounts"]');
+  await expect(invoiceAmounts.locator('[data-amount="balance"]')).toHaveText('LKR 95,000.50');
+  await page.getByRole('button', { name: 'Record payment claim' }).click();
+  const claimDialog = page.getByRole('dialog');
+  await claimDialog.getByLabel(/^Amount/).fill('40000.00');
+  await claimDialog.getByRole('button', { name: 'Record claim' }).click();
+  await expect(page.locator('[data-ui="invoice-claims"]').getByText(/^PC-\d+$/)).toBeVisible();
+  await expect(invoiceAmounts.locator('[data-amount="claimed"]')).toHaveText('LKR 40,000.00');
+  await expect(invoiceAmounts.locator('[data-amount="verified"]')).toHaveText('LKR 0.00');
+  await expect(invoiceAmounts.locator('[data-amount="balance"]')).toHaveText('LKR 95,000.50');
+  await expect(page.getByRole('button', { name: 'Verify' })).toBeDisabled();
+  await page.goto('/finance/receivables');
+  await expect(page.locator('[data-ui="claims-queue"]').getByText(/PC-\d+/)).toBeVisible();
+  await expect(page.locator('[data-ui="invoices-table"]').getByText('E2E Bakery')).toBeVisible();
+
+  await page.goto('/sales');
+  const pipeline = page.locator('[data-ui="sales-pipeline"]');
+  await expect(pipeline.getByRole('link', { name: /Won\s*1/ })).toBeVisible();
+  await page.goto('/sales?view=orders');
+  await expect(page.locator('[data-ui="sales-orders-table"]').getByText('E2E Bakery')).toBeVisible();
+
+  // 30% discount: waits for an approver and the creator cannot approve it.
+  await newLead('E2E Large Discount Ltd');
+  await draftQuotation('30000.00');
+  await expect(page.getByText(/need approval from a different person/)).toBeVisible();
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page).toHaveURL(/\/sales\/quotations\/\d+$/);
+  await actions.getByRole('button', { name: 'Submit' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click();
+  await expect(page.getByText(/you cannot approve your own quotation/)).toBeVisible();
+  await expect(actions.getByRole('button', { name: 'Approve discount' })).toHaveCount(0);
+
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/sales', '/sales?view=quotations']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { name: 'Sales Pipeline' })).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow, `${path} at ${width}px`).toBe(false);
+      if (shotDir) {
+        await page.waitForTimeout(250);
+        await page.screenshot({
+          path: `${shotDir}/sales-${path.includes('quotations') ? 'quotations' : 'pipeline'}-${width}.png`,
+          fullPage: true,
+        });
+      }
+    }
+    for (const path of ['/finance/receivables', new URL(invoiceUrl).pathname]) {
+      await page.goto(path);
+      await expect(page.locator('h1').first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow, `${path} at ${width}px`).toBe(false);
+      if (shotDir) {
+        await page.waitForTimeout(250);
+        await page.screenshot({
+          path: `${shotDir}/${path.includes('invoices') ? 'invoice' : 'receivables'}-${width}.png`,
+          fullPage: true,
+        });
+      }
     }
   }
 });

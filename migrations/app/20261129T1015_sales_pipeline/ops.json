@@ -1,0 +1,2229 @@
+[
+  {
+    "id": "table.SalesLead",
+    "label": "Create table \"SalesLead\"",
+    "summary": "Creates table \"SalesLead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SalesLead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SalesLead\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLead\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SalesLead\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SalesLead\"",
+        "sql": "CREATE TABLE \"public\".\"SalesLead\" (\n  \"businessName\" text NOT NULL,\n  \"contactName\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" int4 NOT NULL,\n  \"currency\" character(3) DEFAULT 'LKR' NOT NULL,\n  \"email\" text,\n  \"estimatedValue\" numeric(18,2),\n  \"id\" SERIAL NOT NULL,\n  \"lostReason\" text,\n  \"nextFollowUpOn\" date,\n  \"notes\" text,\n  \"ownerId\" int4,\n  \"phone\" text,\n  \"source\" text NOT NULL,\n  \"sourceDetail\" text,\n  \"stage\" text DEFAULT 'new' NOT NULL,\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SalesLead_source_check_530c41ac\" CHECK (\"source\" IN ('referral', 'walk_in', 'website', 'campaign', 'phone', 'other')),\n  CONSTRAINT \"SalesLead_stage_check_14d16b77\" CHECK (\"stage\" IN ('new', 'contacted', 'qualified', 'quotation', 'won', 'lost')),\n  CONSTRAINT \"sales_lead_currency_c6d8a335\" CHECK (currency ~ '^[A-Z]{3}$'),\n  CONSTRAINT \"sales_lead_estimate_43df6c00\" CHECK (\"estimatedValue\" IS NULL OR \"estimatedValue\" >= 0),\n  CONSTRAINT \"sales_lead_lost_reason_62561523\" CHECK (stage <> 'lost' OR \"lostReason\" IS NOT NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SalesLead\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLead\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SalesLead\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SalesLeadEvent",
+    "label": "Create table \"SalesLeadEvent\"",
+    "summary": "Creates table \"SalesLeadEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SalesLeadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SalesLeadEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLeadEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SalesLeadEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SalesLeadEvent\"",
+        "sql": "CREATE TABLE \"public\".\"SalesLeadEvent\" (\n  \"actorId\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"fromStage\" text,\n  \"id\" SERIAL NOT NULL,\n  \"kind\" text NOT NULL,\n  \"leadId\" int4 NOT NULL,\n  \"note\" text NOT NULL,\n  \"toStage\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SalesLeadEvent_fromStage_check_5538141c\" CHECK (\"fromStage\" IN ('new', 'contacted', 'qualified', 'quotation', 'won', 'lost')),\n  CONSTRAINT \"SalesLeadEvent_kind_check_0f2fb400\" CHECK (\"kind\" IN ('created', 'stage_changed', 'note', 'follow_up_set', 'assigned', 'quotation_created', 'order_created')),\n  CONSTRAINT \"SalesLeadEvent_toStage_check_c5cb50b7\" CHECK (\"toStage\" IN ('new', 'contacted', 'qualified', 'quotation', 'won', 'lost'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SalesLeadEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLeadEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SalesLeadEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SalesOrder",
+    "label": "Create table \"SalesOrder\"",
+    "summary": "Creates table \"SalesOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SalesOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SalesOrder\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrder\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SalesOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SalesOrder\"",
+        "sql": "CREATE TABLE \"public\".\"SalesOrder\" (\n  \"businessName\" text NOT NULL,\n  \"cancelReason\" text,\n  \"cancelledAt\" timestamptz(3),\n  \"cancelledById\" int4,\n  \"contactName\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" int4 NOT NULL,\n  \"currency\" character(3) NOT NULL,\n  \"discountTotal\" numeric(18,2) NOT NULL,\n  \"email\" text,\n  \"id\" SERIAL NOT NULL,\n  \"leadId\" int4 NOT NULL,\n  \"phone\" text,\n  \"quotationId\" int4 NOT NULL,\n  \"status\" text DEFAULT 'confirmed' NOT NULL,\n  \"subtotal\" numeric(18,2) NOT NULL,\n  \"terms\" text,\n  \"total\" numeric(18,2) NOT NULL,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SalesOrder_status_check_e2d7653d\" CHECK (\"status\" IN ('confirmed', 'cancelled')),\n  CONSTRAINT \"sales_order_cancel_058018d6\" CHECK (status <> 'cancelled' OR (\"cancelReason\" IS NOT NULL AND \"cancelledAt\" IS NOT NULL AND \"cancelledById\" IS NOT NULL)),\n  CONSTRAINT \"sales_order_currency_c6d8a335\" CHECK (currency ~ '^[A-Z]{3}$'),\n  CONSTRAINT \"sales_order_total_f0289f74\" CHECK (total = subtotal - \"discountTotal\" AND subtotal >= 0 AND \"discountTotal\" >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SalesOrder\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrder\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SalesOrder\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SalesOrderLine",
+    "label": "Create table \"SalesOrderLine\"",
+    "summary": "Creates table \"SalesOrderLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SalesOrderLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SalesOrderLine\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrderLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SalesOrderLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SalesOrderLine\"",
+        "sql": "CREATE TABLE \"public\".\"SalesOrderLine\" (\n  \"description\" text NOT NULL,\n  \"discount\" numeric(18,2) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"kind\" text NOT NULL,\n  \"lineTotal\" numeric(18,2) NOT NULL,\n  \"orderId\" int4 NOT NULL,\n  \"position\" int4 NOT NULL,\n  \"quantity\" int4 NOT NULL,\n  \"unitPrice\" numeric(18,2) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SalesOrderLine_kind_check_dbdc0af8\" CHECK (\"kind\" IN ('software', 'hardware', 'service', 'other')),\n  CONSTRAINT \"sales_order_line_total_cd3b6153\" CHECK (quantity > 0 AND \"lineTotal\" = quantity * \"unitPrice\" - discount)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SalesOrderLine\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrderLine\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SalesOrderLine\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SalesQuotation",
+    "label": "Create table \"SalesQuotation\"",
+    "summary": "Creates table \"SalesQuotation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SalesQuotation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SalesQuotation\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SalesQuotation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SalesQuotation\"",
+        "sql": "CREATE TABLE \"public\".\"SalesQuotation\" (\n  \"approvedAt\" timestamptz(3),\n  \"approvedById\" int4,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" int4 NOT NULL,\n  \"currency\" character(3) DEFAULT 'LKR' NOT NULL,\n  \"decidedAt\" timestamptz(3),\n  \"discountBps\" int4 DEFAULT 0 NOT NULL,\n  \"discountTotal\" numeric(18,2) DEFAULT '0.00'::numeric(18,2) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"leadId\" int4 NOT NULL,\n  \"requiresApproval\" bool DEFAULT false NOT NULL,\n  \"sentAt\" timestamptz(3),\n  \"status\" text DEFAULT 'draft' NOT NULL,\n  \"subtotal\" numeric(18,2) DEFAULT '0.00'::numeric(18,2) NOT NULL,\n  \"terms\" text,\n  \"total\" numeric(18,2) DEFAULT '0.00'::numeric(18,2) NOT NULL,\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"validUntil\" date NOT NULL,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SalesQuotation_status_check_f81c4354\" CHECK (\"status\" IN ('draft', 'pending_approval', 'sent', 'accepted', 'rejected', 'expired', 'cancelled')),\n  CONSTRAINT \"sales_quote_amounts_8ef5f61f\" CHECK (subtotal >= 0 AND \"discountTotal\" >= 0 AND \"discountTotal\" <= subtotal),\n  CONSTRAINT \"sales_quote_approver_independent_27df3fde\" CHECK (\"approvedById\" IS NULL OR \"approvedById\" <> \"createdById\"),\n  CONSTRAINT \"sales_quote_currency_c6d8a335\" CHECK (currency ~ '^[A-Z]{3}$'),\n  CONSTRAINT \"sales_quote_discount_bps_909406af\" CHECK (\"discountBps\" >= 0 AND \"discountBps\" <= 10000),\n  CONSTRAINT \"sales_quote_total_b2fdef16\" CHECK (total = subtotal - \"discountTotal\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SalesQuotation\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotation\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SalesQuotation\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SalesQuotationEvent",
+    "label": "Create table \"SalesQuotationEvent\"",
+    "summary": "Creates table \"SalesQuotationEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SalesQuotationEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SalesQuotationEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotationEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SalesQuotationEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SalesQuotationEvent\"",
+        "sql": "CREATE TABLE \"public\".\"SalesQuotationEvent\" (\n  \"actorId\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"fromStatus\" text,\n  \"id\" SERIAL NOT NULL,\n  \"note\" text NOT NULL,\n  \"quotationId\" int4 NOT NULL,\n  \"toStatus\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SalesQuotationEvent_fromStatus_check_28e51a10\" CHECK (\"fromStatus\" IN ('draft', 'pending_approval', 'sent', 'accepted', 'rejected', 'expired', 'cancelled')),\n  CONSTRAINT \"SalesQuotationEvent_toStatus_check_212d692f\" CHECK (\"toStatus\" IN ('draft', 'pending_approval', 'sent', 'accepted', 'rejected', 'expired', 'cancelled'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SalesQuotationEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotationEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SalesQuotationEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SalesQuotationLine",
+    "label": "Create table \"SalesQuotationLine\"",
+    "summary": "Creates table \"SalesQuotationLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SalesQuotationLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SalesQuotationLine\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotationLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SalesQuotationLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SalesQuotationLine\"",
+        "sql": "CREATE TABLE \"public\".\"SalesQuotationLine\" (\n  \"description\" text NOT NULL,\n  \"discount\" numeric(18,2) DEFAULT '0.00'::numeric(18,2) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"kind\" text NOT NULL,\n  \"lineTotal\" numeric(18,2) NOT NULL,\n  \"position\" int4 NOT NULL,\n  \"quantity\" int4 NOT NULL,\n  \"quotationId\" int4 NOT NULL,\n  \"unitPrice\" numeric(18,2) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"SalesQuotationLine_kind_check_dbdc0af8\" CHECK (\"kind\" IN ('software', 'hardware', 'service', 'other')),\n  CONSTRAINT \"sales_quote_line_amounts_61b8d28c\" CHECK (\"unitPrice\" >= 0 AND discount >= 0 AND discount <= quantity * \"unitPrice\"),\n  CONSTRAINT \"sales_quote_line_quantity_885a5d9c\" CHECK (quantity > 0 AND quantity <= 100000),\n  CONSTRAINT \"sales_quote_line_total_573fdef9\" CHECK (\"lineTotal\" = quantity * \"unitPrice\" - discount)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SalesQuotationLine\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotationLine\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SalesQuotationLine\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.SalesOrder.SalesOrder_quotationId_key",
+    "label": "Add unique constraint on \"SalesOrder\" (quotationId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "SalesOrder_quotationId_key",
+        "table": "SalesOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SalesOrder_quotationId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesOrder_quotationId_key",
+          "public",
+          "\"public\".\"SalesOrder\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"SalesOrder_quotationId_key\" on \"SalesOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"SalesOrder_quotationId_key\"",
+        "sql": "ALTER TABLE \"public\".\"SalesOrder\" ADD CONSTRAINT \"SalesOrder_quotationId_key\" UNIQUE (\"quotationId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"SalesOrder_quotationId_key\" exists on (quotationId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "SalesOrder_quotationId_key",
+          "public",
+          "\"public\".\"SalesOrder\"",
+          "u",
+          "[\"quotationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.SalesOrderLine.SalesOrderLine_orderId_position_key",
+    "label": "Add unique constraint on \"SalesOrderLine\" (orderId, position)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "SalesOrderLine_orderId_position_key",
+        "table": "SalesOrderLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SalesOrderLine_orderId_position_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesOrderLine_orderId_position_key",
+          "public",
+          "\"public\".\"SalesOrderLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"SalesOrderLine_orderId_position_key\" on \"SalesOrderLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"SalesOrderLine_orderId_position_key\"",
+        "sql": "ALTER TABLE \"public\".\"SalesOrderLine\" ADD CONSTRAINT \"SalesOrderLine_orderId_position_key\" UNIQUE (\"orderId\", \"position\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"SalesOrderLine_orderId_position_key\" exists on (orderId, position)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "SalesOrderLine_orderId_position_key",
+          "public",
+          "\"public\".\"SalesOrderLine\"",
+          "u",
+          "[\"orderId\",\"position\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.SalesQuotationLine.SalesQuotationLine_quotationId_position_key",
+    "label": "Add unique constraint on \"SalesQuotationLine\" (quotationId, position)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "SalesQuotationLine_quotationId_position_key",
+        "table": "SalesQuotationLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SalesQuotationLine_quotationId_position_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesQuotationLine_quotationId_position_key",
+          "public",
+          "\"public\".\"SalesQuotationLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"SalesQuotationLine_quotationId_position_key\" on \"SalesQuotationLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"SalesQuotationLine_quotationId_position_key\"",
+        "sql": "ALTER TABLE \"public\".\"SalesQuotationLine\" ADD CONSTRAINT \"SalesQuotationLine_quotationId_position_key\" UNIQUE (\"quotationId\", \"position\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"SalesQuotationLine_quotationId_position_key\" exists on (quotationId, position)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "SalesQuotationLine_quotationId_position_key",
+          "public",
+          "\"public\".\"SalesQuotationLine\"",
+          "u",
+          "[\"quotationId\",\"position\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesLead.SalesLead_createdById_idx_8bf640ed",
+    "label": "Create index \"SalesLead_createdById_idx_8bf640ed\" on \"SalesLead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesLead_createdById_idx_8bf640ed",
+        "table": "SalesLead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesLead_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLead_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesLead_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesLead_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"SalesLead_createdById_idx_8bf640ed\" ON \"public\".\"SalesLead\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesLead_createdById_idx_8bf640ed\" exists on \"SalesLead\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLead_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"SalesLead\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesLead.SalesLead_nextFollowUpOn_idx_bcc63abd",
+    "label": "Create index \"SalesLead_nextFollowUpOn_idx_bcc63abd\" on \"SalesLead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesLead_nextFollowUpOn_idx_bcc63abd",
+        "table": "SalesLead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesLead_nextFollowUpOn_idx_bcc63abd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLead_nextFollowUpOn_idx_bcc63abd\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesLead_nextFollowUpOn_idx_bcc63abd\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesLead_nextFollowUpOn_idx_bcc63abd\"",
+        "sql": "CREATE INDEX \"SalesLead_nextFollowUpOn_idx_bcc63abd\" ON \"public\".\"SalesLead\" (\"nextFollowUpOn\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesLead_nextFollowUpOn_idx_bcc63abd\" exists on \"SalesLead\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLead_nextFollowUpOn_idx_bcc63abd\"",
+          "i",
+          "I",
+          "\"public\".\"SalesLead\"",
+          "btree",
+          "[\"nextFollowUpOn\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesLead.SalesLead_ownerId_idx_e2d0c1ef",
+    "label": "Create index \"SalesLead_ownerId_idx_e2d0c1ef\" on \"SalesLead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesLead_ownerId_idx_e2d0c1ef",
+        "table": "SalesLead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesLead_ownerId_idx_e2d0c1ef\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLead_ownerId_idx_e2d0c1ef\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesLead_ownerId_idx_e2d0c1ef\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesLead_ownerId_idx_e2d0c1ef\"",
+        "sql": "CREATE INDEX \"SalesLead_ownerId_idx_e2d0c1ef\" ON \"public\".\"SalesLead\" (\"ownerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesLead_ownerId_idx_e2d0c1ef\" exists on \"SalesLead\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLead_ownerId_idx_e2d0c1ef\"",
+          "i",
+          "I",
+          "\"public\".\"SalesLead\"",
+          "btree",
+          "[\"ownerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesLead.SalesLead_stage_updatedAt_idx_3feb6f7f",
+    "label": "Create index \"SalesLead_stage_updatedAt_idx_3feb6f7f\" on \"SalesLead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesLead_stage_updatedAt_idx_3feb6f7f",
+        "table": "SalesLead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesLead_stage_updatedAt_idx_3feb6f7f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLead_stage_updatedAt_idx_3feb6f7f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesLead_stage_updatedAt_idx_3feb6f7f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesLead_stage_updatedAt_idx_3feb6f7f\"",
+        "sql": "CREATE INDEX \"SalesLead_stage_updatedAt_idx_3feb6f7f\" ON \"public\".\"SalesLead\" (\"stage\", \"updatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesLead_stage_updatedAt_idx_3feb6f7f\" exists on \"SalesLead\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLead_stage_updatedAt_idx_3feb6f7f\"",
+          "i",
+          "I",
+          "\"public\".\"SalesLead\"",
+          "btree",
+          "[\"stage\",\"updatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesLeadEvent.SalesLeadEvent_actorId_idx_a58f6b4b",
+    "label": "Create index \"SalesLeadEvent_actorId_idx_a58f6b4b\" on \"SalesLeadEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesLeadEvent_actorId_idx_a58f6b4b",
+        "table": "SalesLeadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesLeadEvent_actorId_idx_a58f6b4b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLeadEvent_actorId_idx_a58f6b4b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesLeadEvent_actorId_idx_a58f6b4b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesLeadEvent_actorId_idx_a58f6b4b\"",
+        "sql": "CREATE INDEX \"SalesLeadEvent_actorId_idx_a58f6b4b\" ON \"public\".\"SalesLeadEvent\" (\"actorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesLeadEvent_actorId_idx_a58f6b4b\" exists on \"SalesLeadEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLeadEvent_actorId_idx_a58f6b4b\"",
+          "i",
+          "I",
+          "\"public\".\"SalesLeadEvent\"",
+          "btree",
+          "[\"actorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesLeadEvent.SalesLeadEvent_leadId_createdAt_idx_634711b6",
+    "label": "Create index \"SalesLeadEvent_leadId_createdAt_idx_634711b6\" on \"SalesLeadEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesLeadEvent_leadId_createdAt_idx_634711b6",
+        "table": "SalesLeadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesLeadEvent_leadId_createdAt_idx_634711b6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLeadEvent_leadId_createdAt_idx_634711b6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesLeadEvent_leadId_createdAt_idx_634711b6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesLeadEvent_leadId_createdAt_idx_634711b6\"",
+        "sql": "CREATE INDEX \"SalesLeadEvent_leadId_createdAt_idx_634711b6\" ON \"public\".\"SalesLeadEvent\" (\"leadId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesLeadEvent_leadId_createdAt_idx_634711b6\" exists on \"SalesLeadEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLeadEvent_leadId_createdAt_idx_634711b6\"",
+          "i",
+          "I",
+          "\"public\".\"SalesLeadEvent\"",
+          "btree",
+          "[\"leadId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesLeadEvent.SalesLeadEvent_leadId_idx_9113844c",
+    "label": "Create index \"SalesLeadEvent_leadId_idx_9113844c\" on \"SalesLeadEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesLeadEvent_leadId_idx_9113844c",
+        "table": "SalesLeadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesLeadEvent_leadId_idx_9113844c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLeadEvent_leadId_idx_9113844c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesLeadEvent_leadId_idx_9113844c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesLeadEvent_leadId_idx_9113844c\"",
+        "sql": "CREATE INDEX \"SalesLeadEvent_leadId_idx_9113844c\" ON \"public\".\"SalesLeadEvent\" (\"leadId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesLeadEvent_leadId_idx_9113844c\" exists on \"SalesLeadEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLeadEvent_leadId_idx_9113844c\"",
+          "i",
+          "I",
+          "\"public\".\"SalesLeadEvent\"",
+          "btree",
+          "[\"leadId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesOrder.SalesOrder_cancelledById_idx_03ce7bea",
+    "label": "Create index \"SalesOrder_cancelledById_idx_03ce7bea\" on \"SalesOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesOrder_cancelledById_idx_03ce7bea",
+        "table": "SalesOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesOrder_cancelledById_idx_03ce7bea\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrder_cancelledById_idx_03ce7bea\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesOrder_cancelledById_idx_03ce7bea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesOrder_cancelledById_idx_03ce7bea\"",
+        "sql": "CREATE INDEX \"SalesOrder_cancelledById_idx_03ce7bea\" ON \"public\".\"SalesOrder\" (\"cancelledById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesOrder_cancelledById_idx_03ce7bea\" exists on \"SalesOrder\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrder_cancelledById_idx_03ce7bea\"",
+          "i",
+          "I",
+          "\"public\".\"SalesOrder\"",
+          "btree",
+          "[\"cancelledById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesOrder.SalesOrder_createdById_idx_8bf640ed",
+    "label": "Create index \"SalesOrder_createdById_idx_8bf640ed\" on \"SalesOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesOrder_createdById_idx_8bf640ed",
+        "table": "SalesOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesOrder_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrder_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesOrder_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesOrder_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"SalesOrder_createdById_idx_8bf640ed\" ON \"public\".\"SalesOrder\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesOrder_createdById_idx_8bf640ed\" exists on \"SalesOrder\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrder_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"SalesOrder\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesOrder.SalesOrder_leadId_idx_9113844c",
+    "label": "Create index \"SalesOrder_leadId_idx_9113844c\" on \"SalesOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesOrder_leadId_idx_9113844c",
+        "table": "SalesOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesOrder_leadId_idx_9113844c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrder_leadId_idx_9113844c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesOrder_leadId_idx_9113844c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesOrder_leadId_idx_9113844c\"",
+        "sql": "CREATE INDEX \"SalesOrder_leadId_idx_9113844c\" ON \"public\".\"SalesOrder\" (\"leadId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesOrder_leadId_idx_9113844c\" exists on \"SalesOrder\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrder_leadId_idx_9113844c\"",
+          "i",
+          "I",
+          "\"public\".\"SalesOrder\"",
+          "btree",
+          "[\"leadId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesOrder.SalesOrder_status_createdAt_idx_58610442",
+    "label": "Create index \"SalesOrder_status_createdAt_idx_58610442\" on \"SalesOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesOrder_status_createdAt_idx_58610442",
+        "table": "SalesOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesOrder_status_createdAt_idx_58610442\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrder_status_createdAt_idx_58610442\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesOrder_status_createdAt_idx_58610442\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesOrder_status_createdAt_idx_58610442\"",
+        "sql": "CREATE INDEX \"SalesOrder_status_createdAt_idx_58610442\" ON \"public\".\"SalesOrder\" (\"status\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesOrder_status_createdAt_idx_58610442\" exists on \"SalesOrder\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrder_status_createdAt_idx_58610442\"",
+          "i",
+          "I",
+          "\"public\".\"SalesOrder\"",
+          "btree",
+          "[\"status\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesOrderLine.SalesOrderLine_orderId_idx_d284871b",
+    "label": "Create index \"SalesOrderLine_orderId_idx_d284871b\" on \"SalesOrderLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesOrderLine_orderId_idx_d284871b",
+        "table": "SalesOrderLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesOrderLine_orderId_idx_d284871b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrderLine_orderId_idx_d284871b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesOrderLine_orderId_idx_d284871b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesOrderLine_orderId_idx_d284871b\"",
+        "sql": "CREATE INDEX \"SalesOrderLine_orderId_idx_d284871b\" ON \"public\".\"SalesOrderLine\" (\"orderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesOrderLine_orderId_idx_d284871b\" exists on \"SalesOrderLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesOrderLine_orderId_idx_d284871b\"",
+          "i",
+          "I",
+          "\"public\".\"SalesOrderLine\"",
+          "btree",
+          "[\"orderId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesQuotation.SalesQuotation_approvedById_idx_01ef8410",
+    "label": "Create index \"SalesQuotation_approvedById_idx_01ef8410\" on \"SalesQuotation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesQuotation_approvedById_idx_01ef8410",
+        "table": "SalesQuotation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesQuotation_approvedById_idx_01ef8410\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotation_approvedById_idx_01ef8410\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesQuotation_approvedById_idx_01ef8410\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesQuotation_approvedById_idx_01ef8410\"",
+        "sql": "CREATE INDEX \"SalesQuotation_approvedById_idx_01ef8410\" ON \"public\".\"SalesQuotation\" (\"approvedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesQuotation_approvedById_idx_01ef8410\" exists on \"SalesQuotation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotation_approvedById_idx_01ef8410\"",
+          "i",
+          "I",
+          "\"public\".\"SalesQuotation\"",
+          "btree",
+          "[\"approvedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesQuotation.SalesQuotation_createdById_idx_8bf640ed",
+    "label": "Create index \"SalesQuotation_createdById_idx_8bf640ed\" on \"SalesQuotation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesQuotation_createdById_idx_8bf640ed",
+        "table": "SalesQuotation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesQuotation_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotation_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesQuotation_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesQuotation_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"SalesQuotation_createdById_idx_8bf640ed\" ON \"public\".\"SalesQuotation\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesQuotation_createdById_idx_8bf640ed\" exists on \"SalesQuotation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotation_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"SalesQuotation\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesQuotation.SalesQuotation_leadId_idx_9113844c",
+    "label": "Create index \"SalesQuotation_leadId_idx_9113844c\" on \"SalesQuotation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesQuotation_leadId_idx_9113844c",
+        "table": "SalesQuotation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesQuotation_leadId_idx_9113844c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotation_leadId_idx_9113844c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesQuotation_leadId_idx_9113844c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesQuotation_leadId_idx_9113844c\"",
+        "sql": "CREATE INDEX \"SalesQuotation_leadId_idx_9113844c\" ON \"public\".\"SalesQuotation\" (\"leadId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesQuotation_leadId_idx_9113844c\" exists on \"SalesQuotation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotation_leadId_idx_9113844c\"",
+          "i",
+          "I",
+          "\"public\".\"SalesQuotation\"",
+          "btree",
+          "[\"leadId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesQuotation.SalesQuotation_status_updatedAt_idx_29f913bb",
+    "label": "Create index \"SalesQuotation_status_updatedAt_idx_29f913bb\" on \"SalesQuotation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesQuotation_status_updatedAt_idx_29f913bb",
+        "table": "SalesQuotation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesQuotation_status_updatedAt_idx_29f913bb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotation_status_updatedAt_idx_29f913bb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesQuotation_status_updatedAt_idx_29f913bb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesQuotation_status_updatedAt_idx_29f913bb\"",
+        "sql": "CREATE INDEX \"SalesQuotation_status_updatedAt_idx_29f913bb\" ON \"public\".\"SalesQuotation\" (\"status\", \"updatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesQuotation_status_updatedAt_idx_29f913bb\" exists on \"SalesQuotation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotation_status_updatedAt_idx_29f913bb\"",
+          "i",
+          "I",
+          "\"public\".\"SalesQuotation\"",
+          "btree",
+          "[\"status\",\"updatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesQuotationEvent.SalesQuotationEvent_actorId_idx_a58f6b4b",
+    "label": "Create index \"SalesQuotationEvent_actorId_idx_a58f6b4b\" on \"SalesQuotationEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesQuotationEvent_actorId_idx_a58f6b4b",
+        "table": "SalesQuotationEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesQuotationEvent_actorId_idx_a58f6b4b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotationEvent_actorId_idx_a58f6b4b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesQuotationEvent_actorId_idx_a58f6b4b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesQuotationEvent_actorId_idx_a58f6b4b\"",
+        "sql": "CREATE INDEX \"SalesQuotationEvent_actorId_idx_a58f6b4b\" ON \"public\".\"SalesQuotationEvent\" (\"actorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesQuotationEvent_actorId_idx_a58f6b4b\" exists on \"SalesQuotationEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotationEvent_actorId_idx_a58f6b4b\"",
+          "i",
+          "I",
+          "\"public\".\"SalesQuotationEvent\"",
+          "btree",
+          "[\"actorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesQuotationEvent.SalesQuotationEvent_quotationId_createdAt_idx_e2b459a1",
+    "label": "Create index \"SalesQuotationEvent_quotationId_createdAt_idx_e2b459a1\" on \"SalesQuotationEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesQuotationEvent_quotationId_createdAt_idx_e2b459a1",
+        "table": "SalesQuotationEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesQuotationEvent_quotationId_createdAt_idx_e2b459a1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotationEvent_quotationId_createdAt_idx_e2b459a1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesQuotationEvent_quotationId_createdAt_idx_e2b459a1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesQuotationEvent_quotationId_createdAt_idx_e2b459a1\"",
+        "sql": "CREATE INDEX \"SalesQuotationEvent_quotationId_createdAt_idx_e2b459a1\" ON \"public\".\"SalesQuotationEvent\" (\"quotationId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesQuotationEvent_quotationId_createdAt_idx_e2b459a1\" exists on \"SalesQuotationEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotationEvent_quotationId_createdAt_idx_e2b459a1\"",
+          "i",
+          "I",
+          "\"public\".\"SalesQuotationEvent\"",
+          "btree",
+          "[\"quotationId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesQuotationEvent.SalesQuotationEvent_quotationId_idx_951eb9ae",
+    "label": "Create index \"SalesQuotationEvent_quotationId_idx_951eb9ae\" on \"SalesQuotationEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesQuotationEvent_quotationId_idx_951eb9ae",
+        "table": "SalesQuotationEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesQuotationEvent_quotationId_idx_951eb9ae\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotationEvent_quotationId_idx_951eb9ae\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesQuotationEvent_quotationId_idx_951eb9ae\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesQuotationEvent_quotationId_idx_951eb9ae\"",
+        "sql": "CREATE INDEX \"SalesQuotationEvent_quotationId_idx_951eb9ae\" ON \"public\".\"SalesQuotationEvent\" (\"quotationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesQuotationEvent_quotationId_idx_951eb9ae\" exists on \"SalesQuotationEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotationEvent_quotationId_idx_951eb9ae\"",
+          "i",
+          "I",
+          "\"public\".\"SalesQuotationEvent\"",
+          "btree",
+          "[\"quotationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesQuotationLine.SalesQuotationLine_quotationId_idx_951eb9ae",
+    "label": "Create index \"SalesQuotationLine_quotationId_idx_951eb9ae\" on \"SalesQuotationLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesQuotationLine_quotationId_idx_951eb9ae",
+        "table": "SalesQuotationLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesQuotationLine_quotationId_idx_951eb9ae\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotationLine_quotationId_idx_951eb9ae\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesQuotationLine_quotationId_idx_951eb9ae\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesQuotationLine_quotationId_idx_951eb9ae\"",
+        "sql": "CREATE INDEX \"SalesQuotationLine_quotationId_idx_951eb9ae\" ON \"public\".\"SalesQuotationLine\" (\"quotationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesQuotationLine_quotationId_idx_951eb9ae\" exists on \"SalesQuotationLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesQuotationLine_quotationId_idx_951eb9ae\"",
+          "i",
+          "I",
+          "\"public\".\"SalesQuotationLine\"",
+          "btree",
+          "[\"quotationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesLead.SalesLead_ownerId_fkey",
+    "label": "Add foreign key \"SalesLead_ownerId_fkey\" on \"SalesLead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesLead_ownerId_fkey",
+        "table": "SalesLead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesLead_ownerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesLead_ownerId_fkey",
+          "public",
+          "\"public\".\"SalesLead\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesLead_ownerId_fkey\" on \"SalesLead\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesLead_ownerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesLead\"\nADD CONSTRAINT \"SalesLead_ownerId_fkey\"\nFOREIGN KEY (\"ownerId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesLead_ownerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesLead_ownerId_fkey",
+          "public",
+          "\"public\".\"SalesLead\"",
+          "f",
+          "[\"ownerId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesLead.SalesLead_createdById_fkey",
+    "label": "Add foreign key \"SalesLead_createdById_fkey\" on \"SalesLead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesLead_createdById_fkey",
+        "table": "SalesLead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesLead_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesLead_createdById_fkey",
+          "public",
+          "\"public\".\"SalesLead\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesLead_createdById_fkey\" on \"SalesLead\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesLead_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesLead\"\nADD CONSTRAINT \"SalesLead_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesLead_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesLead_createdById_fkey",
+          "public",
+          "\"public\".\"SalesLead\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesLeadEvent.SalesLeadEvent_leadId_fkey",
+    "label": "Add foreign key \"SalesLeadEvent_leadId_fkey\" on \"SalesLeadEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesLeadEvent_leadId_fkey",
+        "table": "SalesLeadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesLeadEvent_leadId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesLeadEvent_leadId_fkey",
+          "public",
+          "\"public\".\"SalesLeadEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesLeadEvent_leadId_fkey\" on \"SalesLeadEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesLeadEvent_leadId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesLeadEvent\"\nADD CONSTRAINT \"SalesLeadEvent_leadId_fkey\"\nFOREIGN KEY (\"leadId\")\nREFERENCES \"public\".\"SalesLead\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesLeadEvent_leadId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesLeadEvent_leadId_fkey",
+          "public",
+          "\"public\".\"SalesLeadEvent\"",
+          "f",
+          "[\"leadId\"]",
+          "\"public\".\"SalesLead\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesLeadEvent.SalesLeadEvent_actorId_fkey",
+    "label": "Add foreign key \"SalesLeadEvent_actorId_fkey\" on \"SalesLeadEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesLeadEvent_actorId_fkey",
+        "table": "SalesLeadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesLeadEvent_actorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesLeadEvent_actorId_fkey",
+          "public",
+          "\"public\".\"SalesLeadEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesLeadEvent_actorId_fkey\" on \"SalesLeadEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesLeadEvent_actorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesLeadEvent\"\nADD CONSTRAINT \"SalesLeadEvent_actorId_fkey\"\nFOREIGN KEY (\"actorId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesLeadEvent_actorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesLeadEvent_actorId_fkey",
+          "public",
+          "\"public\".\"SalesLeadEvent\"",
+          "f",
+          "[\"actorId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesOrder.SalesOrder_quotationId_fkey",
+    "label": "Add foreign key \"SalesOrder_quotationId_fkey\" on \"SalesOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesOrder_quotationId_fkey",
+        "table": "SalesOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesOrder_quotationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesOrder_quotationId_fkey",
+          "public",
+          "\"public\".\"SalesOrder\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesOrder_quotationId_fkey\" on \"SalesOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesOrder_quotationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesOrder\"\nADD CONSTRAINT \"SalesOrder_quotationId_fkey\"\nFOREIGN KEY (\"quotationId\")\nREFERENCES \"public\".\"SalesQuotation\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesOrder_quotationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesOrder_quotationId_fkey",
+          "public",
+          "\"public\".\"SalesOrder\"",
+          "f",
+          "[\"quotationId\"]",
+          "\"public\".\"SalesQuotation\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesOrder.SalesOrder_leadId_fkey",
+    "label": "Add foreign key \"SalesOrder_leadId_fkey\" on \"SalesOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesOrder_leadId_fkey",
+        "table": "SalesOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesOrder_leadId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesOrder_leadId_fkey",
+          "public",
+          "\"public\".\"SalesOrder\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesOrder_leadId_fkey\" on \"SalesOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesOrder_leadId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesOrder\"\nADD CONSTRAINT \"SalesOrder_leadId_fkey\"\nFOREIGN KEY (\"leadId\")\nREFERENCES \"public\".\"SalesLead\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesOrder_leadId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesOrder_leadId_fkey",
+          "public",
+          "\"public\".\"SalesOrder\"",
+          "f",
+          "[\"leadId\"]",
+          "\"public\".\"SalesLead\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesOrder.SalesOrder_createdById_fkey",
+    "label": "Add foreign key \"SalesOrder_createdById_fkey\" on \"SalesOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesOrder_createdById_fkey",
+        "table": "SalesOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesOrder_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesOrder_createdById_fkey",
+          "public",
+          "\"public\".\"SalesOrder\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesOrder_createdById_fkey\" on \"SalesOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesOrder_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesOrder\"\nADD CONSTRAINT \"SalesOrder_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesOrder_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesOrder_createdById_fkey",
+          "public",
+          "\"public\".\"SalesOrder\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesOrder.SalesOrder_cancelledById_fkey",
+    "label": "Add foreign key \"SalesOrder_cancelledById_fkey\" on \"SalesOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesOrder_cancelledById_fkey",
+        "table": "SalesOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesOrder_cancelledById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesOrder_cancelledById_fkey",
+          "public",
+          "\"public\".\"SalesOrder\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesOrder_cancelledById_fkey\" on \"SalesOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesOrder_cancelledById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesOrder\"\nADD CONSTRAINT \"SalesOrder_cancelledById_fkey\"\nFOREIGN KEY (\"cancelledById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesOrder_cancelledById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesOrder_cancelledById_fkey",
+          "public",
+          "\"public\".\"SalesOrder\"",
+          "f",
+          "[\"cancelledById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesOrderLine.SalesOrderLine_orderId_fkey",
+    "label": "Add foreign key \"SalesOrderLine_orderId_fkey\" on \"SalesOrderLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesOrderLine_orderId_fkey",
+        "table": "SalesOrderLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesOrderLine_orderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesOrderLine_orderId_fkey",
+          "public",
+          "\"public\".\"SalesOrderLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesOrderLine_orderId_fkey\" on \"SalesOrderLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesOrderLine_orderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesOrderLine\"\nADD CONSTRAINT \"SalesOrderLine_orderId_fkey\"\nFOREIGN KEY (\"orderId\")\nREFERENCES \"public\".\"SalesOrder\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesOrderLine_orderId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesOrderLine_orderId_fkey",
+          "public",
+          "\"public\".\"SalesOrderLine\"",
+          "f",
+          "[\"orderId\"]",
+          "\"public\".\"SalesOrder\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesQuotation.SalesQuotation_leadId_fkey",
+    "label": "Add foreign key \"SalesQuotation_leadId_fkey\" on \"SalesQuotation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesQuotation_leadId_fkey",
+        "table": "SalesQuotation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesQuotation_leadId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesQuotation_leadId_fkey",
+          "public",
+          "\"public\".\"SalesQuotation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesQuotation_leadId_fkey\" on \"SalesQuotation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesQuotation_leadId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesQuotation\"\nADD CONSTRAINT \"SalesQuotation_leadId_fkey\"\nFOREIGN KEY (\"leadId\")\nREFERENCES \"public\".\"SalesLead\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesQuotation_leadId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesQuotation_leadId_fkey",
+          "public",
+          "\"public\".\"SalesQuotation\"",
+          "f",
+          "[\"leadId\"]",
+          "\"public\".\"SalesLead\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesQuotation.SalesQuotation_createdById_fkey",
+    "label": "Add foreign key \"SalesQuotation_createdById_fkey\" on \"SalesQuotation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesQuotation_createdById_fkey",
+        "table": "SalesQuotation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesQuotation_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesQuotation_createdById_fkey",
+          "public",
+          "\"public\".\"SalesQuotation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesQuotation_createdById_fkey\" on \"SalesQuotation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesQuotation_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesQuotation\"\nADD CONSTRAINT \"SalesQuotation_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesQuotation_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesQuotation_createdById_fkey",
+          "public",
+          "\"public\".\"SalesQuotation\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesQuotation.SalesQuotation_approvedById_fkey",
+    "label": "Add foreign key \"SalesQuotation_approvedById_fkey\" on \"SalesQuotation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesQuotation_approvedById_fkey",
+        "table": "SalesQuotation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesQuotation_approvedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesQuotation_approvedById_fkey",
+          "public",
+          "\"public\".\"SalesQuotation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesQuotation_approvedById_fkey\" on \"SalesQuotation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesQuotation_approvedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesQuotation\"\nADD CONSTRAINT \"SalesQuotation_approvedById_fkey\"\nFOREIGN KEY (\"approvedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesQuotation_approvedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesQuotation_approvedById_fkey",
+          "public",
+          "\"public\".\"SalesQuotation\"",
+          "f",
+          "[\"approvedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesQuotationEvent.SalesQuotationEvent_quotationId_fkey",
+    "label": "Add foreign key \"SalesQuotationEvent_quotationId_fkey\" on \"SalesQuotationEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesQuotationEvent_quotationId_fkey",
+        "table": "SalesQuotationEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesQuotationEvent_quotationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesQuotationEvent_quotationId_fkey",
+          "public",
+          "\"public\".\"SalesQuotationEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesQuotationEvent_quotationId_fkey\" on \"SalesQuotationEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesQuotationEvent_quotationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesQuotationEvent\"\nADD CONSTRAINT \"SalesQuotationEvent_quotationId_fkey\"\nFOREIGN KEY (\"quotationId\")\nREFERENCES \"public\".\"SalesQuotation\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesQuotationEvent_quotationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesQuotationEvent_quotationId_fkey",
+          "public",
+          "\"public\".\"SalesQuotationEvent\"",
+          "f",
+          "[\"quotationId\"]",
+          "\"public\".\"SalesQuotation\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesQuotationEvent.SalesQuotationEvent_actorId_fkey",
+    "label": "Add foreign key \"SalesQuotationEvent_actorId_fkey\" on \"SalesQuotationEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesQuotationEvent_actorId_fkey",
+        "table": "SalesQuotationEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesQuotationEvent_actorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesQuotationEvent_actorId_fkey",
+          "public",
+          "\"public\".\"SalesQuotationEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesQuotationEvent_actorId_fkey\" on \"SalesQuotationEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesQuotationEvent_actorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesQuotationEvent\"\nADD CONSTRAINT \"SalesQuotationEvent_actorId_fkey\"\nFOREIGN KEY (\"actorId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesQuotationEvent_actorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesQuotationEvent_actorId_fkey",
+          "public",
+          "\"public\".\"SalesQuotationEvent\"",
+          "f",
+          "[\"actorId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesQuotationLine.SalesQuotationLine_quotationId_fkey",
+    "label": "Add foreign key \"SalesQuotationLine_quotationId_fkey\" on \"SalesQuotationLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesQuotationLine_quotationId_fkey",
+        "table": "SalesQuotationLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesQuotationLine_quotationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesQuotationLine_quotationId_fkey",
+          "public",
+          "\"public\".\"SalesQuotationLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesQuotationLine_quotationId_fkey\" on \"SalesQuotationLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesQuotationLine_quotationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesQuotationLine\"\nADD CONSTRAINT \"SalesQuotationLine_quotationId_fkey\"\nFOREIGN KEY (\"quotationId\")\nREFERENCES \"public\".\"SalesQuotation\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesQuotationLine_quotationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesQuotationLine_quotationId_fkey",
+          "public",
+          "\"public\".\"SalesQuotationLine\"",
+          "f",
+          "[\"quotationId\"]",
+          "\"public\".\"SalesQuotation\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]

@@ -15,6 +15,9 @@ export const permissions = [
   'finance.manage',
   'finance.import',
   'finance.review',
+  'sales.read',
+  'sales.manage',
+  'sales.approve',
 ] as const;
 export type Permission = (typeof permissions)[number];
 export const initialRoles = {

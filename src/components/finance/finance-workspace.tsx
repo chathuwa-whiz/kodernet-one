@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, FileSpreadsheet, ListChecks } from 'lucide-react';
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, FileSpreadsheet, FileText, ListChecks } from 'lucide-react';
 import { cn } from 'cn';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -91,15 +91,15 @@ export function FinanceWorkspace({ view }: { view: FinanceWorkspaceView }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-xl font-medium tracking-tight text-foreground">Finance Management</h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            Observed funds from imported bank and source statements. These figures are
-            what statements report; they are not invoices, payment claims or verified
-            collections.
-          </p>
-        </div>
+      <h1 className="sr-only">Finance Management</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/finance/receivables"
+          className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted/70"
+        >
+          <FileText className="size-3.5" />
+          Receivables: invoices and payment claims
+        </Link>
         {canManage && <AddAccountDialog />}
       </div>
 
