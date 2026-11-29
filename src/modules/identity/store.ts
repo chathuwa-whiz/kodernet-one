@@ -3,7 +3,13 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { PostgresTransactionContext } from '@prisma/orm-postgres/runtime';
 import type { Contract } from '@/prisma/contract.d';
 import { db } from '@/prisma/db';
-import { AccessError, issuer, sessionSeconds, type Permission } from './policy';
+import {
+  AccessError,
+  issuer,
+  permissions,
+  sessionSeconds,
+  type Permission,
+} from './policy';
 
 export type Tx = PostgresTransactionContext<Contract>;
 export const secret = () => randomBytes(32).toString('base64url');
@@ -65,12 +71,18 @@ export async function principal(
   );
   if (!rows.length) return null;
   const { id, name, email } = rows[0];
+  const roles = [...new Set(rows.map((r) => r.role).filter(Boolean))];
+  const dbPermissions = [
+    ...new Set(rows.map((r) => r.permission).filter(Boolean)),
+  ];
   return {
     id,
     name,
     email,
-    roles: [...new Set(rows.map((r) => r.role).filter(Boolean))],
-    permissions: [...new Set(rows.map((r) => r.permission).filter(Boolean))],
+    roles,
+    permissions: roles.includes('administrator')
+      ? [...new Set([...dbPermissions, ...permissions])]
+      : dbPermissions,
   };
 }
 export async function authorize(

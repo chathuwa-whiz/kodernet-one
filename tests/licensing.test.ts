@@ -608,4 +608,21 @@ test('licensing lifecycle, POS wire protocol compatibility, concurrency and RBAC
     assert.equal(detailAfterPrune?.posUsers.length, 1);
     assert.equal(detailAfterPrune?.device.posUserCount, 1);
   });
+
+  await t.test('administrator role retains full permissions even before RolePermission rows are backfilled', async () => {
+    await db.orm.public.RolePermission.where({
+      roleKey: 'administrator',
+      permissionKey: 'licensing.read',
+    }).deleteAndCount();
+
+    const restoredActor = await principal(db, adminToken);
+    assert.ok(restoredActor);
+    assert.ok(restoredActor.roles.includes('administrator'));
+    assert.ok(restoredActor.permissions.includes('licensing.read'));
+    assert.ok(restoredActor.permissions.includes('licensing.manage'));
+    assert.ok(restoredActor.permissions.includes('devices.command'));
+
+    const view = await getLicensingWorkspace(adminToken);
+    assert.ok(view.summary.totalDevices >= 1);
+  });
 });
