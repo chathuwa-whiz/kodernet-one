@@ -51,15 +51,15 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
     shortName: 'Customers',
     summary: 'Customer records, contacts and account history.',
     purpose:
-      'Maintains canonical Kodernet customer IDs across shops, branches, contacts, quotations, devices and support tickets.',
-    status: 'planned',
-    phase: 'Phase 2',
+      'Maintains canonical Kodernet customer IDs across contacts, sales leads, confirmed orders, invoices and linked POS licenses/devices.',
+    status: 'live',
+    phase: 'Customer 360',
     ownerRoles: ['sales', 'support', 'management', 'administrator'],
     connectsTo: ['sales', 'licensing', 'support', 'finance'],
     safeguards: [
       'Separates prospect leads from established customer accounts.',
-      'Links external POS and license IDs explicitly rather than matching by name.',
-      'Tracks unified account timelines across sales, billing and service.',
+      'Links POS licenses and sales leads explicitly rather than matching by name.',
+      'Tracks primary contacts, order/invoice totals and device status in one profile.',
     ],
     route: '/customers',
   },
@@ -228,6 +228,9 @@ export function hasSystemRoleAccess(
     return true;
   }
   if (system.id === 'products' && employeePermissions.includes('products.read')) {
+    return true;
+  }
+  if (system.id === 'customers' && employeePermissions.includes('customers.read')) {
     return true;
   }
   if (

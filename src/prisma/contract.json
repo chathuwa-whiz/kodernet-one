@@ -8,6 +8,14 @@
       "model": "AuditLog",
       "namespace": "public"
     },
+    "Customer": {
+      "model": "Customer",
+      "namespace": "public"
+    },
+    "CustomerContact": {
+      "model": "CustomerContact",
+      "namespace": "public"
+    },
     "Department": {
       "model": "Department",
       "namespace": "public"
@@ -30,6 +38,14 @@
     },
     "FinanceBankTransaction": {
       "model": "FinanceBankTransaction",
+      "namespace": "public"
+    },
+    "FinanceExpense": {
+      "model": "FinanceExpense",
+      "namespace": "public"
+    },
+    "FinanceExpenseAllocation": {
+      "model": "FinanceExpenseAllocation",
       "namespace": "public"
     },
     "FinanceInvoice": {
@@ -161,6 +177,19 @@
     "namespaces": {
       "public": {
         "enum": {
+          "CustomerStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "active",
+                "value": "active"
+              },
+              {
+                "name": "inactive",
+                "value": "inactive"
+              }
+            ]
+          },
           "FinanceAccountKind": {
             "codecId": "pg/text@1",
             "members": [
@@ -238,6 +267,72 @@
               {
                 "name": "debit",
                 "value": "debit"
+              }
+            ]
+          },
+          "FinanceExpenseCategory": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "software_cloud",
+                "value": "software_cloud"
+              },
+              {
+                "name": "hardware_stock",
+                "value": "hardware_stock"
+              },
+              {
+                "name": "marketing",
+                "value": "marketing"
+              },
+              {
+                "name": "payroll_benefits",
+                "value": "payroll_benefits"
+              },
+              {
+                "name": "office_utilities",
+                "value": "office_utilities"
+              },
+              {
+                "name": "travel_field",
+                "value": "travel_field"
+              },
+              {
+                "name": "bank_fees",
+                "value": "bank_fees"
+              },
+              {
+                "name": "taxes_statutory",
+                "value": "taxes_statutory"
+              },
+              {
+                "name": "other",
+                "value": "other"
+              }
+            ]
+          },
+          "FinanceExpenseStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "submitted",
+                "value": "submitted"
+              },
+              {
+                "name": "approved",
+                "value": "approved"
+              },
+              {
+                "name": "rejected",
+                "value": "rejected"
+              },
+              {
+                "name": "withdrawn",
+                "value": "withdrawn"
+              },
+              {
+                "name": "cancelled",
+                "value": "cancelled"
               }
             ]
           },
@@ -348,6 +443,10 @@
               {
                 "name": "order_created",
                 "value": "order_created"
+              },
+              {
+                "name": "customer_linked",
+                "value": "customer_linked"
               }
             ]
           },
@@ -577,6 +676,325 @@
               },
               "namespaceId": "public",
               "table": "AuditLog"
+            }
+          },
+          "Customer": {
+            "fields": {
+              "address": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "businessName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "city": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "notes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "registrationNo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 64
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "CustomerStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "contacts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "customerId"
+                  ]
+                },
+                "to": {
+                  "model": "CustomerContact",
+                  "namespace": "public"
+                }
+              },
+              "createdBy": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "leads": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "customerId"
+                  ]
+                },
+                "to": {
+                  "model": "SalesLead",
+                  "namespace": "public"
+                }
+              },
+              "licenses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "customerId"
+                  ]
+                },
+                "to": {
+                  "model": "PosLicense",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "address": {
+                  "column": "address"
+                },
+                "businessName": {
+                  "column": "businessName"
+                },
+                "city": {
+                  "column": "city"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "notes": {
+                  "column": "notes"
+                },
+                "registrationNo": {
+                  "column": "registrationNo"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Customer"
+            }
+          },
+          "CustomerContact": {
+            "fields": {
+              "active": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "customerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "email": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "isPrimary": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "roleTitle": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "customer": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "customerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Customer",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "active": {
+                  "column": "active"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "customerId": {
+                  "column": "customerId"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isPrimary": {
+                  "column": "isPrimary"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "phone": {
+                  "column": "phone"
+                },
+                "roleTitle": {
+                  "column": "roleTitle"
+                }
+              },
+              "namespaceId": "public",
+              "table": "CustomerContact"
             }
           },
           "Department": {
@@ -1300,6 +1718,21 @@
                   "namespace": "public"
                 }
               },
+              "expenseAllocations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "transactionId"
+                  ]
+                },
+                "to": {
+                  "model": "FinanceExpenseAllocation",
+                  "namespace": "public"
+                }
+              },
               "lines": {
                 "cardinality": "1:N",
                 "on": {
@@ -1403,6 +1836,429 @@
               },
               "namespaceId": "public",
               "table": "FinanceBankTransaction"
+            }
+          },
+          "FinanceExpense": {
+            "fields": {
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 2
+                  }
+                }
+              },
+              "category": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "FinanceExpenseCategory",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/char@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 3
+                  }
+                }
+              },
+              "decidedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "decidedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "decisionNote": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "expenseDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "notes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reference": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 128
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "FinanceExpenseStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "submittedById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "vendorName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "allocations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "expenseId"
+                  ]
+                },
+                "to": {
+                  "model": "FinanceExpenseAllocation",
+                  "namespace": "public"
+                }
+              },
+              "decidedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "decidedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "submittedBy": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "submittedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amount": {
+                  "column": "amount"
+                },
+                "category": {
+                  "column": "category"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
+                },
+                "decidedAt": {
+                  "column": "decidedAt"
+                },
+                "decidedById": {
+                  "column": "decidedById"
+                },
+                "decisionNote": {
+                  "column": "decisionNote"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "expenseDate": {
+                  "column": "expenseDate"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "notes": {
+                  "column": "notes"
+                },
+                "reference": {
+                  "column": "reference"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "submittedById": {
+                  "column": "submittedById"
+                },
+                "vendorName": {
+                  "column": "vendorName"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "FinanceExpense"
+            }
+          },
+          "FinanceExpenseAllocation": {
+            "fields": {
+              "allocatedById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 2
+                  }
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "expenseId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "reverseReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reversedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "reversedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "transactionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "allocatedBy": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "allocatedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "expense": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "expenseId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "FinanceExpense",
+                  "namespace": "public"
+                }
+              },
+              "reversedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "reversedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "transaction": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "transactionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "FinanceBankTransaction",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "allocatedById": {
+                  "column": "allocatedById"
+                },
+                "amount": {
+                  "column": "amount"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "expenseId": {
+                  "column": "expenseId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "reverseReason": {
+                  "column": "reverseReason"
+                },
+                "reversedAt": {
+                  "column": "reversedAt"
+                },
+                "reversedById": {
+                  "column": "reversedById"
+                },
+                "transactionId": {
+                  "column": "transactionId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "FinanceExpenseAllocation"
             }
           },
           "FinanceInvoice": {
@@ -3728,6 +4584,13 @@
                   "kind": "scalar"
                 }
               },
+              "customerId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "customerName": {
                 "nullable": true,
                 "type": {
@@ -3811,6 +4674,22 @@
                   "model": "User",
                   "namespace": "public"
                 }
+              },
+              "customer": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "customerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Customer",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -3823,6 +4702,9 @@
                 },
                 "createdById": {
                   "column": "createdById"
+                },
+                "customerId": {
+                  "column": "customerId"
                 },
                 "customerName": {
                   "column": "customerName"
@@ -4618,6 +5500,13 @@
                   }
                 }
               },
+              "customerId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "email": {
                 "nullable": true,
                 "type": {
@@ -4746,6 +5635,22 @@
                   "namespace": "public"
                 }
               },
+              "customer": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "customerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Customer",
+                  "namespace": "public"
+                }
+              },
               "events": {
                 "cardinality": "1:N",
                 "on": {
@@ -4824,6 +5729,9 @@
                 },
                 "currency": {
                   "column": "currency"
+                },
+                "customerId": {
+                  "column": "customerId"
                 },
                 "email": {
                   "column": "email"
@@ -6619,6 +7527,289 @@
               },
               "uniques": []
             },
+            "Customer": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('active', 'inactive')",
+                  "name": "Customer_status_check_11063666",
+                  "prefix": "Customer_status_check"
+                }
+              ],
+              "columns": {
+                "address": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "businessName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "city": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "notes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "registrationNo": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 64
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "active"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CustomerStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Customer_createdById_idx_8bf640ed"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Customer"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "businessName"
+                  ],
+                  "name": "Customer_businessName_idx_462b1b9d",
+                  "prefix": "Customer_businessName_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "createdById"
+                  ],
+                  "name": "Customer_createdById_idx_8bf640ed",
+                  "prefix": "Customer_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "businessName"
+                  ],
+                  "name": "Customer_status_businessName_idx_d8deac78",
+                  "prefix": "Customer_status_businessName_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "CustomerContact": {
+              "checks": [
+                {
+                  "expression": "phone IS NOT NULL OR email IS NOT NULL",
+                  "name": "customer_contact_reach_be27ac48",
+                  "prefix": "customer_contact_reach"
+                },
+                {
+                  "expression": "active OR NOT \"isPrimary\"",
+                  "name": "customer_inactive_not_primary_0af02de6",
+                  "prefix": "customer_inactive_not_primary"
+                }
+              ],
+              "columns": {
+                "active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "customerId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "isPrimary": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "roleTitle": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "CustomerContact_customerId_idx_b2a8a46c"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "customerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CustomerContact"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Customer"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "customerId"
+                  ],
+                  "name": "CustomerContact_customerId_idx_b2a8a46c",
+                  "prefix": "CustomerContact_customerId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "customerId"
+                  ],
+                  "name": "customer_one_primary_contact_926aa32b",
+                  "prefix": "customer_one_primary_contact",
+                  "unique": true,
+                  "where": "\"isPrimary\" = true AND active = true"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Department": {
               "columns": {
                 "id": {
@@ -7438,6 +8629,455 @@
                   ]
                 }
               ]
+            },
+            "FinanceExpense": {
+              "checks": [
+                {
+                  "expression": "\"category\" IN ('software_cloud', 'hardware_stock', 'marketing', 'payroll_benefits', 'office_utilities', 'travel_field', 'bank_fees', 'taxes_statutory', 'other')",
+                  "name": "FinanceExpense_category_check_ad61fad8",
+                  "prefix": "FinanceExpense_category_check"
+                },
+                {
+                  "expression": "\"status\" IN ('submitted', 'approved', 'rejected', 'withdrawn', 'cancelled')",
+                  "name": "FinanceExpense_status_check_8df73dea",
+                  "prefix": "FinanceExpense_status_check"
+                },
+                {
+                  "expression": "amount > 0",
+                  "name": "finance_expense_amount_2612d8b9",
+                  "prefix": "finance_expense_amount"
+                },
+                {
+                  "expression": "currency ~ '^[A-Z]{3}$'",
+                  "name": "finance_expense_currency_c6d8a335",
+                  "prefix": "finance_expense_currency"
+                },
+                {
+                  "expression": "status = 'submitted' OR (\"decidedById\" IS NOT NULL AND \"decidedAt\" IS NOT NULL AND \"decisionNote\" IS NOT NULL)",
+                  "name": "finance_expense_decision_bbda5fd1",
+                  "prefix": "finance_expense_decision"
+                },
+                {
+                  "expression": "status <> 'approved' OR \"decidedById\" <> \"submittedById\"",
+                  "name": "finance_expense_independent_bb155012",
+                  "prefix": "finance_expense_independent"
+                }
+              ],
+              "columns": {
+                "amount": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 2
+                  }
+                },
+                "category": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "FinanceExpenseCategory",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "currency": {
+                  "codecId": "sql/char@1",
+                  "dataType": "pg/char",
+                  "default": {
+                    "kind": "literal",
+                    "value": "LKR"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 3
+                  }
+                },
+                "decidedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "decidedById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "decisionNote": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "expenseDate": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "notes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "reference": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 128
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "submitted"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "FinanceExpenseStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "submittedById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "vendorName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "FinanceExpense_submittedById_idx_89341c73"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "submittedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "FinanceExpense"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "FinanceExpense_decidedById_idx_8194d55f"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "decidedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "FinanceExpense"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "category",
+                    "expenseDate"
+                  ],
+                  "name": "FinanceExpense_category_expenseDate_idx_4ada0e62",
+                  "prefix": "FinanceExpense_category_expenseDate_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "decidedById"
+                  ],
+                  "name": "FinanceExpense_decidedById_idx_8194d55f",
+                  "prefix": "FinanceExpense_decidedById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "expenseDate"
+                  ],
+                  "name": "FinanceExpense_status_expenseDate_idx_e088b1ba",
+                  "prefix": "FinanceExpense_status_expenseDate_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "submittedById"
+                  ],
+                  "name": "FinanceExpense_submittedById_idx_89341c73",
+                  "prefix": "FinanceExpense_submittedById_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "FinanceExpenseAllocation": {
+              "checks": [
+                {
+                  "expression": "amount > 0",
+                  "name": "finance_expense_allocation_amount_2612d8b9",
+                  "prefix": "finance_expense_allocation_amount"
+                },
+                {
+                  "expression": "(\"reversedAt\" IS NULL) = (\"reversedById\" IS NULL) AND (\"reversedAt\" IS NULL) = (\"reverseReason\" IS NULL)",
+                  "name": "finance_expense_allocation_reversal_ead0315e",
+                  "prefix": "finance_expense_allocation_reversal"
+                }
+              ],
+              "columns": {
+                "allocatedById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "amount": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 18,
+                    "scale": 2
+                  }
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "expenseId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "reverseReason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "reversedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "reversedById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "transactionId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "FinanceExpenseAllocation_expenseId_idx_69d413fa"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "expenseId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "FinanceExpenseAllocation"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "FinanceExpense"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "FinanceExpenseAllocation_transactionId_idx_d3180832"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "transactionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "FinanceExpenseAllocation"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "FinanceBankTransaction"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "FinanceExpenseAllocation_allocatedById_idx_22f38a31"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "allocatedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "FinanceExpenseAllocation"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "FinanceExpenseAllocation_reversedById_idx_5a069f71"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "reversedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "FinanceExpenseAllocation"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "allocatedById"
+                  ],
+                  "name": "FinanceExpenseAllocation_allocatedById_idx_22f38a31",
+                  "prefix": "FinanceExpenseAllocation_allocatedById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "expenseId"
+                  ],
+                  "name": "FinanceExpenseAllocation_expenseId_idx_69d413fa",
+                  "prefix": "FinanceExpenseAllocation_expenseId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "reversedById"
+                  ],
+                  "name": "FinanceExpenseAllocation_reversedById_idx_5a069f71",
+                  "prefix": "FinanceExpenseAllocation_reversedById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "transactionId"
+                  ],
+                  "name": "FinanceExpenseAllocation_transactionId_idx_d3180832",
+                  "prefix": "FinanceExpenseAllocation_transactionId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             },
             "FinanceInvoice": {
               "checks": [
@@ -9518,6 +11158,11 @@
                   "dataType": "pg/int4",
                   "nullable": true
                 },
+                "customerId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "customerName": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -9586,6 +11231,26 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "PosLicense_customerId_idx_b2a8a46c"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "customerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PosLicense"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Customer"
+                  }
+                },
+                {
+                  "index": {
                     "name": "PosLicense_createdById_idx_8bf640ed"
                   },
                   "onDelete": "restrict",
@@ -9612,6 +11277,14 @@
                   ],
                   "name": "PosLicense_createdById_idx_8bf640ed",
                   "prefix": "PosLicense_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "customerId"
+                  ],
+                  "name": "PosLicense_customerId_idx_b2a8a46c",
+                  "prefix": "PosLicense_customerId_idx",
                   "unique": false
                 },
                 {
@@ -10416,6 +12089,11 @@
                     "length": 3
                   }
                 },
+                "customerId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "email": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -10540,6 +12218,26 @@
                 },
                 {
                   "index": {
+                    "name": "SalesLead_customerId_idx_b2a8a46c"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "customerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SalesLead"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Customer"
+                  }
+                },
+                {
+                  "index": {
                     "name": "SalesLead_createdById_idx_8bf640ed"
                   },
                   "onDelete": "restrict",
@@ -10566,6 +12264,14 @@
                   ],
                   "name": "SalesLead_createdById_idx_8bf640ed",
                   "prefix": "SalesLead_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "customerId"
+                  ],
+                  "name": "SalesLead_customerId_idx_b2a8a46c",
+                  "prefix": "SalesLead_customerId_idx",
                   "unique": false
                 },
                 {
@@ -10609,8 +12315,8 @@
                   "prefix": "SalesLeadEvent_fromStage_check"
                 },
                 {
-                  "expression": "\"kind\" IN ('created', 'stage_changed', 'note', 'follow_up_set', 'assigned', 'quotation_created', 'order_created')",
-                  "name": "SalesLeadEvent_kind_check_0f2fb400",
+                  "expression": "\"kind\" IN ('created', 'stage_changed', 'note', 'follow_up_set', 'assigned', 'quotation_created', 'order_created', 'customer_linked')",
+                  "name": "SalesLeadEvent_kind_check_60726b95",
                   "prefix": "SalesLeadEvent_kind_check"
                 },
                 {
@@ -12175,6 +13881,13 @@
             }
           },
           "valueSet": {
+            "CustomerStatus": {
+              "kind": "valueSet",
+              "values": [
+                "active",
+                "inactive"
+              ]
+            },
             "FinanceAccountKind": {
               "kind": "valueSet",
               "values": [
@@ -12208,6 +13921,30 @@
               "values": [
                 "credit",
                 "debit"
+              ]
+            },
+            "FinanceExpenseCategory": {
+              "kind": "valueSet",
+              "values": [
+                "software_cloud",
+                "hardware_stock",
+                "marketing",
+                "payroll_benefits",
+                "office_utilities",
+                "travel_field",
+                "bank_fees",
+                "taxes_statutory",
+                "other"
+              ]
+            },
+            "FinanceExpenseStatus": {
+              "kind": "valueSet",
+              "values": [
+                "submitted",
+                "approved",
+                "rejected",
+                "withdrawn",
+                "cancelled"
               ]
             },
             "FinanceInvoiceStatus": {
@@ -12257,7 +13994,8 @@
                 "follow_up_set",
                 "assigned",
                 "quotation_created",
-                "order_created"
+                "order_created",
+                "customer_linked"
               ]
             },
             "SalesLeadSource": {
@@ -12316,7 +14054,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "af28739ab5cf681ebefb6fd400e2a0bbac22ccb7c6508ed2d38f849ab5092bda"
+    "storageHash": "d6900e28ce4fb17169b69ee30457b64e45a379a8dbd963e557c26652fc65d005"
   },
   "capabilities": {
     "postgres": {

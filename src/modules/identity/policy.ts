@@ -18,6 +18,8 @@ export const permissions = [
   'sales.read',
   'sales.manage',
   'sales.approve',
+  'customers.read',
+  'customers.manage',
   'products.read',
   'products.manage',
 ] as const;

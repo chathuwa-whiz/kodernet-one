@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, FilePlus2, FileText, ListChecks } from 'lucide-react';
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, FilePlus2, FileText, ListChecks, ReceiptText } from 'lucide-react';
 import { cn } from 'cn';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -99,13 +99,22 @@ export function FinanceWorkspace({
     <div className="space-y-6">
       <h1 className="sr-only">Finance Management</h1>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/finance/receivables"
-          className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted/70"
-        >
-          <FileText className="size-3.5" />
-          Receivables: invoices and payment claims
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/finance/receivables"
+            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted/70"
+          >
+            <FileText className="size-3.5" />
+            Receivables: invoices and payment claims
+          </Link>
+          <Link
+            href="/finance/expenses"
+            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted/70"
+          >
+            <ReceiptText className="size-3.5" />
+            Expenses: bills and outgoing payments
+          </Link>
+        </div>
         {canManage && <AddAccountDialog />}
       </div>
 

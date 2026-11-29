@@ -49,6 +49,7 @@ export const LEAD_EVENT_KINDS = [
   'assigned',
   'quotation_created',
   'order_created',
+  'customer_linked',
 ] as const;
 export type LeadEventKind = (typeof LEAD_EVENT_KINDS)[number];
 
@@ -235,6 +236,8 @@ export interface LeadDetail {
   currency: string;
   nextFollowUpOn: string | null;
   notes: string | null;
+  customerId: number | null;
+  customerBusinessName: string | null;
   version: number;
   createdByName: string | null;
   createdAt: string;
@@ -250,6 +253,7 @@ export interface LeadDetailView {
   quotations: QuotationRow[];
   orders: OrderRow[];
   owners: OwnerOption[];
+  customers: { id: number; businessName: string }[];
 }
 
 export interface QuoteLineRecord {

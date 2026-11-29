@@ -20,6 +20,8 @@ import {
   type LeadDetailView,
 } from '@/modules/sales/types';
 import { formatCalendarDate, formatColomboInstant, formatMoney } from '@/lib/format';
+import { ConvertLeadDialog, LinkCustomerForLeadDialog } from '@/components/customers/customers-forms';
+import { customerNumber } from '@/modules/crm/types';
 import {
   AssignDialog,
   EditLeadDialog,
@@ -32,6 +34,8 @@ import { Fact, OrderStatusBadge, PanelHeading, QuotationStatusBadge, StageBadge 
 export function LeadDetailPage({ view }: { view: LeadDetailView }) {
   const { lead } = view;
   const canManage = view.actorPermissions.includes('sales.manage');
+  const canManageCustomers = view.actorPermissions.includes('customers.manage');
+  const canReadCustomers = view.actorPermissions.includes('customers.read');
   const open = lead.stage !== 'won' && lead.stage !== 'lost';
   const followUpDue = open && lead.nextFollowUpOn !== null && lead.nextFollowUpOn <= view.today;
   const canQuote = canManage && lead.stage !== 'lost';
@@ -123,6 +127,31 @@ export function LeadDetailPage({ view }: { view: LeadDetailView }) {
                 )}
               </Fact>
               {lead.sourceDetail ? <Fact label="Source detail">{lead.sourceDetail}</Fact> : null}
+              <Fact label="Customer account">
+                {lead.customerId ? (
+                  canReadCustomers ? (
+                    <Link href={`/customers/${lead.customerId}`} className="font-medium text-foreground hover:underline">
+                      {customerNumber(lead.customerId)} · {lead.customerBusinessName}
+                    </Link>
+                  ) : (
+                    <span>
+                      {customerNumber(lead.customerId)} · {lead.customerBusinessName}
+                    </span>
+                  )
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-muted-foreground">Not converted yet</span>
+                    {canManageCustomers && lead.stage !== 'lost' && (
+                      <>
+                        <ConvertLeadDialog leadId={lead.id} businessName={lead.businessName} />
+                        {view.customers.length > 0 && (
+                          <LinkCustomerForLeadDialog leadId={lead.id} customers={view.customers} />
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+              </Fact>
               <Fact label="Created">
                 {formatColomboInstant(lead.createdAt)}
                 <span className="block text-xs text-muted-foreground">by {lead.createdByName ?? 'unknown staff'}</span>

@@ -378,16 +378,29 @@ interface QuotationParts {
   terms: string | null;
 }
 
-function parseQuotationInput(input: QuotationInput, fallbackCurrency: string | null): QuotationParts {
+interface QuotationDraftInput {
+  rawLines: Record<string, unknown>[];
+  currency: string;
+  validUntil: string;
+  terms: string | null;
+}
+
+function parseQuotationMeta(input: QuotationInput, fallbackCurrency: string | null): QuotationDraftInput {
   const today = colomboToday();
-  const priced = priceOrThrow(input.lines);
+  if (!Array.isArray(input.lines) || input.lines.length === 0) {
+    throw new InputError('Add at least one line item.');
+  }
+  const rawLines = input.lines.map((line, index) => {
+    if (!line || typeof line !== 'object') throw new InputError(`Line ${index + 1} is invalid.`);
+    return line as Record<string, unknown>;
+  });
   const validUntil = validityDate(input.validUntil, today);
   const terms = optionalParagraph(input.terms, 'terms', 2000);
   const currency = normalizeCurrency(
     typeof input.currency === 'string' && input.currency.trim() ? input.currency : (fallbackCurrency ?? undefined),
   );
   if (!isCurrencyCode(currency)) throw new InputError('Use a 3-letter ISO currency code.');
-  return { priced, costs: priced.lines.map(() => null), currency, validUntil, terms };
+  return { rawLines, currency, validUntil, terms };
 }
 
 /**
@@ -397,53 +410,74 @@ function parseQuotationInput(input: QuotationInput, fallbackCurrency: string | n
  * `unlink` (used when copying an old quotation) turns lines whose product has since been
  * discontinued into free text instead of failing.
  */
-async function applyCatalogue(tx: Tx, parts: QuotationParts, rawLines: unknown, mode: 'reject' | 'unlink') {
-  const lines = Array.isArray(rawLines) ? (rawLines as Record<string, unknown>[]) : [];
-  const ids = [
-    ...new Set(parts.priced.lines.flatMap((line) => (line.productId !== null ? [line.productId] : []))),
-  ];
-  if (!ids.length) return;
-  const products = await loadQuotableProducts(tx, ids);
-  const next: Record<string, unknown>[] = [];
+async function resolveQuotationLines(
+  tx: Tx,
+  draft: QuotationDraftInput,
+  mode: 'reject' | 'unlink',
+): Promise<QuotationParts> {
+  const rawIds: number[] = [];
+  draft.rawLines.forEach((line, index) => {
+    const rawId = line.productId;
+    if (rawId !== undefined && rawId !== null && rawId !== '') {
+      const id = Number(rawId);
+      if (!Number.isSafeInteger(id) || id < 1 || id > 2_147_483_647) {
+        throw new InputError(`Line ${index + 1}: the catalogue product is invalid.`);
+      }
+      rawIds.push(id);
+    }
+  });
+
+  const ids = [...new Set(rawIds)];
+  const products = ids.length ? await loadQuotableProducts(tx, ids) : new Map();
+  const resolved: Record<string, unknown>[] = [];
   const costs: (string | null)[] = [];
-  parts.priced.lines.forEach((priced, index) => {
+
+  draft.rawLines.forEach((source, index) => {
     const row = index + 1;
-    const source = lines[index] ?? {};
-    if (priced.productId === null) {
-      next.push({ ...source, productId: null, sku: null });
+    const rawId = source.productId;
+    if (rawId === undefined || rawId === null || rawId === '') {
+      resolved.push({ ...source, productId: null, sku: null });
       costs.push(null);
       return;
     }
-    const product = products.get(priced.productId);
+    const productId = Number(rawId);
+    const product = products.get(productId);
     if (!product) throw new InputError(`Line ${row}: the catalogue product no longer exists.`);
     if (product.status !== 'active') {
       if (mode === 'unlink') {
-        next.push({ ...source, productId: null, sku: null });
+        resolved.push({ ...source, productId: null, sku: null });
         costs.push(null);
         return;
       }
       throw new InputError(`Line ${row}: ${product.sku} is discontinued. Remove the line or choose another product.`);
     }
-    if (product.currency !== parts.currency) {
+    if (product.currency !== draft.currency) {
       throw new InputError(
-        `Line ${row}: ${product.sku} is priced in ${product.currency}, but this quotation is in ${parts.currency}.`,
+        `Line ${row}: ${product.sku} is priced in ${product.currency}, but this quotation is in ${draft.currency}.`,
       );
     }
     if (product.isBundle && product.componentCount === 0) {
       throw new InputError(`Line ${row}: the bundle ${product.sku} has no components yet.`);
     }
-    next.push({
+    const existingDescription = typeof source.description === 'string' ? source.description.trim() : '';
+    resolved.push({
       ...source,
       productId: product.id,
       sku: product.sku,
       kind: product.kind,
       unitPrice: product.listPrice,
-      description: priced.description || product.name,
+      description: existingDescription || product.name,
     });
     costs.push(product.cost);
   });
-  parts.priced = priceOrThrow(next);
-  parts.costs = costs;
+
+  return {
+    priced: priceOrThrow(resolved),
+    costs,
+    currency: draft.currency,
+    validUntil: draft.validUntil,
+    terms: draft.terms,
+  };
 }
 
 async function insertQuotation(
@@ -523,8 +557,7 @@ export async function createQuotation(
     const actor = await authorize(tx, token, 'sales.manage');
     const lead = await lockLead(tx, leadId);
     if (lead.stage === 'lost') throw new InputError('Reopen this lead before quoting it.');
-    const parts = parseQuotationInput(input, lead.currency);
-    await applyCatalogue(tx, parts, input.lines, 'reject');
+    const parts = await resolveQuotationLines(tx, parseQuotationMeta(input, lead.currency), 'reject');
     return { id: await insertQuotation(tx, lead, actor, parts, 'Draft created') };
   });
 }
@@ -557,8 +590,7 @@ export async function updateQuotationDraft(
       throw new InputError('Only the person who created a draft can edit it. Copy it to start your own.');
     }
     if (current.version !== version) throw new InputError('This draft was changed elsewhere. Reload and try again.');
-    const parts = parseQuotationInput(input, current.currency);
-    await applyCatalogue(tx, parts, input.lines, 'reject');
+    const parts = await resolveQuotationLines(tx, parseQuotationMeta(input, current.currency), 'reject');
     const { priced } = parts;
     await tx.execute(
       tx.raw.sql`
@@ -603,17 +635,19 @@ export async function copyQuotation(
     if (lead.stage === 'lost') throw new InputError('Reopen this lead before quoting it.');
     const lines = await quotationLines(tx, sourceId);
     // Re-priced from the copied lines, so the copy can never carry stale totals.
-    const parts = parseQuotationInput(
-      {
-        currency: source.currency,
-        validUntil: addCalendarDays(colomboToday(), DEFAULT_VALIDITY_DAYS),
-        terms: source.terms,
-        lines,
-      },
-      source.currency,
+    const parts = await resolveQuotationLines(
+      tx,
+      parseQuotationMeta(
+        {
+          currency: source.currency,
+          validUntil: addCalendarDays(colomboToday(), DEFAULT_VALIDITY_DAYS),
+          terms: source.terms,
+          lines,
+        },
+        source.currency,
+      ),
+      'unlink',
     );
-    // Active catalogue lines are re-priced to today's list price; discontinued ones become free text.
-    await applyCatalogue(tx, parts, lines, 'unlink');
     return { id: await insertQuotation(tx, lead, actor, parts, `Copied from ${quotationNumber(sourceId)}`) };
   });
 }

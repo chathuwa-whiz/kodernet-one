@@ -1,0 +1,1655 @@
+[
+  {
+    "id": "dropCheckConstraint.SalesLeadEvent.SalesLeadEvent_kind_check_0f2fb400",
+    "label": "Drop check constraint \"SalesLeadEvent_kind_check_0f2fb400\" on \"SalesLeadEvent\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "SalesLeadEvent_kind_check_0f2fb400",
+        "table": "SalesLeadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SalesLeadEvent_kind_check_0f2fb400\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesLeadEvent_kind_check_0f2fb400",
+          "public",
+          "\"public\".\"SalesLeadEvent\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"SalesLeadEvent_kind_check_0f2fb400\" on \"SalesLeadEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"SalesLeadEvent_kind_check_0f2fb400\"",
+        "sql": "ALTER TABLE \"public\".\"SalesLeadEvent\" DROP CONSTRAINT \"SalesLeadEvent_kind_check_0f2fb400\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"SalesLeadEvent_kind_check_0f2fb400\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesLeadEvent_kind_check_0f2fb400",
+          "public",
+          "\"public\".\"SalesLeadEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"SalesLeadEvent_kind_check_0f2fb400\" on \"SalesLeadEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Customer",
+    "label": "Create table \"Customer\"",
+    "summary": "Creates table \"Customer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Customer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Customer\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Customer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Customer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Customer\"",
+        "sql": "CREATE TABLE \"public\".\"Customer\" (\n  \"address\" text,\n  \"businessName\" text NOT NULL,\n  \"city\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"notes\" text,\n  \"registrationNo\" character varying(64),\n  \"status\" text DEFAULT 'active' NOT NULL,\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Customer_status_check_11063666\" CHECK (\"status\" IN ('active', 'inactive'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Customer\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Customer\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Customer\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.CustomerContact",
+    "label": "Create table \"CustomerContact\"",
+    "summary": "Creates table \"CustomerContact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CustomerContact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CustomerContact\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerContact\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CustomerContact\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CustomerContact\"",
+        "sql": "CREATE TABLE \"public\".\"CustomerContact\" (\n  \"active\" bool DEFAULT true NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"customerId\" int4 NOT NULL,\n  \"email\" text,\n  \"id\" SERIAL NOT NULL,\n  \"isPrimary\" bool DEFAULT false NOT NULL,\n  \"name\" text NOT NULL,\n  \"phone\" text,\n  \"roleTitle\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"customer_contact_reach_be27ac48\" CHECK (phone IS NOT NULL OR email IS NOT NULL),\n  CONSTRAINT \"customer_inactive_not_primary_0af02de6\" CHECK (active OR NOT \"isPrimary\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CustomerContact\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerContact\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CustomerContact\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.FinanceExpense",
+    "label": "Create table \"FinanceExpense\"",
+    "summary": "Creates table \"FinanceExpense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "FinanceExpense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FinanceExpense\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpense\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"FinanceExpense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FinanceExpense\"",
+        "sql": "CREATE TABLE \"public\".\"FinanceExpense\" (\n  \"amount\" numeric(18,2) NOT NULL,\n  \"category\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"currency\" character(3) DEFAULT 'LKR' NOT NULL,\n  \"decidedAt\" timestamptz(3),\n  \"decidedById\" int4,\n  \"decisionNote\" text,\n  \"description\" text NOT NULL,\n  \"expenseDate\" date NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"notes\" text,\n  \"reference\" character varying(128),\n  \"status\" text DEFAULT 'submitted' NOT NULL,\n  \"submittedById\" int4 NOT NULL,\n  \"vendorName\" text NOT NULL,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"FinanceExpense_category_check_ad61fad8\" CHECK (\"category\" IN ('software_cloud', 'hardware_stock', 'marketing', 'payroll_benefits', 'office_utilities', 'travel_field', 'bank_fees', 'taxes_statutory', 'other')),\n  CONSTRAINT \"FinanceExpense_status_check_8df73dea\" CHECK (\"status\" IN ('submitted', 'approved', 'rejected', 'withdrawn', 'cancelled')),\n  CONSTRAINT \"finance_expense_amount_2612d8b9\" CHECK (amount > 0),\n  CONSTRAINT \"finance_expense_currency_c6d8a335\" CHECK (currency ~ '^[A-Z]{3}$'),\n  CONSTRAINT \"finance_expense_decision_bbda5fd1\" CHECK (status = 'submitted' OR (\"decidedById\" IS NOT NULL AND \"decidedAt\" IS NOT NULL AND \"decisionNote\" IS NOT NULL)),\n  CONSTRAINT \"finance_expense_independent_bb155012\" CHECK (status <> 'approved' OR \"decidedById\" <> \"submittedById\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FinanceExpense\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpense\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"FinanceExpense\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.FinanceExpenseAllocation",
+    "label": "Create table \"FinanceExpenseAllocation\"",
+    "summary": "Creates table \"FinanceExpenseAllocation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "FinanceExpenseAllocation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FinanceExpenseAllocation\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpenseAllocation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"FinanceExpenseAllocation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FinanceExpenseAllocation\"",
+        "sql": "CREATE TABLE \"public\".\"FinanceExpenseAllocation\" (\n  \"allocatedById\" int4 NOT NULL,\n  \"amount\" numeric(18,2) NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"expenseId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"reverseReason\" text,\n  \"reversedAt\" timestamptz(3),\n  \"reversedById\" int4,\n  \"transactionId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"finance_expense_allocation_amount_2612d8b9\" CHECK (amount > 0),\n  CONSTRAINT \"finance_expense_allocation_reversal_ead0315e\" CHECK ((\"reversedAt\" IS NULL) = (\"reversedById\" IS NULL) AND (\"reversedAt\" IS NULL) = (\"reverseReason\" IS NULL))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FinanceExpenseAllocation\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpenseAllocation\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"FinanceExpenseAllocation\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.PosLicense.customerId",
+    "label": "Add column \"customerId\" to \"PosLicense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "customerId",
+        "table": "PosLicense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"customerId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PosLicense",
+          "customerId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"customerId\" on \"PosLicense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"customerId\"",
+        "sql": "ALTER TABLE \"public\".\"PosLicense\" ADD COLUMN \"customerId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"customerId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PosLicense",
+          "customerId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"customerId\" on \"PosLicense\""
+        }
+      },
+      {
+        "description": "verify column \"customerId\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "PosLicense",
+          "customerId",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.SalesLead.customerId",
+    "label": "Add column \"customerId\" to \"SalesLead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "customerId",
+        "table": "SalesLead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"customerId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SalesLead",
+          "customerId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"customerId\" on \"SalesLead\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"customerId\"",
+        "sql": "ALTER TABLE \"public\".\"SalesLead\" ADD COLUMN \"customerId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"customerId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "SalesLead",
+          "customerId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"customerId\" on \"SalesLead\""
+        }
+      },
+      {
+        "description": "verify column \"customerId\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "SalesLead",
+          "customerId",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.SalesLeadEvent.SalesLeadEvent_kind_check_60726b95",
+    "label": "Add check constraint \"SalesLeadEvent_kind_check_60726b95\" on \"SalesLeadEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "SalesLeadEvent_kind_check_60726b95",
+        "table": "SalesLeadEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SalesLeadEvent_kind_check_60726b95\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesLeadEvent_kind_check_60726b95",
+          "public",
+          "\"public\".\"SalesLeadEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"SalesLeadEvent_kind_check_60726b95\" on \"SalesLeadEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"SalesLeadEvent_kind_check_60726b95\"",
+        "sql": "ALTER TABLE \"public\".\"SalesLeadEvent\" ADD CONSTRAINT \"SalesLeadEvent_kind_check_60726b95\" CHECK (\"kind\" IN ('created', 'stage_changed', 'note', 'follow_up_set', 'assigned', 'quotation_created', 'order_created', 'customer_linked'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"SalesLeadEvent_kind_check_60726b95\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "SalesLeadEvent_kind_check_60726b95",
+          "public",
+          "\"public\".\"SalesLeadEvent\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Customer.Customer_businessName_idx_462b1b9d",
+    "label": "Create index \"Customer_businessName_idx_462b1b9d\" on \"Customer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Customer_businessName_idx_462b1b9d",
+        "table": "Customer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Customer_businessName_idx_462b1b9d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Customer_businessName_idx_462b1b9d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Customer_businessName_idx_462b1b9d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Customer_businessName_idx_462b1b9d\"",
+        "sql": "CREATE INDEX \"Customer_businessName_idx_462b1b9d\" ON \"public\".\"Customer\" (\"businessName\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Customer_businessName_idx_462b1b9d\" exists on \"Customer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Customer_businessName_idx_462b1b9d\"",
+          "i",
+          "I",
+          "\"public\".\"Customer\"",
+          "btree",
+          "[\"businessName\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Customer.Customer_createdById_idx_8bf640ed",
+    "label": "Create index \"Customer_createdById_idx_8bf640ed\" on \"Customer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Customer_createdById_idx_8bf640ed",
+        "table": "Customer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Customer_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Customer_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Customer_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Customer_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"Customer_createdById_idx_8bf640ed\" ON \"public\".\"Customer\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Customer_createdById_idx_8bf640ed\" exists on \"Customer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Customer_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"Customer\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Customer.Customer_status_businessName_idx_d8deac78",
+    "label": "Create index \"Customer_status_businessName_idx_d8deac78\" on \"Customer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Customer_status_businessName_idx_d8deac78",
+        "table": "Customer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Customer_status_businessName_idx_d8deac78\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Customer_status_businessName_idx_d8deac78\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Customer_status_businessName_idx_d8deac78\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Customer_status_businessName_idx_d8deac78\"",
+        "sql": "CREATE INDEX \"Customer_status_businessName_idx_d8deac78\" ON \"public\".\"Customer\" (\"status\", \"businessName\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Customer_status_businessName_idx_d8deac78\" exists on \"Customer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Customer_status_businessName_idx_d8deac78\"",
+          "i",
+          "I",
+          "\"public\".\"Customer\"",
+          "btree",
+          "[\"status\",\"businessName\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CustomerContact.CustomerContact_customerId_idx_b2a8a46c",
+    "label": "Create index \"CustomerContact_customerId_idx_b2a8a46c\" on \"CustomerContact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CustomerContact_customerId_idx_b2a8a46c",
+        "table": "CustomerContact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CustomerContact_customerId_idx_b2a8a46c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerContact_customerId_idx_b2a8a46c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CustomerContact_customerId_idx_b2a8a46c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CustomerContact_customerId_idx_b2a8a46c\"",
+        "sql": "CREATE INDEX \"CustomerContact_customerId_idx_b2a8a46c\" ON \"public\".\"CustomerContact\" (\"customerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CustomerContact_customerId_idx_b2a8a46c\" exists on \"CustomerContact\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CustomerContact_customerId_idx_b2a8a46c\"",
+          "i",
+          "I",
+          "\"public\".\"CustomerContact\"",
+          "btree",
+          "[\"customerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CustomerContact.customer_one_primary_contact_926aa32b",
+    "label": "Create index \"customer_one_primary_contact_926aa32b\" on \"CustomerContact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "customer_one_primary_contact_926aa32b",
+        "table": "CustomerContact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"customer_one_primary_contact_926aa32b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"customer_one_primary_contact_926aa32b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"customer_one_primary_contact_926aa32b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"customer_one_primary_contact_926aa32b\"",
+        "sql": "CREATE UNIQUE INDEX \"customer_one_primary_contact_926aa32b\" ON \"public\".\"CustomerContact\" (\"customerId\") WHERE (\"isPrimary\" = true AND active = true)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"customer_one_primary_contact_926aa32b\" exists on \"CustomerContact\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"customer_one_primary_contact_926aa32b\"",
+          "i",
+          "I",
+          "\"public\".\"CustomerContact\"",
+          "btree",
+          "[\"customerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceExpense.FinanceExpense_category_expenseDate_idx_4ada0e62",
+    "label": "Create index \"FinanceExpense_category_expenseDate_idx_4ada0e62\" on \"FinanceExpense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceExpense_category_expenseDate_idx_4ada0e62",
+        "table": "FinanceExpense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceExpense_category_expenseDate_idx_4ada0e62\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpense_category_expenseDate_idx_4ada0e62\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceExpense_category_expenseDate_idx_4ada0e62\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceExpense_category_expenseDate_idx_4ada0e62\"",
+        "sql": "CREATE INDEX \"FinanceExpense_category_expenseDate_idx_4ada0e62\" ON \"public\".\"FinanceExpense\" (\"category\", \"expenseDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceExpense_category_expenseDate_idx_4ada0e62\" exists on \"FinanceExpense\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpense_category_expenseDate_idx_4ada0e62\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceExpense\"",
+          "btree",
+          "[\"category\",\"expenseDate\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceExpense.FinanceExpense_decidedById_idx_8194d55f",
+    "label": "Create index \"FinanceExpense_decidedById_idx_8194d55f\" on \"FinanceExpense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceExpense_decidedById_idx_8194d55f",
+        "table": "FinanceExpense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceExpense_decidedById_idx_8194d55f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpense_decidedById_idx_8194d55f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceExpense_decidedById_idx_8194d55f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceExpense_decidedById_idx_8194d55f\"",
+        "sql": "CREATE INDEX \"FinanceExpense_decidedById_idx_8194d55f\" ON \"public\".\"FinanceExpense\" (\"decidedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceExpense_decidedById_idx_8194d55f\" exists on \"FinanceExpense\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpense_decidedById_idx_8194d55f\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceExpense\"",
+          "btree",
+          "[\"decidedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceExpense.FinanceExpense_status_expenseDate_idx_e088b1ba",
+    "label": "Create index \"FinanceExpense_status_expenseDate_idx_e088b1ba\" on \"FinanceExpense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceExpense_status_expenseDate_idx_e088b1ba",
+        "table": "FinanceExpense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceExpense_status_expenseDate_idx_e088b1ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpense_status_expenseDate_idx_e088b1ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceExpense_status_expenseDate_idx_e088b1ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceExpense_status_expenseDate_idx_e088b1ba\"",
+        "sql": "CREATE INDEX \"FinanceExpense_status_expenseDate_idx_e088b1ba\" ON \"public\".\"FinanceExpense\" (\"status\", \"expenseDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceExpense_status_expenseDate_idx_e088b1ba\" exists on \"FinanceExpense\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpense_status_expenseDate_idx_e088b1ba\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceExpense\"",
+          "btree",
+          "[\"status\",\"expenseDate\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceExpense.FinanceExpense_submittedById_idx_89341c73",
+    "label": "Create index \"FinanceExpense_submittedById_idx_89341c73\" on \"FinanceExpense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceExpense_submittedById_idx_89341c73",
+        "table": "FinanceExpense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceExpense_submittedById_idx_89341c73\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpense_submittedById_idx_89341c73\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceExpense_submittedById_idx_89341c73\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceExpense_submittedById_idx_89341c73\"",
+        "sql": "CREATE INDEX \"FinanceExpense_submittedById_idx_89341c73\" ON \"public\".\"FinanceExpense\" (\"submittedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceExpense_submittedById_idx_89341c73\" exists on \"FinanceExpense\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpense_submittedById_idx_89341c73\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceExpense\"",
+          "btree",
+          "[\"submittedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceExpenseAllocation.FinanceExpenseAllocation_allocatedById_idx_22f38a31",
+    "label": "Create index \"FinanceExpenseAllocation_allocatedById_idx_22f38a31\" on \"FinanceExpenseAllocation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceExpenseAllocation_allocatedById_idx_22f38a31",
+        "table": "FinanceExpenseAllocation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceExpenseAllocation_allocatedById_idx_22f38a31\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpenseAllocation_allocatedById_idx_22f38a31\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceExpenseAllocation_allocatedById_idx_22f38a31\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceExpenseAllocation_allocatedById_idx_22f38a31\"",
+        "sql": "CREATE INDEX \"FinanceExpenseAllocation_allocatedById_idx_22f38a31\" ON \"public\".\"FinanceExpenseAllocation\" (\"allocatedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceExpenseAllocation_allocatedById_idx_22f38a31\" exists on \"FinanceExpenseAllocation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpenseAllocation_allocatedById_idx_22f38a31\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceExpenseAllocation\"",
+          "btree",
+          "[\"allocatedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceExpenseAllocation.FinanceExpenseAllocation_expenseId_idx_69d413fa",
+    "label": "Create index \"FinanceExpenseAllocation_expenseId_idx_69d413fa\" on \"FinanceExpenseAllocation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceExpenseAllocation_expenseId_idx_69d413fa",
+        "table": "FinanceExpenseAllocation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceExpenseAllocation_expenseId_idx_69d413fa\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpenseAllocation_expenseId_idx_69d413fa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceExpenseAllocation_expenseId_idx_69d413fa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceExpenseAllocation_expenseId_idx_69d413fa\"",
+        "sql": "CREATE INDEX \"FinanceExpenseAllocation_expenseId_idx_69d413fa\" ON \"public\".\"FinanceExpenseAllocation\" (\"expenseId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceExpenseAllocation_expenseId_idx_69d413fa\" exists on \"FinanceExpenseAllocation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpenseAllocation_expenseId_idx_69d413fa\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceExpenseAllocation\"",
+          "btree",
+          "[\"expenseId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceExpenseAllocation.FinanceExpenseAllocation_reversedById_idx_5a069f71",
+    "label": "Create index \"FinanceExpenseAllocation_reversedById_idx_5a069f71\" on \"FinanceExpenseAllocation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceExpenseAllocation_reversedById_idx_5a069f71",
+        "table": "FinanceExpenseAllocation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceExpenseAllocation_reversedById_idx_5a069f71\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpenseAllocation_reversedById_idx_5a069f71\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceExpenseAllocation_reversedById_idx_5a069f71\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceExpenseAllocation_reversedById_idx_5a069f71\"",
+        "sql": "CREATE INDEX \"FinanceExpenseAllocation_reversedById_idx_5a069f71\" ON \"public\".\"FinanceExpenseAllocation\" (\"reversedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceExpenseAllocation_reversedById_idx_5a069f71\" exists on \"FinanceExpenseAllocation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpenseAllocation_reversedById_idx_5a069f71\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceExpenseAllocation\"",
+          "btree",
+          "[\"reversedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FinanceExpenseAllocation.FinanceExpenseAllocation_transactionId_idx_d3180832",
+    "label": "Create index \"FinanceExpenseAllocation_transactionId_idx_d3180832\" on \"FinanceExpenseAllocation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FinanceExpenseAllocation_transactionId_idx_d3180832",
+        "table": "FinanceExpenseAllocation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FinanceExpenseAllocation_transactionId_idx_d3180832\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpenseAllocation_transactionId_idx_d3180832\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FinanceExpenseAllocation_transactionId_idx_d3180832\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FinanceExpenseAllocation_transactionId_idx_d3180832\"",
+        "sql": "CREATE INDEX \"FinanceExpenseAllocation_transactionId_idx_d3180832\" ON \"public\".\"FinanceExpenseAllocation\" (\"transactionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FinanceExpenseAllocation_transactionId_idx_d3180832\" exists on \"FinanceExpenseAllocation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FinanceExpenseAllocation_transactionId_idx_d3180832\"",
+          "i",
+          "I",
+          "\"public\".\"FinanceExpenseAllocation\"",
+          "btree",
+          "[\"transactionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PosLicense.PosLicense_customerId_idx_b2a8a46c",
+    "label": "Create index \"PosLicense_customerId_idx_b2a8a46c\" on \"PosLicense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PosLicense_customerId_idx_b2a8a46c",
+        "table": "PosLicense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PosLicense_customerId_idx_b2a8a46c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PosLicense_customerId_idx_b2a8a46c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PosLicense_customerId_idx_b2a8a46c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PosLicense_customerId_idx_b2a8a46c\"",
+        "sql": "CREATE INDEX \"PosLicense_customerId_idx_b2a8a46c\" ON \"public\".\"PosLicense\" (\"customerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PosLicense_customerId_idx_b2a8a46c\" exists on \"PosLicense\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PosLicense_customerId_idx_b2a8a46c\"",
+          "i",
+          "I",
+          "\"public\".\"PosLicense\"",
+          "btree",
+          "[\"customerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalesLead.SalesLead_customerId_idx_b2a8a46c",
+    "label": "Create index \"SalesLead_customerId_idx_b2a8a46c\" on \"SalesLead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalesLead_customerId_idx_b2a8a46c",
+        "table": "SalesLead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalesLead_customerId_idx_b2a8a46c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLead_customerId_idx_b2a8a46c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalesLead_customerId_idx_b2a8a46c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalesLead_customerId_idx_b2a8a46c\"",
+        "sql": "CREATE INDEX \"SalesLead_customerId_idx_b2a8a46c\" ON \"public\".\"SalesLead\" (\"customerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalesLead_customerId_idx_b2a8a46c\" exists on \"SalesLead\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalesLead_customerId_idx_b2a8a46c\"",
+          "i",
+          "I",
+          "\"public\".\"SalesLead\"",
+          "btree",
+          "[\"customerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Customer.Customer_createdById_fkey",
+    "label": "Add foreign key \"Customer_createdById_fkey\" on \"Customer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Customer_createdById_fkey",
+        "table": "Customer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Customer_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Customer_createdById_fkey",
+          "public",
+          "\"public\".\"Customer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Customer_createdById_fkey\" on \"Customer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Customer_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Customer\"\nADD CONSTRAINT \"Customer_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Customer_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Customer_createdById_fkey",
+          "public",
+          "\"public\".\"Customer\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CustomerContact.CustomerContact_customerId_fkey",
+    "label": "Add foreign key \"CustomerContact_customerId_fkey\" on \"CustomerContact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CustomerContact_customerId_fkey",
+        "table": "CustomerContact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CustomerContact_customerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CustomerContact_customerId_fkey",
+          "public",
+          "\"public\".\"CustomerContact\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CustomerContact_customerId_fkey\" on \"CustomerContact\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CustomerContact_customerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CustomerContact\"\nADD CONSTRAINT \"CustomerContact_customerId_fkey\"\nFOREIGN KEY (\"customerId\")\nREFERENCES \"public\".\"Customer\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CustomerContact_customerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CustomerContact_customerId_fkey",
+          "public",
+          "\"public\".\"CustomerContact\"",
+          "f",
+          "[\"customerId\"]",
+          "\"public\".\"Customer\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceExpense.FinanceExpense_submittedById_fkey",
+    "label": "Add foreign key \"FinanceExpense_submittedById_fkey\" on \"FinanceExpense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceExpense_submittedById_fkey",
+        "table": "FinanceExpense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceExpense_submittedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceExpense_submittedById_fkey",
+          "public",
+          "\"public\".\"FinanceExpense\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceExpense_submittedById_fkey\" on \"FinanceExpense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceExpense_submittedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceExpense\"\nADD CONSTRAINT \"FinanceExpense_submittedById_fkey\"\nFOREIGN KEY (\"submittedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceExpense_submittedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceExpense_submittedById_fkey",
+          "public",
+          "\"public\".\"FinanceExpense\"",
+          "f",
+          "[\"submittedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceExpense.FinanceExpense_decidedById_fkey",
+    "label": "Add foreign key \"FinanceExpense_decidedById_fkey\" on \"FinanceExpense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceExpense_decidedById_fkey",
+        "table": "FinanceExpense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceExpense_decidedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceExpense_decidedById_fkey",
+          "public",
+          "\"public\".\"FinanceExpense\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceExpense_decidedById_fkey\" on \"FinanceExpense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceExpense_decidedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceExpense\"\nADD CONSTRAINT \"FinanceExpense_decidedById_fkey\"\nFOREIGN KEY (\"decidedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceExpense_decidedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceExpense_decidedById_fkey",
+          "public",
+          "\"public\".\"FinanceExpense\"",
+          "f",
+          "[\"decidedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceExpenseAllocation.FinanceExpenseAllocation_expenseId_fkey",
+    "label": "Add foreign key \"FinanceExpenseAllocation_expenseId_fkey\" on \"FinanceExpenseAllocation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceExpenseAllocation_expenseId_fkey",
+        "table": "FinanceExpenseAllocation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceExpenseAllocation_expenseId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceExpenseAllocation_expenseId_fkey",
+          "public",
+          "\"public\".\"FinanceExpenseAllocation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceExpenseAllocation_expenseId_fkey\" on \"FinanceExpenseAllocation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceExpenseAllocation_expenseId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceExpenseAllocation\"\nADD CONSTRAINT \"FinanceExpenseAllocation_expenseId_fkey\"\nFOREIGN KEY (\"expenseId\")\nREFERENCES \"public\".\"FinanceExpense\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceExpenseAllocation_expenseId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceExpenseAllocation_expenseId_fkey",
+          "public",
+          "\"public\".\"FinanceExpenseAllocation\"",
+          "f",
+          "[\"expenseId\"]",
+          "\"public\".\"FinanceExpense\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceExpenseAllocation.FinanceExpenseAllocation_transactionId_fkey",
+    "label": "Add foreign key \"FinanceExpenseAllocation_transactionId_fkey\" on \"FinanceExpenseAllocation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceExpenseAllocation_transactionId_fkey",
+        "table": "FinanceExpenseAllocation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceExpenseAllocation_transactionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceExpenseAllocation_transactionId_fkey",
+          "public",
+          "\"public\".\"FinanceExpenseAllocation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceExpenseAllocation_transactionId_fkey\" on \"FinanceExpenseAllocation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceExpenseAllocation_transactionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceExpenseAllocation\"\nADD CONSTRAINT \"FinanceExpenseAllocation_transactionId_fkey\"\nFOREIGN KEY (\"transactionId\")\nREFERENCES \"public\".\"FinanceBankTransaction\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceExpenseAllocation_transactionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceExpenseAllocation_transactionId_fkey",
+          "public",
+          "\"public\".\"FinanceExpenseAllocation\"",
+          "f",
+          "[\"transactionId\"]",
+          "\"public\".\"FinanceBankTransaction\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceExpenseAllocation.FinanceExpenseAllocation_allocatedById_fkey",
+    "label": "Add foreign key \"FinanceExpenseAllocation_allocatedById_fkey\" on \"FinanceExpenseAllocation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceExpenseAllocation_allocatedById_fkey",
+        "table": "FinanceExpenseAllocation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceExpenseAllocation_allocatedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceExpenseAllocation_allocatedById_fkey",
+          "public",
+          "\"public\".\"FinanceExpenseAllocation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceExpenseAllocation_allocatedById_fkey\" on \"FinanceExpenseAllocation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceExpenseAllocation_allocatedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceExpenseAllocation\"\nADD CONSTRAINT \"FinanceExpenseAllocation_allocatedById_fkey\"\nFOREIGN KEY (\"allocatedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceExpenseAllocation_allocatedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceExpenseAllocation_allocatedById_fkey",
+          "public",
+          "\"public\".\"FinanceExpenseAllocation\"",
+          "f",
+          "[\"allocatedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FinanceExpenseAllocation.FinanceExpenseAllocation_reversedById_fkey",
+    "label": "Add foreign key \"FinanceExpenseAllocation_reversedById_fkey\" on \"FinanceExpenseAllocation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FinanceExpenseAllocation_reversedById_fkey",
+        "table": "FinanceExpenseAllocation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FinanceExpenseAllocation_reversedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FinanceExpenseAllocation_reversedById_fkey",
+          "public",
+          "\"public\".\"FinanceExpenseAllocation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FinanceExpenseAllocation_reversedById_fkey\" on \"FinanceExpenseAllocation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FinanceExpenseAllocation_reversedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FinanceExpenseAllocation\"\nADD CONSTRAINT \"FinanceExpenseAllocation_reversedById_fkey\"\nFOREIGN KEY (\"reversedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FinanceExpenseAllocation_reversedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FinanceExpenseAllocation_reversedById_fkey",
+          "public",
+          "\"public\".\"FinanceExpenseAllocation\"",
+          "f",
+          "[\"reversedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PosLicense.PosLicense_customerId_fkey",
+    "label": "Add foreign key \"PosLicense_customerId_fkey\" on \"PosLicense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PosLicense_customerId_fkey",
+        "table": "PosLicense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PosLicense_customerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PosLicense_customerId_fkey",
+          "public",
+          "\"public\".\"PosLicense\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PosLicense_customerId_fkey\" on \"PosLicense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PosLicense_customerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PosLicense\"\nADD CONSTRAINT \"PosLicense_customerId_fkey\"\nFOREIGN KEY (\"customerId\")\nREFERENCES \"public\".\"Customer\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PosLicense_customerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PosLicense_customerId_fkey",
+          "public",
+          "\"public\".\"PosLicense\"",
+          "f",
+          "[\"customerId\"]",
+          "\"public\".\"Customer\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalesLead.SalesLead_customerId_fkey",
+    "label": "Add foreign key \"SalesLead_customerId_fkey\" on \"SalesLead\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalesLead_customerId_fkey",
+        "table": "SalesLead"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalesLead_customerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalesLead_customerId_fkey",
+          "public",
+          "\"public\".\"SalesLead\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalesLead_customerId_fkey\" on \"SalesLead\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalesLead_customerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalesLead\"\nADD CONSTRAINT \"SalesLead_customerId_fkey\"\nFOREIGN KEY (\"customerId\")\nREFERENCES \"public\".\"Customer\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalesLead_customerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalesLead_customerId_fkey",
+          "public",
+          "\"public\".\"SalesLead\"",
+          "f",
+          "[\"customerId\"]",
+          "\"public\".\"Customer\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]

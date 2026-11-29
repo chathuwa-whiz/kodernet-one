@@ -252,7 +252,7 @@ test('product catalogue: SKUs, price history, bundles and catalogue-linked quota
     const stored = await db.orm.public.SalesQuotationLine.where({ quotationId: created.id }).all();
     assert.equal(stored.find((l) => l.productId === licence)?.unitCost, '13000.00');
     assert.equal(stored.find((l) => l.productId === null)?.unitCost, null);
-    assert.ok(!JSON.stringify(detail).includes('13000'));
+    assert.ok(!JSON.stringify(detail).includes('"13000.00"') && !('unitCost' in catalogueLine));
 
     // Free-text lines keep working, and a catalogue discount over the threshold still needs approval.
     const discounted = await createQuotation(seller.token, {

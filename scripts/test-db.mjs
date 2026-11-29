@@ -9,7 +9,7 @@ if (!['localhost', '127.0.0.1', '[::1]'].includes(source.hostname)) {
   throw new Error('Database tests require a loopback PostgreSQL server.');
 }
 const mode = process.argv[2] ?? 'integration';
-if (!['migration', 'integration', 'licensing', 'finance', 'sales', 'receivables', 'catalog', 'browser'].includes(mode))
+if (!['migration', 'integration', 'licensing', 'finance', 'sales', 'receivables', 'catalog', 'crm', 'expenses', 'browser'].includes(mode))
   throw new Error('Unknown test suite.');
 const name = 'kodernet_test_' + randomBytes(8).toString('hex');
 const control = new pg.Client({ connectionString: source.href });
@@ -76,6 +76,8 @@ if (mode === 'integration') {
   run(['scripts/test-db.mjs', 'sales']);
   run(['scripts/test-db.mjs', 'receivables']);
   run(['scripts/test-db.mjs', 'catalog']);
+  run(['scripts/test-db.mjs', 'crm']);
+  run(['scripts/test-db.mjs', 'expenses']);
 }
 if (mode === 'licensing')
   run([
@@ -116,6 +118,22 @@ if (mode === 'catalog')
     'tsx',
     '--test',
     'tests/catalog.test.ts',
+  ]);
+if (mode === 'crm')
+  run([
+    '--conditions=react-server',
+    '--import',
+    'tsx',
+    '--test',
+    'tests/crm.test.ts',
+  ]);
+if (mode === 'expenses')
+  run([
+    '--conditions=react-server',
+    '--import',
+    'tsx',
+    '--test',
+    'tests/expenses.test.ts',
   ]);
 if (mode === 'browser') {
   const browserEnv = {

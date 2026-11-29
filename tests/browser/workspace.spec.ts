@@ -195,6 +195,9 @@ test('interactive control center switches systems, probes health and fits every 
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: /CRM & Customers/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /Inventory & Stock/ }),
   ).toHaveCount(0);
   await ecosystem.getByRole('tab', { name: 'All' }).click();
 
@@ -737,7 +740,7 @@ test('sales lead becomes a confirmed order and large discounts block self-approv
     await page.getByLabel('Line 1 description').fill('Kodernet POS licence');
     await page.getByLabel('Line 1 unit price').fill('100000.00');
     await page.getByLabel('Line 1 discount').fill(discount);
-    await page.getByRole('button', { name: 'Add line' }).click();
+    await page.getByRole('button', { name: 'Add custom line' }).click();
     await page.getByLabel('Line 2 description').fill('On-site installation');
     await page.getByLabel('Line 2 unit price').fill('0.50');
   }
@@ -838,6 +841,331 @@ test('sales lead becomes a confirmed order and large discounts block self-approv
           fullPage: true,
         });
       }
+    }
+  }
+});
+
+test('product catalog manages SKUs, price history, bundles and feeds quotations across viewports', async ({
+  page,
+}) => {
+  await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page
+    .getByLabel('Workspace navigation')
+    .first()
+    .getByRole('link', { name: 'Products', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/products$/);
+
+  // Add standalone hardware component (redirects to /products/[id]).
+  await page.locator('[data-ui="add-product"]').click();
+  let dialog = page.getByRole('dialog', { name: 'Add product' });
+  await dialog.getByLabel('SKU').fill('E2E-PRN-80');
+  await dialog.getByLabel('Kind').selectOption('hardware');
+  await dialog.getByLabel('Name').fill('E2E 80mm Thermal Printer');
+  await dialog.getByLabel('Currency').fill('LKR');
+  await dialog.getByLabel('List price (before tax)').fill('35000.00');
+  await dialog.getByLabel('Unit cost (optional)').fill('24000.00');
+  await dialog.getByRole('button', { name: 'Add product' }).click();
+  await expect(page).toHaveURL(/\/products\/\d+$/);
+  await expect(page.getByRole('heading', { name: 'E2E-PRN-80' })).toBeVisible();
+
+  // Return to /products and add bundle product (redirects to /products/[id]).
+  await page.goto('/products');
+  await page.locator('[data-ui="add-product"]').click();
+  dialog = page.getByRole('dialog', { name: 'Add product' });
+  await dialog.getByLabel('SKU').fill('E2E-POS-KIT');
+  await dialog.getByLabel('Kind').selectOption('software');
+  await dialog.getByLabel('Name').fill('E2E Bakery Starter Kit');
+  await dialog.getByLabel('Currency').fill('LKR');
+  await dialog.getByLabel('List price (before tax)').fill('80000.00');
+  await dialog
+    .getByLabel('This is a bundle (a fixed set of other products)')
+    .check();
+  await dialog.getByRole('button', { name: 'Add product' }).click();
+  await expect(page).toHaveURL(/\/products\/\d+$/);
+  await expect(page.getByRole('heading', { name: 'E2E-POS-KIT' })).toBeVisible();
+  const productUrl = page.url();
+
+  // Add component and append price history entry on bundle detail page.
+  await page.locator('[data-ui="add-component"]').click();
+  dialog = page.getByRole('dialog', { name: 'Add a component' });
+  const componentVal = await dialog
+    .locator('select[name="componentId"] option', { hasText: 'E2E-PRN-80' })
+    .getAttribute('value');
+  await dialog.locator('select[name="componentId"]').selectOption(componentVal!);
+  await dialog.getByLabel('Quantity per bundle').fill('2');
+  await dialog.getByRole('button', { name: 'Add component' }).click();
+  await expect(page.locator('[data-ui="bundle-components"]')).toContainText('E2E-PRN-80');
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  await page.locator('[data-ui="set-price"]').click();
+  dialog = page.getByRole('dialog', { name: 'Set a new price' });
+  await dialog.getByLabel('List price (before tax)').fill('85000.00');
+  await dialog.getByLabel('Reason (shown in the price history)').fill('Q4 bundle pricing');
+  await dialog.getByRole('button', { name: 'Record new price' }).click();
+  await expect(page.locator('[data-amount="list-price"]')).toContainText('85,000.00');
+  await expect(page.locator('[data-ui="price-history"]')).toContainText('Q4 bundle pricing');
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  // Responsive check across desktop/tablet/mobile on /products and /products/[id].
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/products', new URL(productUrl).pathname]) {
+      await page.goto(path);
+      await expect(page.locator('h1').first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow, `${path} at ${width}px`).toBe(false);
+    }
+  }
+
+  // Feed catalogue bundle directly into a Sales quotation (Create lead redirects to /sales/leads/[id]).
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/sales');
+  await page.getByRole('button', { name: 'New lead' }).click();
+  dialog = page.getByRole('dialog', { name: 'New lead' });
+  await dialog.getByLabel('Business name').fill('Colombo E2E Bistro');
+  await dialog.getByLabel('Contact person').fill('Dinithi Perera');
+  await dialog.getByLabel('Phone', { exact: true }).fill('+94 77 555 8899');
+  await dialog.getByRole('button', { name: 'Create lead' }).click();
+  await expect(page).toHaveURL(/\/sales\/leads\/\d+$/);
+  await expect(page.getByRole('heading', { name: 'Colombo E2E Bistro' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'New quotation' }).click();
+  await expect(page).toHaveURL(/\/sales\/quotations\/new\?lead=\d+$/);
+
+  const kitVal = await page
+    .locator('[data-ui="add-from-catalogue"] option', { hasText: 'E2E-POS-KIT' })
+    .getAttribute('value');
+  await page.locator('[data-ui="add-from-catalogue"]').selectOption(kitVal!);
+  await page.getByRole('button', { name: 'Remove line 1' }).click();
+  await expect(page.locator('[data-ui="quote-summary"]')).toContainText('85,000.00');
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page).toHaveURL(/\/sales\/quotations\/\d+$/);
+  await expect(page.getByText('Software · E2E-POS-KIT')).toBeVisible();
+});
+
+test('CRM Customer 360 converts leads, manages contacts, links POS licenses and fits viewports', async ({
+  page,
+}) => {
+  await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // Convert the Colombo E2E Bistro lead created in the previous test (redirects to /customers/[id]).
+  await page.goto('/sales');
+  await page.getByRole('link', { name: /Colombo E2E Bistro/ }).first().click();
+  await expect(page).toHaveURL(/\/sales\/leads\/\d+$/);
+  await page.locator('[data-ui="convert-lead"]').click();
+  let dialog = page.getByRole('dialog', { name: 'Convert to customer' });
+  await dialog.getByLabel('City (optional)').fill('Colombo');
+  await dialog.getByRole('button', { name: 'Create customer account' }).click();
+  await expect(page).toHaveURL(/\/customers\/\d+$/);
+  const customerUrl = page.url();
+  await expect(page.getByRole('heading', { name: 'Colombo E2E Bistro' })).toBeVisible();
+  await expect(page.locator('[data-ui="customer-contacts"]')).toContainText('Dinithi Perera');
+  await expect(page.locator('[data-ui="customer-leads"]')).toContainText('Colombo E2E Bistro');
+
+  // Add second contact and swap primary.
+  await page.locator('[data-ui="add-contact"]').click();
+  dialog = page.getByRole('dialog', { name: 'Add contact' });
+  await dialog.getByLabel('Name').fill('Sahan Silva');
+  await dialog.getByLabel('Email').fill('sahan@bistro.invalid');
+  await dialog.getByLabel('Make primary contact').check();
+  await dialog.getByRole('button', { name: 'Add contact' }).click();
+  await expect(page.locator('[data-ui="customer-contacts"]')).toContainText('Sahan Silva');
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  // Link POS license (created earlier) without exposing raw key.
+  await page.locator('[data-ui="link-license"]').click();
+  dialog = page.getByRole('dialog', { name: 'Link POS license' });
+  const licVal = await dialog
+    .locator('select[name="licenseId"] option:not([disabled])')
+    .first()
+    .getAttribute('value');
+  await dialog.locator('select[name="licenseId"]').selectOption(licVal!);
+  await dialog.getByRole('button', { name: 'Link license' }).click();
+  await expect(page.locator('[data-ui="customer-licenses"]')).toContainText('BAKE-••••');
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  // Also create a direct customer on /customers (redirects to /customers/[id]) and test search filter.
+  await page
+    .getByLabel('Workspace navigation')
+    .first()
+    .getByRole('link', { name: 'Customers', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/customers$/);
+  await page.locator('[data-ui="add-customer"]').click();
+  dialog = page.getByRole('dialog', { name: 'New customer' });
+  await dialog.getByLabel('Business name').fill('E2E Galle Roasters');
+  await dialog.getByLabel('City (optional)').fill('Galle');
+  await dialog.getByLabel('Primary contact name').fill('Thilina Gamage');
+  await dialog.getByLabel('Phone').fill('+94 91 222 3344');
+  await dialog.getByRole('button', { name: 'Create customer' }).click();
+  await expect(page).toHaveURL(/\/customers\/\d+$/);
+  await expect(page.getByRole('heading', { name: 'E2E Galle Roasters' })).toBeVisible();
+
+  await page.goto('/customers');
+  await page.getByLabel('Search customers').fill('Galle');
+  await page.locator('[data-ui="customer-search"]').getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByText('E2E Galle Roasters')).toBeVisible();
+  await expect(page.getByText('Colombo E2E Bistro')).toHaveCount(0);
+
+  // Responsive overflow checks.
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/customers', new URL(customerUrl).pathname]) {
+      await page.goto(path);
+      await expect(page.locator('h1').first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow, `${path} at ${width}px`).toBe(false);
+    }
+  }
+});
+
+test('Finance Expenses enforces independent approval, matches recorded debits and fits viewports', async ({
+  page,
+  browser,
+}) => {
+  await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  let confirmCount = 0;
+  page.on('dialog', (d) => {
+    confirmCount += 1;
+    return d.accept();
+  });
+
+  // Grant finance.read + finance.review to seeded finance role, and onboard reviewer Nimali.
+  await page.goto('/roles');
+  const permDetails = page
+    .locator('details')
+    .filter({ has: page.locator('summary', { hasText: 'Change role permission' }) });
+  await permDetails.locator('summary').click();
+  await permDetails.getByLabel('Role key').fill('finance');
+  await permDetails.getByLabel('Permission').selectOption('finance.read');
+  await permDetails.getByLabel('Reason').fill('Finance read for E2E reviewer');
+  await permDetails.getByRole('button', { name: 'Change role permission' }).click();
+  await expect(permDetails.getByText('Change saved.')).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: /\bfinance\b/ })).toContainText('finance.read');
+
+  await permDetails.getByLabel('Role key').fill('finance');
+  await permDetails.getByLabel('Permission').selectOption('finance.review');
+  await permDetails.getByLabel('Reason').fill('Finance review for E2E reviewer');
+  await permDetails.getByRole('button', { name: 'Change role permission' }).click();
+  await expect(page.getByRole('row').filter({ hasText: /\bfinance\b/ })).toContainText('finance.review');
+
+  await page.goto('/users');
+  await page.getByRole('button', { name: 'Onboard employee' }).click();
+  const onboard = page
+    .locator('details')
+    .filter({ has: page.locator('summary', { hasText: 'Approve employee' }) });
+  await onboard.getByLabel('Employee name').fill('Nimali Costa');
+  await onboard.getByLabel('Company email').fill('nimali@kodernet.com');
+  await onboard.getByLabel('Verified Google subject').fill('browser-nimali');
+  await onboard.getByLabel('Department (optional)').fill('Finance');
+  await onboard.getByLabel('Reason').fill('E2E expense reviewer');
+  await onboard.getByRole('button', { name: 'Approve employee' }).click();
+  await expect(onboard.getByText('Change saved.')).toBeVisible();
+
+  const nimaliRow = page.getByRole('row').filter({ hasText: 'nimali@kodernet.com' });
+  await expect(nimaliRow).toBeVisible();
+  await nimaliRow.click();
+  const inspector = page.getByLabel('Selected employee controls');
+  await inspector.getByLabel('Role', { exact: true }).selectOption('finance');
+  await inspector.getByRole('button', { name: 'Role onboarding' }).click();
+  await inspector.getByRole('button', { name: 'Apply role change' }).click();
+  await expect(inspector.getByText('Change saved.')).toBeVisible();
+  expect(confirmCount).toBe(3);
+
+  // Record a bank account and outgoing statement debit on /finance.
+  await page.goto('/finance');
+  await page.getByRole('button', { name: 'Add source account' }).click();
+  let dialog = page.getByRole('dialog', { name: 'Add source account' });
+  await dialog.getByLabel('Account code').fill('E2E-OUT-BANK');
+  await dialog.getByLabel('Display name').fill('E2E Outgoing Operating');
+  await dialog.getByLabel('Currency').fill('LKR');
+  await dialog.getByRole('button', { name: 'Create account' }).click();
+  await expect(dialog.getByText('Account E2E-OUT-BANK created.')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  const stmtForm = page.locator('[data-ui="statement-entry-form"]');
+  const outAccVal = await stmtForm
+    .locator('select[name="accountId"] option', { hasText: 'E2E-OUT-BANK' })
+    .getAttribute('value');
+  await stmtForm.locator('select[name="accountId"]').selectOption(outAccVal!);
+  await stmtForm.getByLabel('Entry 1 date').fill('2026-11-29');
+  await stmtForm.getByLabel('Entry 1 type').selectOption('debit');
+  await stmtForm.getByLabel('Entry 1 amount').fill('24500.00');
+  await stmtForm.getByLabel('Entry 1 description').fill('Ceylon Printer House settlement');
+  await stmtForm.getByLabel('Entry 1 reference').fill('DEBIT-EXP-1');
+  await stmtForm.getByRole('button', { name: 'Save statement' }).click();
+  await expect(stmtForm.getByRole('status')).toContainText(/Recorded/);
+
+  // Submit expense as admin on /finance/expenses (redirects to /finance/expenses/[id]).
+  await page.goto('/finance/expenses');
+  await page.locator('[data-ui="submit-expense"]').click();
+  dialog = page.getByRole('dialog', { name: 'Record expense' });
+  await dialog.getByLabel('Vendor or payee').fill('Ceylon Printer House');
+  await dialog.getByLabel('Category').selectOption('hardware_stock');
+  await dialog.getByLabel('Description').fill('Thermal printers invoice');
+  await dialog.getByLabel('Expense date').fill('2026-11-29');
+  await dialog.getByLabel('Currency').fill('LKR');
+  await dialog.getByLabel('Amount').fill('24500.00');
+  await dialog.getByLabel('Bill or receipt reference (optional)').fill('INV-CPH-1');
+  await dialog.getByRole('button', { name: 'Submit expense' }).click();
+  await expect(page).toHaveURL(/\/finance\/expenses\/\d+$/);
+  const expenseUrl = page.url();
+  await expect(page.getByRole('heading', { name: 'Ceylon Printer House' })).toBeVisible();
+  await expect(page.locator('[data-ui="approve-expense"]')).toBeDisabled();
+
+  // Independent reviewer signs in via isolated context to approve & match bank debit.
+  const reviewerCtx = await browser.newContext();
+  const reviewerPage = await reviewerCtx.newPage();
+  try {
+    await reviewerPage.setViewportSize({ width: 1440, height: 900 });
+    await googleSignIn(reviewerPage, 'browser-nimali', 'nimali@kodernet.com');
+    await reviewerPage.goto(new URL(expenseUrl).pathname);
+
+    await reviewerPage.locator('[data-ui="approve-expense"]').click();
+    let rDialog = reviewerPage.getByRole('dialog');
+    await rDialog.getByRole('button', { name: 'Approve expense' }).click();
+    await expect(reviewerPage.getByText('Approved · unpaid')).toBeVisible();
+    if (await rDialog.isVisible()) await reviewerPage.keyboard.press('Escape');
+
+    await reviewerPage.locator('[data-ui="match-debit"]').click();
+    rDialog = reviewerPage.getByRole('dialog');
+    await rDialog
+      .locator('label', { hasText: 'DEBIT-EXP-1' })
+      .locator('input[type="radio"]')
+      .check();
+    await rDialog.getByRole('button', { name: 'Match bank debit' }).click();
+    await expect(reviewerPage.locator('[data-amount="paid"]')).toContainText('24,500.00');
+    await expect(reviewerPage.getByText('Paid', { exact: true }).first()).toBeVisible();
+    if (await rDialog.isVisible()) await reviewerPage.keyboard.press('Escape');
+
+    // Verify reversal restores unpaid balance cleanly.
+    await reviewerPage.locator('[data-ui="reverse-expense-allocation"]').click();
+    rDialog = reviewerPage.getByRole('dialog', { name: 'Reverse debit match' });
+    await rDialog.getByLabel(/Reason/).fill('E2E reversal check');
+    await rDialog.getByRole('button', { name: 'Reverse match' }).click();
+    await expect(reviewerPage.getByText('Approved · unpaid')).toBeVisible();
+  } finally {
+    await reviewerCtx.close();
+  }
+
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/finance/expenses', new URL(expenseUrl).pathname]) {
+      await page.goto(path);
+      await expect(page.locator('h1').first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow, `${path} at ${width}px`).toBe(false);
     }
   }
 });

@@ -281,6 +281,7 @@ export async function getProductDetail(token: string | undefined, idInput: unkno
         tx.raw.sql`
           SELECT p.id, p.sku::text AS sku, p.name, p.currency::text AS currency FROM "Product" p
           WHERE p.status = 'active' AND NOT p."isBundle" AND p.id <> ${id}::int4
+            AND p.currency = ${row.currency}::char(3)
             AND NOT EXISTS (SELECT 1 FROM "ProductBundleItem" b WHERE b."bundleId" = ${id}::int4 AND b."componentId" = p.id)
           ORDER BY p.name ASC, p.id ASC LIMIT 300
         `
@@ -597,20 +598,25 @@ export async function addBundleComponent(
     return await db.transaction(async (tx) => {
       const actor = await authorize(tx, token, 'products.manage');
       const [bundle] = await tx.query(
-        tx.raw.sql`SELECT "isBundle", sku::text AS sku FROM "Product" WHERE id = ${bundleId}::int4 FOR UPDATE`
-          .returnsRow({ isBundle: 'pg/bool@1', sku: 'pg/text@1' })
+        tx.raw.sql`SELECT "isBundle", sku::text AS sku, currency::text AS currency FROM "Product" WHERE id = ${bundleId}::int4 FOR UPDATE`
+          .returnsRow({ isBundle: 'pg/bool@1', sku: 'pg/text@1', currency: 'pg/text@1' })
           .build(),
       );
       if (!bundle) throw new InputError('Bundle not found.');
       if (!bundle.isBundle) throw new InputError('Only a bundle can have components.');
       const [component] = await tx.query(
-        tx.raw.sql`SELECT "isBundle", status, sku::text AS sku FROM "Product" WHERE id = ${componentId}::int4`
-          .returnsRow({ isBundle: 'pg/bool@1', status: 'pg/text@1', sku: 'pg/text@1' })
+        tx.raw.sql`SELECT "isBundle", status, sku::text AS sku, currency::text AS currency FROM "Product" WHERE id = ${componentId}::int4`
+          .returnsRow({ isBundle: 'pg/bool@1', status: 'pg/text@1', sku: 'pg/text@1', currency: 'pg/text@1' })
           .build(),
       );
       if (!component) throw new InputError('Component not found.');
       if (component.isBundle) throw new InputError('Bundles cannot be nested; add the underlying products instead.');
       if (component.status !== 'active') throw new InputError('Only an active product can be added to a bundle.');
+      if (component.currency !== bundle.currency) {
+        throw new InputError(
+          `${component.sku} is priced in ${component.currency}, which does not match this bundle's currency (${bundle.currency}).`,
+        );
+      }
       const [count] = await tx.query(
         tx.raw.sql`SELECT COUNT(*)::int AS cnt FROM "ProductBundleItem" WHERE "bundleId" = ${bundleId}::int4`
           .returnsRow({ cnt: 'pg/int4@1' })

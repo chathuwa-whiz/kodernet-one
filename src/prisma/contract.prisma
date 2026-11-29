@@ -103,6 +103,8 @@ model PosLicense {
   expiresAt DateTime?
   isActive Boolean @default(true)
   customerName String?
+  customerId Int?
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
   notes String?
   installmentsPaid Int @default(0)
   createdAt DateTime @default(now())
@@ -112,6 +114,7 @@ model PosLicense {
   @@index([machineId])
   @@index([expiresAt])
   @@index([isActive])
+  @@index([customerId])
 }
 
 model PosInstallation {
@@ -345,8 +348,9 @@ model FinanceBankTransaction {
   version         Int @default(0)
   createdAt       DateTime @default(now())
   lines           FinanceStatementLine[]
-  reviews         FinanceTransactionReview[]
-  allocations     FinanceAllocation[]
+  reviews            FinanceTransactionReview[]
+  allocations        FinanceAllocation[]
+  expenseAllocations FinanceExpenseAllocation[]
 
   @@unique([accountId, reference])
   @@index([accountId, bookingDate])
@@ -419,6 +423,7 @@ enum SalesLeadEventKind {
   assigned          = "assigned"
   quotation_created = "quotation_created"
   order_created     = "order_created"
+  customer_linked   = "customer_linked"
 }
 
 enum SalesQuotationStatus {
@@ -462,6 +467,8 @@ model SalesLead {
   currency       String(storage: char, length: 3) @default("LKR")
   nextFollowUpOn Date?
   notes          String?
+  customerId     Int?
+  customer       Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
   version        Int @default(0)
   createdById    Int
   createdBy      User @relation("SalesLeadCreator", fields: [createdById], references: [id], onDelete: Restrict)
@@ -474,6 +481,7 @@ model SalesLead {
   @@index([stage, updatedAt])
   @@index([ownerId])
   @@index([nextFollowUpOn])
+  @@index([customerId])
   @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "sales_lead_currency")
   @@check(expression: sql`"estimatedValue" IS NULL OR "estimatedValue" >= 0`, name: "sales_lead_estimate")
   @@check(expression: sql`stage <> 'lost' OR "lostReason" IS NOT NULL`, name: "sales_lead_lost_reason")
@@ -830,4 +838,127 @@ model ProductBundleItem {
   @@unique([bundleId, componentId])
   @@index([componentId])
   @@check(expression: sql`quantity >= 1 AND quantity <= 1000 AND "bundleId" <> "componentId"`, name: "product_bundle_item")
+}
+
+// CRM / Customer 360: canonical customer accounts, contacts and explicit links to
+// Sales leads/orders and POS licenses/installations (never matched by name).
+
+enum CustomerStatus {
+  @@type("pg/text@1")
+  active   = "active"
+  inactive = "inactive"
+}
+
+model Customer {
+  id             Int @id @default(autoincrement())
+  businessName   String
+  address        String?
+  city           String?
+  registrationNo String(storage: varchar, length: 64)?
+  status         CustomerStatus @default(active)
+  notes          String?
+  version        Int @default(0)
+  createdById    Int
+  createdBy      User @relation("CustomerCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  contacts       CustomerContact[]
+  leads          SalesLead[]
+  licenses       PosLicense[]
+
+  @@index([status, businessName])
+  @@index([businessName])
+}
+
+model CustomerContact {
+  id         Int @id @default(autoincrement())
+  customerId Int
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  name       String
+  roleTitle  String?
+  phone      String?
+  email      String?
+  isPrimary  Boolean @default(false)
+  active     Boolean @default(true)
+  createdAt  DateTime @default(now())
+
+  @@index([customerId])
+  @@index([customerId], unique: true, where: sql`"isPrimary" = true AND active = true`, name: "customer_one_primary_contact")
+  @@check(expression: sql`phone IS NOT NULL OR email IS NOT NULL`, name: "customer_contact_reach")
+  @@check(expression: sql`active OR NOT "isPrimary"`, name: "customer_inactive_not_primary")
+}
+
+// Finance Expenses / Outgoing Cashbook: categorized expenses with independent approval
+// and verified allocation against observed statement debits.
+
+enum FinanceExpenseCategory {
+  @@type("pg/text@1")
+  software_cloud   = "software_cloud"
+  hardware_stock   = "hardware_stock"
+  marketing        = "marketing"
+  payroll_benefits = "payroll_benefits"
+  office_utilities = "office_utilities"
+  travel_field     = "travel_field"
+  bank_fees        = "bank_fees"
+  taxes_statutory  = "taxes_statutory"
+  other            = "other"
+}
+
+enum FinanceExpenseStatus {
+  @@type("pg/text@1")
+  submitted = "submitted"
+  approved  = "approved"
+  rejected  = "rejected"
+  withdrawn = "withdrawn"
+  cancelled = "cancelled"
+}
+
+model FinanceExpense {
+  id            Int @id @default(autoincrement())
+  vendorName    String
+  category      FinanceExpenseCategory
+  description   String
+  expenseDate   Date
+  currency      String(storage: char, length: 3) @default("LKR")
+  amount        Decimal(precision: 18, scale: 2)
+  reference     String(storage: varchar, length: 128)?
+  notes         String?
+  status        FinanceExpenseStatus @default(submitted)
+  submittedById Int
+  submittedBy   User @relation("FinanceExpenseSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+  decidedById   Int?
+  decidedBy     User? @relation("FinanceExpenseDecider", fields: [decidedById], references: [id], onDelete: Restrict)
+  decidedAt     DateTime?
+  decisionNote  String?
+  version       Int @default(0)
+  allocations   FinanceExpenseAllocation[]
+
+  @@index([status, expenseDate])
+  @@index([category, expenseDate])
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "finance_expense_currency")
+  @@check(expression: sql`amount > 0`, name: "finance_expense_amount")
+  @@check(expression: sql`status = 'submitted' OR ("decidedById" IS NOT NULL AND "decidedAt" IS NOT NULL AND "decisionNote" IS NOT NULL)`, name: "finance_expense_decision")
+  @@check(expression: sql`status <> 'approved' OR "decidedById" <> "submittedById"`, name: "finance_expense_independent")
+}
+
+model FinanceExpenseAllocation {
+  id            Int @id @default(autoincrement())
+  expenseId     Int
+  expense       FinanceExpense @relation(fields: [expenseId], references: [id], onDelete: Restrict)
+  transactionId Int
+  transaction   FinanceBankTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  amount        Decimal(precision: 18, scale: 2)
+  allocatedById Int
+  allocatedBy   User @relation("FinanceExpenseAllocator", fields: [allocatedById], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+  reversedById  Int?
+  reversedBy    User? @relation("FinanceExpenseReverser", fields: [reversedById], references: [id], onDelete: Restrict)
+  reversedAt    DateTime?
+  reverseReason String?
+
+  @@index([expenseId])
+  @@index([transactionId])
+  @@check(expression: sql`amount > 0`, name: "finance_expense_allocation_amount")
+  @@check(expression: sql`("reversedAt" IS NULL) = ("reversedById" IS NULL) AND ("reversedAt" IS NULL) = ("reverseReason" IS NULL)`, name: "finance_expense_allocation_reversal")
 }

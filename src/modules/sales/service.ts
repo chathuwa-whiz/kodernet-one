@@ -1,6 +1,7 @@
 import 'server-only';
 import { colomboToday } from '@/lib/format';
 import { centsToDecimal, isCurrencyCode, normalizeCurrency, parseMoney, DEFAULT_CURRENCY } from '@/lib/money';
+import { customerOptions } from '@/modules/crm/service';
 import { field, InputError } from '@/modules/identity/policy';
 import { audit, authorize, type Tx } from '@/modules/identity/store';
 import { db } from '@/prisma/db';
@@ -359,11 +360,13 @@ export async function getLeadDetail(token: string | undefined, leadIdInput: unkn
         SELECT l.id, l."businessName", l."contactName", l.phone, l.email, l.source, l."sourceDetail", l.stage,
           l."lostReason", l."ownerId", COALESCE(o.name, o.email) AS "ownerName",
           l."estimatedValue"::text AS "estimatedValue", l.currency::text AS currency,
-          l."nextFollowUpOn"::text AS "nextFollowUpOn", l.notes, l.version,
+          l."nextFollowUpOn"::text AS "nextFollowUpOn", l.notes,
+          l."customerId", cu."businessName" AS "customerBusinessName", l.version,
           COALESCE(c.name, c.email) AS "createdByName", l."createdAt", l."updatedAt"
         FROM "SalesLead" l
         LEFT JOIN "User" o ON o.id = l."ownerId"
         LEFT JOIN "User" c ON c.id = l."createdById"
+        LEFT JOIN "Customer" cu ON cu.id = l."customerId"
         WHERE l.id = ${leadId}::int4
       `
         .returnsRow({
@@ -382,6 +385,8 @@ export async function getLeadDetail(token: string | undefined, leadIdInput: unkn
           currency: 'pg/text@1',
           nextFollowUpOn: 'pg/text@1',
           notes: 'pg/text@1',
+          customerId: 'pg/int4@1',
+          customerBusinessName: 'pg/text@1',
           version: 'pg/int4@1',
           createdByName: 'pg/text@1',
           createdAt: 'pg/timestamptz-date@1',
@@ -426,6 +431,7 @@ export async function getLeadDetail(token: string | undefined, leadIdInput: unkn
     }));
 
     const canManage = actor.permissions.includes('sales.manage');
+    const canManageCustomers = actor.permissions.includes('customers.manage');
     return {
       actorId: actor.id,
       actorPermissions: actor.permissions,
@@ -435,6 +441,7 @@ export async function getLeadDetail(token: string | undefined, leadIdInput: unkn
       quotations: await quotationRows(tx, { leadId, limit: 50 }),
       orders: await orderRows(tx, { leadId, limit: 20 }),
       owners: canManage ? await ownerOptions(tx) : [],
+      customers: canManageCustomers && !lead.customerId ? await customerOptions(tx) : [],
     };
   });
 }
