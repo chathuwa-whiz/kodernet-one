@@ -29,48 +29,6 @@ small,
 .empty {
   padding: 1.5rem;
 }
-.auth-layout {
-  min-height: 100svh;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-}
-.auth-layout > header,
-.auth-layout > footer {
-  padding: 1.1rem clamp(1.25rem, 5vw, 5rem);
-}
-.auth-layout > header {
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.auth-layout > footer {
-  font-size: 0.8rem;
-  color: var(--muted-foreground);
-}
-.auth-body {
-  display: grid;
-  place-items: center;
-  padding: 2rem 1.2rem;
-}
-.auth-panel {
-  max-width: 26rem;
-  display: grid;
-  gap: 1.2rem;
-}
-.auth-panel p {
-  color: var(--muted-foreground);
-  line-height: 1.6;
-}
-.auth-panel .auth-button {
-  width: 100%;
-  border-radius: 0.35rem;
-  justify-content: space-between;
-  padding: 1.4rem 1rem;
-}
-.auth-panel small {
-  font-size: 0.78rem;
-}
 .text-link,
 .quick-links a,
 .pagination a {

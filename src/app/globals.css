@@ -6,8 +6,11 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-ink: var(--brand-ink);
   --color-foreground: var(--foreground);
-  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), "Segoe UI", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -73,6 +76,10 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
+  /* Kodernet brand emerald (kodernet.com). brand = fills, brand-ink = text/strokes on the page background. */
+  --brand: #00db8c;
+  --brand-foreground: #03140d;
+  --brand-ink: oklch(0.53 0.12 162);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -84,6 +91,7 @@
 }
 
 .dark {
+  --brand-ink: #00db8c;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -126,5 +134,44 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Sign-in: faint dot field behind the systems diagram. */
+.auth-backdrop {
+  background-color: color-mix(in oklch, var(--muted) 35%, transparent);
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--foreground) 10%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+@keyframes orbit-dash {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+@keyframes orbit-pulse {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.14);
+    opacity: 0;
+  }
+}
+@keyframes signin-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-flow {
+    animation: orbit-dash 1.2s linear infinite;
   }
 }
