@@ -51,6 +51,7 @@ export const LEAD_EVENT_KINDS = [
   'quotation_created',
   'order_created',
   'customer_linked',
+  'campaign_attributed',
 ] as const;
 export type LeadEventKind = (typeof LEAD_EVENT_KINDS)[number];
 
@@ -239,6 +240,10 @@ export interface LeadDetail {
   notes: string | null;
   customerId: number | null;
   customerBusinessName: string | null;
+  campaignId: number | null;
+  campaignCode: string | null;
+  campaignName: string | null;
+  attributionNote: string | null;
   version: number;
   createdByName: string | null;
   createdAt: string;

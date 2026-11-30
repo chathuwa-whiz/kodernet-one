@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'c6fcf31a6eef8ca0c8b44388f35094af1db822e38cdf02b71b14912f6516de6f'>;
+  StorageHashBase<'b92435c5a6365cc07af56d55dd5fa9d091a3461c792310082fa3d832233c9111'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -357,6 +357,46 @@ type FieldTypeOverrides = {
           readonly input: 'pending' | 'reviewed' | 'exception';
         };
       };
+      readonly HrAppeal: {
+        readonly status: {
+          readonly output: 'open' | 'upheld' | 'dismissed';
+          readonly input: 'open' | 'upheld' | 'dismissed';
+        };
+      };
+      readonly HrGoal: {
+        readonly status: {
+          readonly output: 'active' | 'completed' | 'paused' | 'cancelled';
+          readonly input: 'active' | 'completed' | 'paused' | 'cancelled';
+        };
+      };
+      readonly HrIncentive: {
+        readonly status: {
+          readonly output: 'proposed' | 'approved' | 'rejected' | 'paid' | 'cancelled';
+          readonly input: 'proposed' | 'approved' | 'rejected' | 'paid' | 'cancelled';
+        };
+      };
+      readonly HrLeaveRequest: {
+        readonly kind: {
+          readonly output: 'annual' | 'casual' | 'sick' | 'parental' | 'unpaid' | 'other';
+          readonly input: 'annual' | 'casual' | 'sick' | 'parental' | 'unpaid' | 'other';
+        };
+        readonly status: {
+          readonly output: 'submitted' | 'approved' | 'rejected' | 'cancelled';
+          readonly input: 'submitted' | 'approved' | 'rejected' | 'cancelled';
+        };
+      };
+      readonly HrProfile: {
+        readonly employmentType: {
+          readonly output: 'full_time' | 'part_time' | 'contract' | 'intern';
+          readonly input: 'full_time' | 'part_time' | 'contract' | 'intern';
+        };
+      };
+      readonly HrReview: {
+        readonly status: {
+          readonly output: 'draft' | 'shared' | 'acknowledged' | 'appealed' | 'closed';
+          readonly input: 'draft' | 'shared' | 'acknowledged' | 'appealed' | 'closed';
+        };
+      };
       readonly InventoryMovement: {
         readonly kind: {
           readonly output:
@@ -401,6 +441,52 @@ type FieldTypeOverrides = {
           readonly input: 'active' | 'inactive';
         };
       };
+      readonly MarketingCampaign: {
+        readonly attributionModel: {
+          readonly output:
+            | 'explicit_first_touch'
+            | 'referral_code'
+            | 'qr_scan_tag'
+            | 'utm_tagged'
+            | 'manual_outreach';
+          readonly input:
+            | 'explicit_first_touch'
+            | 'referral_code'
+            | 'qr_scan_tag'
+            | 'utm_tagged'
+            | 'manual_outreach';
+        };
+        readonly channel: {
+          readonly output:
+            | 'facebook_ads'
+            | 'google_ads'
+            | 'referral'
+            | 'qr_print'
+            | 'event_expo'
+            | 'field_outreach'
+            | 'website'
+            | 'other';
+          readonly input:
+            | 'facebook_ads'
+            | 'google_ads'
+            | 'referral'
+            | 'qr_print'
+            | 'event_expo'
+            | 'field_outreach'
+            | 'website'
+            | 'other';
+        };
+        readonly status: {
+          readonly output: 'draft' | 'active' | 'paused' | 'completed' | 'cancelled';
+          readonly input: 'draft' | 'active' | 'paused' | 'completed' | 'cancelled';
+        };
+      };
+      readonly MarketingTask: {
+        readonly status: {
+          readonly output: 'todo' | 'in_progress' | 'blocked' | 'done' | 'cancelled';
+          readonly input: 'todo' | 'in_progress' | 'blocked' | 'done' | 'cancelled';
+        };
+      };
       readonly Product: {
         readonly kind: {
           readonly output: 'software' | 'hardware' | 'service' | 'other';
@@ -435,7 +521,8 @@ type FieldTypeOverrides = {
             | 'assigned'
             | 'quotation_created'
             | 'order_created'
-            | 'customer_linked';
+            | 'customer_linked'
+            | 'campaign_attributed';
           readonly input:
             | 'created'
             | 'stage_changed'
@@ -444,7 +531,8 @@ type FieldTypeOverrides = {
             | 'assigned'
             | 'quotation_created'
             | 'order_created'
-            | 'customer_linked';
+            | 'customer_linked'
+            | 'campaign_attributed';
         };
         readonly toStage: {
           readonly output: 'new' | 'contacted' | 'qualified' | 'quotation' | 'won' | 'lost';
@@ -696,6 +784,46 @@ type ColumnTypeOverrides = {
         readonly input: 'pending' | 'reviewed' | 'exception';
       };
     };
+    readonly HrAppeal: {
+      readonly status: {
+        readonly output: 'open' | 'upheld' | 'dismissed';
+        readonly input: 'open' | 'upheld' | 'dismissed';
+      };
+    };
+    readonly HrGoal: {
+      readonly status: {
+        readonly output: 'active' | 'completed' | 'paused' | 'cancelled';
+        readonly input: 'active' | 'completed' | 'paused' | 'cancelled';
+      };
+    };
+    readonly HrIncentive: {
+      readonly status: {
+        readonly output: 'proposed' | 'approved' | 'rejected' | 'paid' | 'cancelled';
+        readonly input: 'proposed' | 'approved' | 'rejected' | 'paid' | 'cancelled';
+      };
+    };
+    readonly HrLeaveRequest: {
+      readonly kind: {
+        readonly output: 'annual' | 'casual' | 'sick' | 'parental' | 'unpaid' | 'other';
+        readonly input: 'annual' | 'casual' | 'sick' | 'parental' | 'unpaid' | 'other';
+      };
+      readonly status: {
+        readonly output: 'submitted' | 'approved' | 'rejected' | 'cancelled';
+        readonly input: 'submitted' | 'approved' | 'rejected' | 'cancelled';
+      };
+    };
+    readonly HrProfile: {
+      readonly employmentType: {
+        readonly output: 'full_time' | 'part_time' | 'contract' | 'intern';
+        readonly input: 'full_time' | 'part_time' | 'contract' | 'intern';
+      };
+    };
+    readonly HrReview: {
+      readonly status: {
+        readonly output: 'draft' | 'shared' | 'acknowledged' | 'appealed' | 'closed';
+        readonly input: 'draft' | 'shared' | 'acknowledged' | 'appealed' | 'closed';
+      };
+    };
     readonly InventoryMovement: {
       readonly kind: {
         readonly output:
@@ -740,6 +868,52 @@ type ColumnTypeOverrides = {
         readonly input: 'active' | 'inactive';
       };
     };
+    readonly MarketingCampaign: {
+      readonly attributionModel: {
+        readonly output:
+          | 'explicit_first_touch'
+          | 'referral_code'
+          | 'qr_scan_tag'
+          | 'utm_tagged'
+          | 'manual_outreach';
+        readonly input:
+          | 'explicit_first_touch'
+          | 'referral_code'
+          | 'qr_scan_tag'
+          | 'utm_tagged'
+          | 'manual_outreach';
+      };
+      readonly channel: {
+        readonly output:
+          | 'facebook_ads'
+          | 'google_ads'
+          | 'referral'
+          | 'qr_print'
+          | 'event_expo'
+          | 'field_outreach'
+          | 'website'
+          | 'other';
+        readonly input:
+          | 'facebook_ads'
+          | 'google_ads'
+          | 'referral'
+          | 'qr_print'
+          | 'event_expo'
+          | 'field_outreach'
+          | 'website'
+          | 'other';
+      };
+      readonly status: {
+        readonly output: 'draft' | 'active' | 'paused' | 'completed' | 'cancelled';
+        readonly input: 'draft' | 'active' | 'paused' | 'completed' | 'cancelled';
+      };
+    };
+    readonly MarketingTask: {
+      readonly status: {
+        readonly output: 'todo' | 'in_progress' | 'blocked' | 'done' | 'cancelled';
+        readonly input: 'todo' | 'in_progress' | 'blocked' | 'done' | 'cancelled';
+      };
+    };
     readonly Product: {
       readonly kind: {
         readonly output: 'software' | 'hardware' | 'service' | 'other';
@@ -774,7 +948,8 @@ type ColumnTypeOverrides = {
           | 'assigned'
           | 'quotation_created'
           | 'order_created'
-          | 'customer_linked';
+          | 'customer_linked'
+          | 'campaign_attributed';
         readonly input:
           | 'created'
           | 'stage_changed'
@@ -783,7 +958,8 @@ type ColumnTypeOverrides = {
           | 'assigned'
           | 'quotation_created'
           | 'order_created'
-          | 'customer_linked';
+          | 'customer_linked'
+          | 'campaign_attributed';
       };
       readonly toStage: {
         readonly output: 'new' | 'contacted' | 'qualified' | 'quotation' | 'won' | 'lost';
@@ -1195,6 +1371,143 @@ export namespace Models {
     transaction: public_FinanceBankTransaction;
     readonly [RelationKeys]?: 'actor' | 'transaction';
   };
+  export type public_HrAppeal = {
+    createdAt: FieldOutputTypes['public']['HrAppeal']['createdAt'];
+    id: FieldOutputTypes['public']['HrAppeal']['id'];
+    reason: FieldOutputTypes['public']['HrAppeal']['reason'];
+    resolutionNote: FieldOutputTypes['public']['HrAppeal']['resolutionNote'];
+    resolvedAt: FieldOutputTypes['public']['HrAppeal']['resolvedAt'];
+    resolvedById: FieldOutputTypes['public']['HrAppeal']['resolvedById'];
+    reviewId: FieldOutputTypes['public']['HrAppeal']['reviewId'];
+    status: FieldOutputTypes['public']['HrAppeal']['status'];
+    submittedById: FieldOutputTypes['public']['HrAppeal']['submittedById'];
+    updatedAt: FieldOutputTypes['public']['HrAppeal']['updatedAt'];
+    version: FieldOutputTypes['public']['HrAppeal']['version'];
+    resolvedBy: public_User | null;
+    review: public_HrReview;
+    submittedBy: public_User;
+    readonly [RelationKeys]?: 'resolvedBy' | 'review' | 'submittedBy';
+  };
+  export type public_HrGoal = {
+    createdAt: FieldOutputTypes['public']['HrGoal']['createdAt'];
+    createdById: FieldOutputTypes['public']['HrGoal']['createdById'];
+    departmentId: FieldOutputTypes['public']['HrGoal']['departmentId'];
+    id: FieldOutputTypes['public']['HrGoal']['id'];
+    metricCriteria: FieldOutputTypes['public']['HrGoal']['metricCriteria'];
+    progressNote: FieldOutputTypes['public']['HrGoal']['progressNote'];
+    status: FieldOutputTypes['public']['HrGoal']['status'];
+    targetDate: FieldOutputTypes['public']['HrGoal']['targetDate'];
+    title: FieldOutputTypes['public']['HrGoal']['title'];
+    updatedAt: FieldOutputTypes['public']['HrGoal']['updatedAt'];
+    userId: FieldOutputTypes['public']['HrGoal']['userId'];
+    version: FieldOutputTypes['public']['HrGoal']['version'];
+    createdBy: public_User;
+    department: public_Department | null;
+    user: public_User;
+    readonly [RelationKeys]?: 'createdBy' | 'department' | 'user';
+  };
+  export type public_HrIncentive = {
+    amount: FieldOutputTypes['public']['HrIncentive']['amount'];
+    basis: FieldOutputTypes['public']['HrIncentive']['basis'];
+    createdAt: FieldOutputTypes['public']['HrIncentive']['createdAt'];
+    currency: FieldOutputTypes['public']['HrIncentive']['currency'];
+    decidedAt: FieldOutputTypes['public']['HrIncentive']['decidedAt'];
+    decidedById: FieldOutputTypes['public']['HrIncentive']['decidedById'];
+    decisionNote: FieldOutputTypes['public']['HrIncentive']['decisionNote'];
+    id: FieldOutputTypes['public']['HrIncentive']['id'];
+    paidAt: FieldOutputTypes['public']['HrIncentive']['paidAt'];
+    paidById: FieldOutputTypes['public']['HrIncentive']['paidById'];
+    payoutReference: FieldOutputTypes['public']['HrIncentive']['payoutReference'];
+    periodLabel: FieldOutputTypes['public']['HrIncentive']['periodLabel'];
+    proposedById: FieldOutputTypes['public']['HrIncentive']['proposedById'];
+    status: FieldOutputTypes['public']['HrIncentive']['status'];
+    title: FieldOutputTypes['public']['HrIncentive']['title'];
+    userId: FieldOutputTypes['public']['HrIncentive']['userId'];
+    version: FieldOutputTypes['public']['HrIncentive']['version'];
+    decidedBy: public_User | null;
+    paidBy: public_User | null;
+    proposedBy: public_User;
+    user: public_User;
+    readonly [RelationKeys]?: 'decidedBy' | 'paidBy' | 'proposedBy' | 'user';
+  };
+  export type public_HrLeaveRequest = {
+    createdAt: FieldOutputTypes['public']['HrLeaveRequest']['createdAt'];
+    daysCount: FieldOutputTypes['public']['HrLeaveRequest']['daysCount'];
+    decidedAt: FieldOutputTypes['public']['HrLeaveRequest']['decidedAt'];
+    decidedById: FieldOutputTypes['public']['HrLeaveRequest']['decidedById'];
+    decisionNote: FieldOutputTypes['public']['HrLeaveRequest']['decisionNote'];
+    endDate: FieldOutputTypes['public']['HrLeaveRequest']['endDate'];
+    id: FieldOutputTypes['public']['HrLeaveRequest']['id'];
+    kind: FieldOutputTypes['public']['HrLeaveRequest']['kind'];
+    reason: FieldOutputTypes['public']['HrLeaveRequest']['reason'];
+    startDate: FieldOutputTypes['public']['HrLeaveRequest']['startDate'];
+    status: FieldOutputTypes['public']['HrLeaveRequest']['status'];
+    submittedById: FieldOutputTypes['public']['HrLeaveRequest']['submittedById'];
+    userId: FieldOutputTypes['public']['HrLeaveRequest']['userId'];
+    version: FieldOutputTypes['public']['HrLeaveRequest']['version'];
+    decidedBy: public_User | null;
+    submittedBy: public_User;
+    user: public_User;
+    readonly [RelationKeys]?: 'decidedBy' | 'submittedBy' | 'user';
+  };
+  export type public_HrProfile = {
+    createdAt: FieldOutputTypes['public']['HrProfile']['createdAt'];
+    createdById: FieldOutputTypes['public']['HrProfile']['createdById'];
+    employeeCode: FieldOutputTypes['public']['HrProfile']['employeeCode'];
+    employmentType: FieldOutputTypes['public']['HrProfile']['employmentType'];
+    id: FieldOutputTypes['public']['HrProfile']['id'];
+    jobTitle: FieldOutputTypes['public']['HrProfile']['jobTitle'];
+    joinedOn: FieldOutputTypes['public']['HrProfile']['joinedOn'];
+    leaveAllowanceDays: FieldOutputTypes['public']['HrProfile']['leaveAllowanceDays'];
+    managerId: FieldOutputTypes['public']['HrProfile']['managerId'];
+    notes: FieldOutputTypes['public']['HrProfile']['notes'];
+    updatedAt: FieldOutputTypes['public']['HrProfile']['updatedAt'];
+    userId: FieldOutputTypes['public']['HrProfile']['userId'];
+    version: FieldOutputTypes['public']['HrProfile']['version'];
+    workLocation: FieldOutputTypes['public']['HrProfile']['workLocation'];
+    createdBy: public_User;
+    manager: public_User | null;
+    user: public_User;
+    readonly [RelationKeys]?: 'createdBy' | 'manager' | 'user';
+  };
+  export type public_HrReview = {
+    acknowledgedAt: FieldOutputTypes['public']['HrReview']['acknowledgedAt'];
+    acknowledgementNote: FieldOutputTypes['public']['HrReview']['acknowledgementNote'];
+    closedAt: FieldOutputTypes['public']['HrReview']['closedAt'];
+    closedById: FieldOutputTypes['public']['HrReview']['closedById'];
+    createdAt: FieldOutputTypes['public']['HrReview']['createdAt'];
+    cycleLabel: FieldOutputTypes['public']['HrReview']['cycleLabel'];
+    growthAreas: FieldOutputTypes['public']['HrReview']['growthAreas'];
+    id: FieldOutputTypes['public']['HrReview']['id'];
+    qualitySummary: FieldOutputTypes['public']['HrReview']['qualitySummary'];
+    reviewerId: FieldOutputTypes['public']['HrReview']['reviewerId'];
+    roleExpectations: FieldOutputTypes['public']['HrReview']['roleExpectations'];
+    sharedAt: FieldOutputTypes['public']['HrReview']['sharedAt'];
+    status: FieldOutputTypes['public']['HrReview']['status'];
+    strengths: FieldOutputTypes['public']['HrReview']['strengths'];
+    updatedAt: FieldOutputTypes['public']['HrReview']['updatedAt'];
+    userId: FieldOutputTypes['public']['HrReview']['userId'];
+    version: FieldOutputTypes['public']['HrReview']['version'];
+    appeals: public_HrAppeal[];
+    closedBy: public_User | null;
+    reviewer: public_User;
+    user: public_User;
+    readonly [RelationKeys]?: 'appeals' | 'closedBy' | 'reviewer' | 'user';
+  };
+  export type public_HrWorkLog = {
+    category: FieldOutputTypes['public']['HrWorkLog']['category'];
+    createdAt: FieldOutputTypes['public']['HrWorkLog']['createdAt'];
+    hoursWorked: FieldOutputTypes['public']['HrWorkLog']['hoursWorked'];
+    id: FieldOutputTypes['public']['HrWorkLog']['id'];
+    outcomeNote: FieldOutputTypes['public']['HrWorkLog']['outcomeNote'];
+    recordedById: FieldOutputTypes['public']['HrWorkLog']['recordedById'];
+    summary: FieldOutputTypes['public']['HrWorkLog']['summary'];
+    userId: FieldOutputTypes['public']['HrWorkLog']['userId'];
+    workDate: FieldOutputTypes['public']['HrWorkLog']['workDate'];
+    recordedBy: public_User;
+    user: public_User;
+    readonly [RelationKeys]?: 'recordedBy' | 'user';
+  };
   export type public_InventoryMovement = {
     actorId: FieldOutputTypes['public']['InventoryMovement']['actorId'];
     createdAt: FieldOutputTypes['public']['InventoryMovement']['createdAt'];
@@ -1345,6 +1658,74 @@ export namespace Models {
     createdBy: public_User;
     purchaseOrders: public_InventoryPurchaseOrder[];
     readonly [RelationKeys]?: 'createdBy' | 'purchaseOrders';
+  };
+  export type public_MarketingCampaign = {
+    attributionModel: FieldOutputTypes['public']['MarketingCampaign']['attributionModel'];
+    budget: FieldOutputTypes['public']['MarketingCampaign']['budget'];
+    channel: FieldOutputTypes['public']['MarketingCampaign']['channel'];
+    code: FieldOutputTypes['public']['MarketingCampaign']['code'];
+    createdAt: FieldOutputTypes['public']['MarketingCampaign']['createdAt'];
+    createdById: FieldOutputTypes['public']['MarketingCampaign']['createdById'];
+    currency: FieldOutputTypes['public']['MarketingCampaign']['currency'];
+    endDate: FieldOutputTypes['public']['MarketingCampaign']['endDate'];
+    id: FieldOutputTypes['public']['MarketingCampaign']['id'];
+    name: FieldOutputTypes['public']['MarketingCampaign']['name'];
+    notes: FieldOutputTypes['public']['MarketingCampaign']['notes'];
+    ownerId: FieldOutputTypes['public']['MarketingCampaign']['ownerId'];
+    referralCode: FieldOutputTypes['public']['MarketingCampaign']['referralCode'];
+    startDate: FieldOutputTypes['public']['MarketingCampaign']['startDate'];
+    status: FieldOutputTypes['public']['MarketingCampaign']['status'];
+    updatedAt: FieldOutputTypes['public']['MarketingCampaign']['updatedAt'];
+    utmCampaign: FieldOutputTypes['public']['MarketingCampaign']['utmCampaign'];
+    utmMedium: FieldOutputTypes['public']['MarketingCampaign']['utmMedium'];
+    utmSource: FieldOutputTypes['public']['MarketingCampaign']['utmSource'];
+    version: FieldOutputTypes['public']['MarketingCampaign']['version'];
+    createdBy: public_User;
+    leads: public_SalesLead[];
+    owner: public_User | null;
+    spends: public_MarketingCampaignSpend[];
+    tasks: public_MarketingTask[];
+    readonly [RelationKeys]?: 'createdBy' | 'leads' | 'owner' | 'spends' | 'tasks';
+  };
+  export type public_MarketingCampaignSpend = {
+    amount: FieldOutputTypes['public']['MarketingCampaignSpend']['amount'];
+    campaignId: FieldOutputTypes['public']['MarketingCampaignSpend']['campaignId'];
+    createdAt: FieldOutputTypes['public']['MarketingCampaignSpend']['createdAt'];
+    currency: FieldOutputTypes['public']['MarketingCampaignSpend']['currency'];
+    id: FieldOutputTypes['public']['MarketingCampaignSpend']['id'];
+    note: FieldOutputTypes['public']['MarketingCampaignSpend']['note'];
+    recordedById: FieldOutputTypes['public']['MarketingCampaignSpend']['recordedById'];
+    reference: FieldOutputTypes['public']['MarketingCampaignSpend']['reference'];
+    reverseReason: FieldOutputTypes['public']['MarketingCampaignSpend']['reverseReason'];
+    reversedAt: FieldOutputTypes['public']['MarketingCampaignSpend']['reversedAt'];
+    reversedById: FieldOutputTypes['public']['MarketingCampaignSpend']['reversedById'];
+    spendDate: FieldOutputTypes['public']['MarketingCampaignSpend']['spendDate'];
+    vendor: FieldOutputTypes['public']['MarketingCampaignSpend']['vendor'];
+    campaign: public_MarketingCampaign;
+    recordedBy: public_User;
+    reversedBy: public_User | null;
+    readonly [RelationKeys]?: 'campaign' | 'recordedBy' | 'reversedBy';
+  };
+  export type public_MarketingTask = {
+    assigneeId: FieldOutputTypes['public']['MarketingTask']['assigneeId'];
+    campaignId: FieldOutputTypes['public']['MarketingTask']['campaignId'];
+    completedAt: FieldOutputTypes['public']['MarketingTask']['completedAt'];
+    completedById: FieldOutputTypes['public']['MarketingTask']['completedById'];
+    createdAt: FieldOutputTypes['public']['MarketingTask']['createdAt'];
+    createdById: FieldOutputTypes['public']['MarketingTask']['createdById'];
+    dueDate: FieldOutputTypes['public']['MarketingTask']['dueDate'];
+    id: FieldOutputTypes['public']['MarketingTask']['id'];
+    notes: FieldOutputTypes['public']['MarketingTask']['notes'];
+    status: FieldOutputTypes['public']['MarketingTask']['status'];
+    taskType: FieldOutputTypes['public']['MarketingTask']['taskType'];
+    title: FieldOutputTypes['public']['MarketingTask']['title'];
+    updatedAt: FieldOutputTypes['public']['MarketingTask']['updatedAt'];
+    version: FieldOutputTypes['public']['MarketingTask']['version'];
+    assignee: public_User | null;
+    campaign: public_MarketingCampaign;
+    completedBy: public_User | null;
+    createdBy: public_User;
+    readonly [RelationKeys]?: 'assignee' | 'campaign' | 'completedBy' | 'createdBy';
   };
   export type public_Permission = {
     key: FieldOutputTypes['public']['Permission']['key'];
@@ -1570,7 +1951,9 @@ export namespace Models {
     readonly [RelationKeys]?: 'permission' | 'role';
   };
   export type public_SalesLead = {
+    attributionNote: FieldOutputTypes['public']['SalesLead']['attributionNote'];
     businessName: FieldOutputTypes['public']['SalesLead']['businessName'];
+    campaignId: FieldOutputTypes['public']['SalesLead']['campaignId'];
     contactName: FieldOutputTypes['public']['SalesLead']['contactName'];
     createdAt: FieldOutputTypes['public']['SalesLead']['createdAt'];
     createdById: FieldOutputTypes['public']['SalesLead']['createdById'];
@@ -1588,7 +1971,10 @@ export namespace Models {
     sourceDetail: FieldOutputTypes['public']['SalesLead']['sourceDetail'];
     stage: FieldOutputTypes['public']['SalesLead']['stage'];
     updatedAt: FieldOutputTypes['public']['SalesLead']['updatedAt'];
+    utmMedium: FieldOutputTypes['public']['SalesLead']['utmMedium'];
+    utmSource: FieldOutputTypes['public']['SalesLead']['utmSource'];
     version: FieldOutputTypes['public']['SalesLead']['version'];
+    campaign: public_MarketingCampaign | null;
     createdBy: public_User;
     customer: public_Customer | null;
     events: public_SalesLeadEvent[];
@@ -1596,7 +1982,7 @@ export namespace Models {
     owner: public_User | null;
     quotations: public_SalesQuotation[];
     readonly [RelationKeys]?:
-      'createdBy' | 'customer' | 'events' | 'orders' | 'owner' | 'quotations';
+      'campaign' | 'createdBy' | 'customer' | 'events' | 'orders' | 'owner' | 'quotations';
   };
   export type public_SalesLeadEvent = {
     actorId: FieldOutputTypes['public']['SalesLeadEvent']['actorId'];
@@ -1898,6 +2284,13 @@ export declare const models: {
     FinanceStatementImport: Models.public_FinanceStatementImport;
     FinanceStatementLine: Models.public_FinanceStatementLine;
     FinanceTransactionReview: Models.public_FinanceTransactionReview;
+    HrAppeal: Models.public_HrAppeal;
+    HrGoal: Models.public_HrGoal;
+    HrIncentive: Models.public_HrIncentive;
+    HrLeaveRequest: Models.public_HrLeaveRequest;
+    HrProfile: Models.public_HrProfile;
+    HrReview: Models.public_HrReview;
+    HrWorkLog: Models.public_HrWorkLog;
     InventoryMovement: Models.public_InventoryMovement;
     InventoryPurchaseOrder: Models.public_InventoryPurchaseOrder;
     InventoryPurchaseOrderLine: Models.public_InventoryPurchaseOrderLine;
@@ -1905,6 +2298,9 @@ export declare const models: {
     InventorySerialUnit: Models.public_InventorySerialUnit;
     InventoryStock: Models.public_InventoryStock;
     InventorySupplier: Models.public_InventorySupplier;
+    MarketingCampaign: Models.public_MarketingCampaign;
+    MarketingCampaignSpend: Models.public_MarketingCampaignSpend;
+    MarketingTask: Models.public_MarketingTask;
     Permission: Models.public_Permission;
     PosDailyStat: Models.public_PosDailyStat;
     PosDeviceBranch: Models.public_PosDeviceBranch;
@@ -4028,6 +4424,1198 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly HrAppeal: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly reason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly resolutionNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly resolvedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly resolvedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reviewId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'open'>;
+                  };
+                  readonly many: false;
+                };
+                readonly submittedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'HrAppeal_resolvedById_idx_fc75edc7';
+                  readonly prefix: 'HrAppeal_resolvedById_idx';
+                  readonly columns: readonly ['resolvedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrAppeal_reviewId_idx_2f51da17';
+                  readonly prefix: 'HrAppeal_reviewId_idx';
+                  readonly columns: readonly ['reviewId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrAppeal_reviewId_status_idx_9875b00a';
+                  readonly prefix: 'HrAppeal_reviewId_status_idx';
+                  readonly columns: readonly ['reviewId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrAppeal_status_createdAt_idx_58610442';
+                  readonly prefix: 'HrAppeal_status_createdAt_idx';
+                  readonly columns: readonly ['status', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrAppeal_submittedById_idx_89341c73';
+                  readonly prefix: 'HrAppeal_submittedById_idx';
+                  readonly columns: readonly ['submittedById'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrAppeal';
+                    readonly columns: readonly ['reviewId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrReview';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrAppeal';
+                    readonly columns: readonly ['submittedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrAppeal';
+                    readonly columns: readonly ['resolvedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly HrGoal: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly departmentId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly metricCriteria: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly progressNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'active'>;
+                  };
+                  readonly many: false;
+                };
+                readonly targetDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'HrGoal_createdById_idx_8bf640ed';
+                  readonly prefix: 'HrGoal_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrGoal_departmentId_idx_8e261ed8';
+                  readonly prefix: 'HrGoal_departmentId_idx';
+                  readonly columns: readonly ['departmentId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrGoal_departmentId_status_idx_0e4018e6';
+                  readonly prefix: 'HrGoal_departmentId_status_idx';
+                  readonly columns: readonly ['departmentId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrGoal_userId_idx_a489d58a';
+                  readonly prefix: 'HrGoal_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrGoal_userId_status_idx_e4a128ba';
+                  readonly prefix: 'HrGoal_userId_status_idx';
+                  readonly columns: readonly ['userId', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrGoal';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrGoal';
+                    readonly columns: readonly ['departmentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Department';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrGoal';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly HrIncentive: {
+              columns: {
+                readonly amount: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly basis: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'pg/char';
+                  readonly codecId: 'sql/char@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/char@1', 'LKR'>;
+                  };
+                  readonly typeParams: { readonly length: 3 };
+                  readonly many: false;
+                };
+                readonly decidedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly decidedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly decisionNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly paidAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly paidById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly payoutReference: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly periodLabel: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly proposedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'proposed'>;
+                  };
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'HrIncentive_decidedById_idx_8194d55f';
+                  readonly prefix: 'HrIncentive_decidedById_idx';
+                  readonly columns: readonly ['decidedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrIncentive_paidById_idx_406e50ef';
+                  readonly prefix: 'HrIncentive_paidById_idx';
+                  readonly columns: readonly ['paidById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrIncentive_proposedById_idx_5c61bc5f';
+                  readonly prefix: 'HrIncentive_proposedById_idx';
+                  readonly columns: readonly ['proposedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrIncentive_status_createdAt_idx_58610442';
+                  readonly prefix: 'HrIncentive_status_createdAt_idx';
+                  readonly columns: readonly ['status', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrIncentive_userId_idx_a489d58a';
+                  readonly prefix: 'HrIncentive_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrIncentive_userId_status_idx_e4a128ba';
+                  readonly prefix: 'HrIncentive_userId_status_idx';
+                  readonly columns: readonly ['userId', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrIncentive';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrIncentive';
+                    readonly columns: readonly ['proposedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrIncentive';
+                    readonly columns: readonly ['decidedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrIncentive';
+                    readonly columns: readonly ['paidById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly HrLeaveRequest: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly daysCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly decidedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly decidedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly decisionNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly endDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly startDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'submitted'>;
+                  };
+                  readonly many: false;
+                };
+                readonly submittedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'HrLeaveRequest_decidedById_idx_8194d55f';
+                  readonly prefix: 'HrLeaveRequest_decidedById_idx';
+                  readonly columns: readonly ['decidedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrLeaveRequest_status_startDate_idx_aa5a3799';
+                  readonly prefix: 'HrLeaveRequest_status_startDate_idx';
+                  readonly columns: readonly ['status', 'startDate'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrLeaveRequest_submittedById_idx_89341c73';
+                  readonly prefix: 'HrLeaveRequest_submittedById_idx';
+                  readonly columns: readonly ['submittedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrLeaveRequest_userId_idx_a489d58a';
+                  readonly prefix: 'HrLeaveRequest_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrLeaveRequest_userId_status_startDate_idx_61617667';
+                  readonly prefix: 'HrLeaveRequest_userId_status_startDate_idx';
+                  readonly columns: readonly ['userId', 'status', 'startDate'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrLeaveRequest';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrLeaveRequest';
+                    readonly columns: readonly ['submittedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrLeaveRequest';
+                    readonly columns: readonly ['decidedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly HrProfile: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly employeeCode: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 30 };
+                  readonly many: false;
+                };
+                readonly employmentType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'full_time'>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly jobTitle: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly joinedOn: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly leaveAllowanceDays: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 14>;
+                  };
+                  readonly many: false;
+                };
+                readonly managerId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly notes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly workLocation: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['userId'] },
+                { readonly columns: readonly ['employeeCode'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'HrProfile_createdById_idx_8bf640ed';
+                  readonly prefix: 'HrProfile_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrProfile_managerId_idx_f8369ba6';
+                  readonly prefix: 'HrProfile_managerId_idx';
+                  readonly columns: readonly ['managerId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrProfile';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrProfile';
+                    readonly columns: readonly ['managerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrProfile';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly HrReview: {
+              columns: {
+                readonly acknowledgedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly acknowledgementNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly closedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly closedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly cycleLabel: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly growthAreas: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly qualitySummary: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reviewerId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly roleExpectations: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sharedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'draft'>;
+                  };
+                  readonly many: false;
+                };
+                readonly strengths: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'HrReview_closedById_idx_3fbe6e44';
+                  readonly prefix: 'HrReview_closedById_idx';
+                  readonly columns: readonly ['closedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrReview_reviewerId_idx_25a27b4e';
+                  readonly prefix: 'HrReview_reviewerId_idx';
+                  readonly columns: readonly ['reviewerId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrReview_reviewerId_status_idx_4f6f6e49';
+                  readonly prefix: 'HrReview_reviewerId_status_idx';
+                  readonly columns: readonly ['reviewerId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrReview_userId_idx_a489d58a';
+                  readonly prefix: 'HrReview_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrReview_userId_status_idx_e4a128ba';
+                  readonly prefix: 'HrReview_userId_status_idx';
+                  readonly columns: readonly ['userId', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrReview';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrReview';
+                    readonly columns: readonly ['reviewerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrReview';
+                    readonly columns: readonly ['closedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly HrWorkLog: {
+              columns: {
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly hoursWorked: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 5; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly outcomeNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly recordedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly summary: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly workDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'HrWorkLog_recordedById_idx_6595df66';
+                  readonly prefix: 'HrWorkLog_recordedById_idx';
+                  readonly columns: readonly ['recordedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrWorkLog_userId_idx_a489d58a';
+                  readonly prefix: 'HrWorkLog_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HrWorkLog_userId_workDate_idx_3e48748b';
+                  readonly prefix: 'HrWorkLog_userId_workDate_idx';
+                  readonly columns: readonly ['userId', 'workDate'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrWorkLog';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HrWorkLog';
+                    readonly columns: readonly ['recordedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly InventoryMovement: {
               columns: {
                 readonly actorId: {
@@ -5225,6 +6813,575 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'InventorySupplier';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly MarketingCampaign: {
+              columns: {
+                readonly attributionModel: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'explicit_first_touch'>;
+                  };
+                  readonly many: false;
+                };
+                readonly budget: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly channel: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly code: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 40 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'pg/char';
+                  readonly codecId: 'sql/char@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/char@1', 'LKR'>;
+                  };
+                  readonly typeParams: { readonly length: 3 };
+                  readonly many: false;
+                };
+                readonly endDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly notes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly ownerId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly referralCode: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 40 };
+                  readonly many: false;
+                };
+                readonly startDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'draft'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly utmCampaign: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 80 };
+                  readonly many: false;
+                };
+                readonly utmMedium: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 80 };
+                  readonly many: false;
+                };
+                readonly utmSource: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 80 };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['code'] },
+                { readonly columns: readonly ['referralCode'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'MarketingCampaign_channel_idx_6b06af25';
+                  readonly prefix: 'MarketingCampaign_channel_idx';
+                  readonly columns: readonly ['channel'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MarketingCampaign_createdById_idx_8bf640ed';
+                  readonly prefix: 'MarketingCampaign_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MarketingCampaign_ownerId_idx_e2d0c1ef';
+                  readonly prefix: 'MarketingCampaign_ownerId_idx';
+                  readonly columns: readonly ['ownerId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MarketingCampaign_status_startDate_idx_aa5a3799';
+                  readonly prefix: 'MarketingCampaign_status_startDate_idx';
+                  readonly columns: readonly ['status', 'startDate'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarketingCampaign';
+                    readonly columns: readonly ['ownerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarketingCampaign';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly MarketingCampaignSpend: {
+              columns: {
+                readonly amount: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly campaignId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'pg/char';
+                  readonly codecId: 'sql/char@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sql/char@1', 'LKR'>;
+                  };
+                  readonly typeParams: { readonly length: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly note: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly recordedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reference: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 80 };
+                  readonly many: false;
+                };
+                readonly reverseReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reversedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly reversedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly spendDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly vendor: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'MarketingCampaignSpend_campaignId_idx_3aacd648';
+                  readonly prefix: 'MarketingCampaignSpend_campaignId_idx';
+                  readonly columns: readonly ['campaignId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MarketingCampaignSpend_campaignId_spendDate_idx_98510df5';
+                  readonly prefix: 'MarketingCampaignSpend_campaignId_spendDate_idx';
+                  readonly columns: readonly ['campaignId', 'spendDate'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MarketingCampaignSpend_recordedById_idx_6595df66';
+                  readonly prefix: 'MarketingCampaignSpend_recordedById_idx';
+                  readonly columns: readonly ['recordedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MarketingCampaignSpend_reversedById_idx_5a069f71';
+                  readonly prefix: 'MarketingCampaignSpend_reversedById_idx';
+                  readonly columns: readonly ['reversedById'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarketingCampaignSpend';
+                    readonly columns: readonly ['campaignId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarketingCampaign';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarketingCampaignSpend';
+                    readonly columns: readonly ['recordedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarketingCampaignSpend';
+                    readonly columns: readonly ['reversedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly MarketingTask: {
+              columns: {
+                readonly assigneeId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly campaignId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly completedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly completedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly dueDate: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly notes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'todo'>;
+                  };
+                  readonly many: false;
+                };
+                readonly taskType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'MarketingTask_assigneeId_idx_fd12ae38';
+                  readonly prefix: 'MarketingTask_assigneeId_idx';
+                  readonly columns: readonly ['assigneeId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MarketingTask_assigneeId_status_idx_80e4cf3c';
+                  readonly prefix: 'MarketingTask_assigneeId_status_idx';
+                  readonly columns: readonly ['assigneeId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MarketingTask_campaignId_idx_3aacd648';
+                  readonly prefix: 'MarketingTask_campaignId_idx';
+                  readonly columns: readonly ['campaignId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MarketingTask_campaignId_status_idx_8403b4ac';
+                  readonly prefix: 'MarketingTask_campaignId_status_idx';
+                  readonly columns: readonly ['campaignId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MarketingTask_completedById_idx_47fde12d';
+                  readonly prefix: 'MarketingTask_completedById_idx';
+                  readonly columns: readonly ['completedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MarketingTask_createdById_idx_8bf640ed';
+                  readonly prefix: 'MarketingTask_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarketingTask';
+                    readonly columns: readonly ['campaignId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarketingCampaign';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarketingTask';
+                    readonly columns: readonly ['assigneeId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarketingTask';
+                    readonly columns: readonly ['completedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarketingTask';
                     readonly columns: readonly ['createdById'];
                   };
                   readonly target: {
@@ -6626,10 +8783,22 @@ type ContractBase = Omit<
             };
             readonly SalesLead: {
               columns: {
+                readonly attributionNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly businessName: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly campaignId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly contactName: {
@@ -6752,6 +8921,20 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly utmMedium: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 80 };
+                  readonly many: false;
+                };
+                readonly utmSource: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 80 };
+                  readonly many: false;
+                };
                 readonly version: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -6766,6 +8949,12 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'SalesLead_campaignId_idx_3aacd648';
+                  readonly prefix: 'SalesLead_campaignId_idx';
+                  readonly columns: readonly ['campaignId'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'SalesLead_createdById_idx_8bf640ed';
                   readonly prefix: 'SalesLead_createdById_idx';
@@ -6819,6 +9008,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Customer';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SalesLead';
+                    readonly columns: readonly ['campaignId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarketingCampaign';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -8985,6 +11186,34 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['pending', 'reviewed', 'exception'];
             };
+            readonly HrAppealStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['open', 'upheld', 'dismissed'];
+            };
+            readonly HrEmploymentType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['full_time', 'part_time', 'contract', 'intern'];
+            };
+            readonly HrGoalStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['active', 'completed', 'paused', 'cancelled'];
+            };
+            readonly HrIncentiveStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['proposed', 'approved', 'rejected', 'paid', 'cancelled'];
+            };
+            readonly HrLeaveKind: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['annual', 'casual', 'sick', 'parental', 'unpaid', 'other'];
+            };
+            readonly HrLeaveStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['submitted', 'approved', 'rejected', 'cancelled'];
+            };
+            readonly HrReviewStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['draft', 'shared', 'acknowledged', 'appealed', 'closed'];
+            };
             readonly InventoryMovementKind: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -9021,6 +11250,37 @@ type ContractBase = Omit<
                 'retired',
               ];
             };
+            readonly MarketingAttributionModel: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'explicit_first_touch',
+                'referral_code',
+                'qr_scan_tag',
+                'utm_tagged',
+                'manual_outreach',
+              ];
+            };
+            readonly MarketingCampaignStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['draft', 'active', 'paused', 'completed', 'cancelled'];
+            };
+            readonly MarketingChannel: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'facebook_ads',
+                'google_ads',
+                'referral',
+                'qr_print',
+                'event_expo',
+                'field_outreach',
+                'website',
+                'other',
+              ];
+            };
+            readonly MarketingTaskStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['todo', 'in_progress', 'blocked', 'done', 'cancelled'];
+            };
             readonly ProductKind: {
               readonly kind: 'valueSet';
               readonly values: readonly ['software', 'hardware', 'service', 'other'];
@@ -9040,6 +11300,7 @@ type ContractBase = Omit<
                 'quotation_created',
                 'order_created',
                 'customer_linked',
+                'campaign_attributed',
               ];
             };
             readonly SalesLeadSource: {
@@ -9203,6 +11464,19 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'FinanceTransactionReview';
     };
+    readonly HrAppeal: { readonly namespace: 'public' & NamespaceId; readonly model: 'HrAppeal' };
+    readonly HrGoal: { readonly namespace: 'public' & NamespaceId; readonly model: 'HrGoal' };
+    readonly HrIncentive: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'HrIncentive';
+    };
+    readonly HrLeaveRequest: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'HrLeaveRequest';
+    };
+    readonly HrProfile: { readonly namespace: 'public' & NamespaceId; readonly model: 'HrProfile' };
+    readonly HrReview: { readonly namespace: 'public' & NamespaceId; readonly model: 'HrReview' };
+    readonly HrWorkLog: { readonly namespace: 'public' & NamespaceId; readonly model: 'HrWorkLog' };
     readonly InventoryMovement: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'InventoryMovement';
@@ -9230,6 +11504,18 @@ type ContractBase = Omit<
     readonly InventorySupplier: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'InventorySupplier';
+    };
+    readonly MarketingCampaign: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MarketingCampaign';
+    };
+    readonly MarketingCampaignSpend: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MarketingCampaignSpend';
+    };
+    readonly MarketingTask: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MarketingTask';
     };
     readonly Permission: {
       readonly namespace: 'public' & NamespaceId;
@@ -11135,6 +13421,854 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly HrAppeal: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly reason: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly resolutionNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly resolvedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly resolvedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly reviewId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly submittedById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly resolvedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['resolvedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly review: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'HrReview';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['reviewId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly submittedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['submittedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'HrAppeal';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly reason: { readonly column: 'reason' };
+                readonly resolutionNote: { readonly column: 'resolutionNote' };
+                readonly resolvedAt: { readonly column: 'resolvedAt' };
+                readonly resolvedById: { readonly column: 'resolvedById' };
+                readonly reviewId: { readonly column: 'reviewId' };
+                readonly status: { readonly column: 'status' };
+                readonly submittedById: { readonly column: 'submittedById' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly HrGoal: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly departmentId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly metricCriteria: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly progressNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly targetDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly createdBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly department: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Department';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['departmentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'HrGoal';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly departmentId: { readonly column: 'departmentId' };
+                readonly id: { readonly column: 'id' };
+                readonly metricCriteria: { readonly column: 'metricCriteria' };
+                readonly progressNote: { readonly column: 'progressNote' };
+                readonly status: { readonly column: 'status' };
+                readonly targetDate: { readonly column: 'targetDate' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly HrIncentive: {
+            readonly fields: {
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                };
+              };
+              readonly basis: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/char@1';
+                  readonly typeParams: { readonly length: 3 };
+                };
+              };
+              readonly decidedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly decidedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly decisionNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly paidAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly paidById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly payoutReference: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly periodLabel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly proposedById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly decidedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['decidedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly paidBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['paidById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly proposedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['proposedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'HrIncentive';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly amount: { readonly column: 'amount' };
+                readonly basis: { readonly column: 'basis' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
+                readonly decidedAt: { readonly column: 'decidedAt' };
+                readonly decidedById: { readonly column: 'decidedById' };
+                readonly decisionNote: { readonly column: 'decisionNote' };
+                readonly id: { readonly column: 'id' };
+                readonly paidAt: { readonly column: 'paidAt' };
+                readonly paidById: { readonly column: 'paidById' };
+                readonly payoutReference: { readonly column: 'payoutReference' };
+                readonly periodLabel: { readonly column: 'periodLabel' };
+                readonly proposedById: { readonly column: 'proposedById' };
+                readonly status: { readonly column: 'status' };
+                readonly title: { readonly column: 'title' };
+                readonly userId: { readonly column: 'userId' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly HrLeaveRequest: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly daysCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly decidedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly decidedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly decisionNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly endDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reason: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly startDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly submittedById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly decidedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['decidedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly submittedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['submittedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'HrLeaveRequest';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly daysCount: { readonly column: 'daysCount' };
+                readonly decidedAt: { readonly column: 'decidedAt' };
+                readonly decidedById: { readonly column: 'decidedById' };
+                readonly decisionNote: { readonly column: 'decisionNote' };
+                readonly endDate: { readonly column: 'endDate' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly reason: { readonly column: 'reason' };
+                readonly startDate: { readonly column: 'startDate' };
+                readonly status: { readonly column: 'status' };
+                readonly submittedById: { readonly column: 'submittedById' };
+                readonly userId: { readonly column: 'userId' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly HrProfile: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly employeeCode: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 30 };
+                };
+              };
+              readonly employmentType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly jobTitle: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly joinedOn: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly leaveAllowanceDays: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly managerId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly notes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly workLocation: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly createdBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly manager: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['managerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'HrProfile';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly employeeCode: { readonly column: 'employeeCode' };
+                readonly employmentType: { readonly column: 'employmentType' };
+                readonly id: { readonly column: 'id' };
+                readonly jobTitle: { readonly column: 'jobTitle' };
+                readonly joinedOn: { readonly column: 'joinedOn' };
+                readonly leaveAllowanceDays: { readonly column: 'leaveAllowanceDays' };
+                readonly managerId: { readonly column: 'managerId' };
+                readonly notes: { readonly column: 'notes' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+                readonly version: { readonly column: 'version' };
+                readonly workLocation: { readonly column: 'workLocation' };
+              };
+            };
+          };
+          readonly HrReview: {
+            readonly fields: {
+              readonly acknowledgedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly acknowledgementNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly closedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly closedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly cycleLabel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly growthAreas: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly qualitySummary: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reviewerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly roleExpectations: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sharedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly strengths: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly appeals: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'HrAppeal';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['reviewId'];
+                };
+              };
+              readonly closedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['closedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly reviewer: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['reviewerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'HrReview';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly acknowledgedAt: { readonly column: 'acknowledgedAt' };
+                readonly acknowledgementNote: { readonly column: 'acknowledgementNote' };
+                readonly closedAt: { readonly column: 'closedAt' };
+                readonly closedById: { readonly column: 'closedById' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly cycleLabel: { readonly column: 'cycleLabel' };
+                readonly growthAreas: { readonly column: 'growthAreas' };
+                readonly id: { readonly column: 'id' };
+                readonly qualitySummary: { readonly column: 'qualitySummary' };
+                readonly reviewerId: { readonly column: 'reviewerId' };
+                readonly roleExpectations: { readonly column: 'roleExpectations' };
+                readonly sharedAt: { readonly column: 'sharedAt' };
+                readonly status: { readonly column: 'status' };
+                readonly strengths: { readonly column: 'strengths' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly HrWorkLog: {
+            readonly fields: {
+              readonly category: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly hoursWorked: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 5; readonly scale: 2 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly outcomeNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly recordedById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly summary: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly workDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+            };
+            readonly relations: {
+              readonly recordedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['recordedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'HrWorkLog';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly category: { readonly column: 'category' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly hoursWorked: { readonly column: 'hoursWorked' };
+                readonly id: { readonly column: 'id' };
+                readonly outcomeNote: { readonly column: 'outcomeNote' };
+                readonly recordedById: { readonly column: 'recordedById' };
+                readonly summary: { readonly column: 'summary' };
+                readonly userId: { readonly column: 'userId' };
+                readonly workDate: { readonly column: 'workDate' };
+              };
+            };
+          };
           readonly InventoryMovement: {
             readonly fields: {
               readonly actorId: {
@@ -12080,6 +15214,465 @@ type ContractBase = Omit<
                 readonly notes: { readonly column: 'notes' };
                 readonly phone: { readonly column: 'phone' };
                 readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly MarketingCampaign: {
+            readonly fields: {
+              readonly attributionModel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly budget: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                };
+              };
+              readonly channel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly code: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 40 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/char@1';
+                  readonly typeParams: { readonly length: 3 };
+                };
+              };
+              readonly endDate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly notes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly ownerId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly referralCode: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 40 };
+                };
+              };
+              readonly startDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly utmCampaign: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 80 };
+                };
+              };
+              readonly utmMedium: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 80 };
+                };
+              };
+              readonly utmSource: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 80 };
+                };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly createdBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly leads: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SalesLead';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['campaignId'];
+                };
+              };
+              readonly owner: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['ownerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly spends: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MarketingCampaignSpend';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['campaignId'];
+                };
+              };
+              readonly tasks: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MarketingTask';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['campaignId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'MarketingCampaign';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly attributionModel: { readonly column: 'attributionModel' };
+                readonly budget: { readonly column: 'budget' };
+                readonly channel: { readonly column: 'channel' };
+                readonly code: { readonly column: 'code' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly currency: { readonly column: 'currency' };
+                readonly endDate: { readonly column: 'endDate' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly notes: { readonly column: 'notes' };
+                readonly ownerId: { readonly column: 'ownerId' };
+                readonly referralCode: { readonly column: 'referralCode' };
+                readonly startDate: { readonly column: 'startDate' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly utmCampaign: { readonly column: 'utmCampaign' };
+                readonly utmMedium: { readonly column: 'utmMedium' };
+                readonly utmSource: { readonly column: 'utmSource' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly MarketingCampaignSpend: {
+            readonly fields: {
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 18; readonly scale: 2 };
+                };
+              };
+              readonly campaignId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/char@1';
+                  readonly typeParams: { readonly length: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly note: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly recordedById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly reference: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 80 };
+                };
+              };
+              readonly reverseReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reversedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly reversedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly spendDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly vendor: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly campaign: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MarketingCampaign';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['campaignId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly recordedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['recordedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly reversedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['reversedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'MarketingCampaignSpend';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly amount: { readonly column: 'amount' };
+                readonly campaignId: { readonly column: 'campaignId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
+                readonly id: { readonly column: 'id' };
+                readonly note: { readonly column: 'note' };
+                readonly recordedById: { readonly column: 'recordedById' };
+                readonly reference: { readonly column: 'reference' };
+                readonly reverseReason: { readonly column: 'reverseReason' };
+                readonly reversedAt: { readonly column: 'reversedAt' };
+                readonly reversedById: { readonly column: 'reversedById' };
+                readonly spendDate: { readonly column: 'spendDate' };
+                readonly vendor: { readonly column: 'vendor' };
+              };
+            };
+          };
+          readonly MarketingTask: {
+            readonly fields: {
+              readonly assigneeId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly campaignId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly completedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly completedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly dueDate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly notes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly taskType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly assignee: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['assigneeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly campaign: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MarketingCampaign';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['campaignId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly completedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['completedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly createdBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'MarketingTask';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly assigneeId: { readonly column: 'assigneeId' };
+                readonly campaignId: { readonly column: 'campaignId' };
+                readonly completedAt: { readonly column: 'completedAt' };
+                readonly completedById: { readonly column: 'completedById' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly dueDate: { readonly column: 'dueDate' };
+                readonly id: { readonly column: 'id' };
+                readonly notes: { readonly column: 'notes' };
+                readonly status: { readonly column: 'status' };
+                readonly taskType: { readonly column: 'taskType' };
+                readonly title: { readonly column: 'title' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly version: { readonly column: 'version' };
               };
@@ -13414,9 +17007,17 @@ type ContractBase = Omit<
           };
           readonly SalesLead: {
             readonly fields: {
+              readonly attributionNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly businessName: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly campaignId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly contactName: {
                 readonly nullable: false;
@@ -13502,12 +17103,40 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly utmMedium: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 80 };
+                };
+              };
+              readonly utmSource: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 80 };
+                };
+              };
               readonly version: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
             };
             readonly relations: {
+              readonly campaign: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MarketingCampaign';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['campaignId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly createdBy: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -13576,7 +17205,9 @@ type ContractBase = Omit<
               readonly table: 'SalesLead';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly attributionNote: { readonly column: 'attributionNote' };
                 readonly businessName: { readonly column: 'businessName' };
+                readonly campaignId: { readonly column: 'campaignId' };
                 readonly contactName: { readonly column: 'contactName' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly createdById: { readonly column: 'createdById' };
@@ -13594,6 +17225,8 @@ type ContractBase = Omit<
                 readonly sourceDetail: { readonly column: 'sourceDetail' };
                 readonly stage: { readonly column: 'stage' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly utmMedium: { readonly column: 'utmMedium' };
+                readonly utmSource: { readonly column: 'utmSource' };
                 readonly version: { readonly column: 'version' };
               };
             };
@@ -15410,6 +19043,72 @@ type ContractBase = Omit<
               { readonly name: 'exception'; readonly value: 'exception' },
             ];
           };
+          readonly HrAppealStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'open'; readonly value: 'open' },
+              { readonly name: 'upheld'; readonly value: 'upheld' },
+              { readonly name: 'dismissed'; readonly value: 'dismissed' },
+            ];
+          };
+          readonly HrEmploymentType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'full_time'; readonly value: 'full_time' },
+              { readonly name: 'part_time'; readonly value: 'part_time' },
+              { readonly name: 'contract'; readonly value: 'contract' },
+              { readonly name: 'intern'; readonly value: 'intern' },
+            ];
+          };
+          readonly HrGoalStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'active'; readonly value: 'active' },
+              { readonly name: 'completed'; readonly value: 'completed' },
+              { readonly name: 'paused'; readonly value: 'paused' },
+              { readonly name: 'cancelled'; readonly value: 'cancelled' },
+            ];
+          };
+          readonly HrIncentiveStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'proposed'; readonly value: 'proposed' },
+              { readonly name: 'approved'; readonly value: 'approved' },
+              { readonly name: 'rejected'; readonly value: 'rejected' },
+              { readonly name: 'paid'; readonly value: 'paid' },
+              { readonly name: 'cancelled'; readonly value: 'cancelled' },
+            ];
+          };
+          readonly HrLeaveKind: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'annual'; readonly value: 'annual' },
+              { readonly name: 'casual'; readonly value: 'casual' },
+              { readonly name: 'sick'; readonly value: 'sick' },
+              { readonly name: 'parental'; readonly value: 'parental' },
+              { readonly name: 'unpaid'; readonly value: 'unpaid' },
+              { readonly name: 'other'; readonly value: 'other' },
+            ];
+          };
+          readonly HrLeaveStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'submitted'; readonly value: 'submitted' },
+              { readonly name: 'approved'; readonly value: 'approved' },
+              { readonly name: 'rejected'; readonly value: 'rejected' },
+              { readonly name: 'cancelled'; readonly value: 'cancelled' },
+            ];
+          };
+          readonly HrReviewStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'draft'; readonly value: 'draft' },
+              { readonly name: 'shared'; readonly value: 'shared' },
+              { readonly name: 'acknowledged'; readonly value: 'acknowledged' },
+              { readonly name: 'appealed'; readonly value: 'appealed' },
+              { readonly name: 'closed'; readonly value: 'closed' },
+            ];
+          };
           readonly InventoryMovementKind: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -15450,6 +19149,49 @@ type ContractBase = Omit<
               { readonly name: 'retired'; readonly value: 'retired' },
             ];
           };
+          readonly MarketingAttributionModel: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'explicit_first_touch'; readonly value: 'explicit_first_touch' },
+              { readonly name: 'referral_code'; readonly value: 'referral_code' },
+              { readonly name: 'qr_scan_tag'; readonly value: 'qr_scan_tag' },
+              { readonly name: 'utm_tagged'; readonly value: 'utm_tagged' },
+              { readonly name: 'manual_outreach'; readonly value: 'manual_outreach' },
+            ];
+          };
+          readonly MarketingCampaignStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'draft'; readonly value: 'draft' },
+              { readonly name: 'active'; readonly value: 'active' },
+              { readonly name: 'paused'; readonly value: 'paused' },
+              { readonly name: 'completed'; readonly value: 'completed' },
+              { readonly name: 'cancelled'; readonly value: 'cancelled' },
+            ];
+          };
+          readonly MarketingChannel: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'facebook_ads'; readonly value: 'facebook_ads' },
+              { readonly name: 'google_ads'; readonly value: 'google_ads' },
+              { readonly name: 'referral'; readonly value: 'referral' },
+              { readonly name: 'qr_print'; readonly value: 'qr_print' },
+              { readonly name: 'event_expo'; readonly value: 'event_expo' },
+              { readonly name: 'field_outreach'; readonly value: 'field_outreach' },
+              { readonly name: 'website'; readonly value: 'website' },
+              { readonly name: 'other'; readonly value: 'other' },
+            ];
+          };
+          readonly MarketingTaskStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'todo'; readonly value: 'todo' },
+              { readonly name: 'in_progress'; readonly value: 'in_progress' },
+              { readonly name: 'blocked'; readonly value: 'blocked' },
+              { readonly name: 'done'; readonly value: 'done' },
+              { readonly name: 'cancelled'; readonly value: 'cancelled' },
+            ];
+          };
           readonly ProductKind: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -15477,6 +19219,7 @@ type ContractBase = Omit<
               { readonly name: 'quotation_created'; readonly value: 'quotation_created' },
               { readonly name: 'order_created'; readonly value: 'order_created' },
               { readonly name: 'customer_linked'; readonly value: 'customer_linked' },
+              { readonly name: 'campaign_attributed'; readonly value: 'campaign_attributed' },
             ];
           };
           readonly SalesLeadSource: {
@@ -15654,6 +19397,51 @@ type ContractBase = Omit<
             { readonly name: 'reviewed'; readonly value: 'reviewed' },
             { readonly name: 'exception'; readonly value: 'exception' },
           ];
+          readonly HrAppealStatus: readonly [
+            { readonly name: 'open'; readonly value: 'open' },
+            { readonly name: 'upheld'; readonly value: 'upheld' },
+            { readonly name: 'dismissed'; readonly value: 'dismissed' },
+          ];
+          readonly HrEmploymentType: readonly [
+            { readonly name: 'full_time'; readonly value: 'full_time' },
+            { readonly name: 'part_time'; readonly value: 'part_time' },
+            { readonly name: 'contract'; readonly value: 'contract' },
+            { readonly name: 'intern'; readonly value: 'intern' },
+          ];
+          readonly HrGoalStatus: readonly [
+            { readonly name: 'active'; readonly value: 'active' },
+            { readonly name: 'completed'; readonly value: 'completed' },
+            { readonly name: 'paused'; readonly value: 'paused' },
+            { readonly name: 'cancelled'; readonly value: 'cancelled' },
+          ];
+          readonly HrIncentiveStatus: readonly [
+            { readonly name: 'proposed'; readonly value: 'proposed' },
+            { readonly name: 'approved'; readonly value: 'approved' },
+            { readonly name: 'rejected'; readonly value: 'rejected' },
+            { readonly name: 'paid'; readonly value: 'paid' },
+            { readonly name: 'cancelled'; readonly value: 'cancelled' },
+          ];
+          readonly HrLeaveKind: readonly [
+            { readonly name: 'annual'; readonly value: 'annual' },
+            { readonly name: 'casual'; readonly value: 'casual' },
+            { readonly name: 'sick'; readonly value: 'sick' },
+            { readonly name: 'parental'; readonly value: 'parental' },
+            { readonly name: 'unpaid'; readonly value: 'unpaid' },
+            { readonly name: 'other'; readonly value: 'other' },
+          ];
+          readonly HrLeaveStatus: readonly [
+            { readonly name: 'submitted'; readonly value: 'submitted' },
+            { readonly name: 'approved'; readonly value: 'approved' },
+            { readonly name: 'rejected'; readonly value: 'rejected' },
+            { readonly name: 'cancelled'; readonly value: 'cancelled' },
+          ];
+          readonly HrReviewStatus: readonly [
+            { readonly name: 'draft'; readonly value: 'draft' },
+            { readonly name: 'shared'; readonly value: 'shared' },
+            { readonly name: 'acknowledged'; readonly value: 'acknowledged' },
+            { readonly name: 'appealed'; readonly value: 'appealed' },
+            { readonly name: 'closed'; readonly value: 'closed' },
+          ];
           readonly InventoryMovementKind: readonly [
             { readonly name: 'po_receipt'; readonly value: 'po_receipt' },
             { readonly name: 'adjustment_in'; readonly value: 'adjustment_in' },
@@ -15682,6 +19470,37 @@ type ContractBase = Omit<
             { readonly name: 'returned'; readonly value: 'returned' },
             { readonly name: 'retired'; readonly value: 'retired' },
           ];
+          readonly MarketingAttributionModel: readonly [
+            { readonly name: 'explicit_first_touch'; readonly value: 'explicit_first_touch' },
+            { readonly name: 'referral_code'; readonly value: 'referral_code' },
+            { readonly name: 'qr_scan_tag'; readonly value: 'qr_scan_tag' },
+            { readonly name: 'utm_tagged'; readonly value: 'utm_tagged' },
+            { readonly name: 'manual_outreach'; readonly value: 'manual_outreach' },
+          ];
+          readonly MarketingCampaignStatus: readonly [
+            { readonly name: 'draft'; readonly value: 'draft' },
+            { readonly name: 'active'; readonly value: 'active' },
+            { readonly name: 'paused'; readonly value: 'paused' },
+            { readonly name: 'completed'; readonly value: 'completed' },
+            { readonly name: 'cancelled'; readonly value: 'cancelled' },
+          ];
+          readonly MarketingChannel: readonly [
+            { readonly name: 'facebook_ads'; readonly value: 'facebook_ads' },
+            { readonly name: 'google_ads'; readonly value: 'google_ads' },
+            { readonly name: 'referral'; readonly value: 'referral' },
+            { readonly name: 'qr_print'; readonly value: 'qr_print' },
+            { readonly name: 'event_expo'; readonly value: 'event_expo' },
+            { readonly name: 'field_outreach'; readonly value: 'field_outreach' },
+            { readonly name: 'website'; readonly value: 'website' },
+            { readonly name: 'other'; readonly value: 'other' },
+          ];
+          readonly MarketingTaskStatus: readonly [
+            { readonly name: 'todo'; readonly value: 'todo' },
+            { readonly name: 'in_progress'; readonly value: 'in_progress' },
+            { readonly name: 'blocked'; readonly value: 'blocked' },
+            { readonly name: 'done'; readonly value: 'done' },
+            { readonly name: 'cancelled'; readonly value: 'cancelled' },
+          ];
           readonly ProductKind: readonly [
             { readonly name: 'software'; readonly value: 'software' },
             { readonly name: 'hardware'; readonly value: 'hardware' },
@@ -15701,6 +19520,7 @@ type ContractBase = Omit<
             { readonly name: 'quotation_created'; readonly value: 'quotation_created' },
             { readonly name: 'order_created'; readonly value: 'order_created' },
             { readonly name: 'customer_linked'; readonly value: 'customer_linked' },
+            { readonly name: 'campaign_attributed'; readonly value: 'campaign_attributed' },
           ];
           readonly SalesLeadSource: readonly [
             { readonly name: 'referral'; readonly value: 'referral' },

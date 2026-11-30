@@ -426,8 +426,9 @@ enum SalesLeadEventKind {
   follow_up_set     = "follow_up_set"
   assigned          = "assigned"
   quotation_created = "quotation_created"
-  order_created     = "order_created"
-  customer_linked   = "customer_linked"
+  order_created       = "order_created"
+  customer_linked     = "customer_linked"
+  campaign_attributed = "campaign_attributed"
 }
 
 enum SalesQuotationStatus {
@@ -473,6 +474,11 @@ model SalesLead {
   notes          String?
   customerId     Int?
   customer       Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  campaignId     Int?
+  campaign       MarketingCampaign? @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  utmSource      String(storage: varchar, length: 80)?
+  utmMedium      String(storage: varchar, length: 80)?
+  attributionNote String?
   version        Int @default(0)
   createdById    Int
   createdBy      User @relation("SalesLeadCreator", fields: [createdById], references: [id], onDelete: Restrict)
@@ -486,6 +492,7 @@ model SalesLead {
   @@index([ownerId])
   @@index([nextFollowUpOn])
   @@index([customerId])
+  @@index([campaignId])
   @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "sales_lead_currency")
   @@check(expression: sql`"estimatedValue" IS NULL OR "estimatedValue" >= 0`, name: "sales_lead_estimate")
   @@check(expression: sql`stage <> 'lost' OR "lostReason" IS NOT NULL`, name: "sales_lead_lost_reason")
@@ -1387,4 +1394,367 @@ model InventoryMovement {
   @@index([reservationId])
   @@check(expression: sql`"onHandDelta" <> 0 OR "reservedDelta" <> 0`, name: "inv_movement_nonzero")
   @@check(expression: sql`"onHandAfter" >= 0 AND "reservedAfter" >= 0 AND "reservedAfter" <= "onHandAfter"`, name: "inv_movement_balances")
+}
+
+// Marketing & Growth: online/offline campaigns, explicit UTM/QR/referral attribution,
+// campaign content/deliverable tasks, append-only manual spend entries, and ROI separated
+// between measured closed/collected revenue and estimated lead pipeline value.
+
+enum MarketingChannel {
+  @@type("pg/text@1")
+  facebook_ads   = "facebook_ads"
+  google_ads     = "google_ads"
+  referral       = "referral"
+  qr_print       = "qr_print"
+  event_expo     = "event_expo"
+  field_outreach = "field_outreach"
+  website        = "website"
+  other          = "other"
+}
+
+enum MarketingCampaignStatus {
+  @@type("pg/text@1")
+  draft     = "draft"
+  active    = "active"
+  paused    = "paused"
+  completed = "completed"
+  cancelled = "cancelled"
+}
+
+enum MarketingAttributionModel {
+  @@type("pg/text@1")
+  explicit_first_touch = "explicit_first_touch"
+  referral_code        = "referral_code"
+  qr_scan_tag          = "qr_scan_tag"
+  utm_tagged           = "utm_tagged"
+  manual_outreach      = "manual_outreach"
+}
+
+enum MarketingTaskStatus {
+  @@type("pg/text@1")
+  todo        = "todo"
+  in_progress = "in_progress"
+  blocked     = "blocked"
+  done        = "done"
+  cancelled   = "cancelled"
+}
+
+model MarketingCampaign {
+  id               Int @id @default(autoincrement())
+  code             String(storage: varchar, length: 40) @unique
+  name             String
+  channel          MarketingChannel
+  status           MarketingCampaignStatus @default(draft)
+  attributionModel MarketingAttributionModel @default(explicit_first_touch)
+  utmSource        String(storage: varchar, length: 80)?
+  utmMedium        String(storage: varchar, length: 80)?
+  utmCampaign      String(storage: varchar, length: 80)?
+  referralCode     String(storage: varchar, length: 40)? @unique
+  budget           Decimal(precision: 18, scale: 2)?
+  currency         String(storage: char, length: 3) @default("LKR")
+  startDate        Date
+  endDate          Date?
+  notes            String?
+  ownerId          Int?
+  owner            User? @relation("MarketingCampaignOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  createdById      Int
+  createdBy        User @relation("MarketingCampaignCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @default(now())
+  version          Int @default(0)
+  spends           MarketingCampaignSpend[]
+  tasks            MarketingTask[]
+  leads            SalesLead[]
+
+  @@index([status, startDate])
+  @@index([channel])
+  @@index([ownerId])
+  @@check(expression: sql`code ~ '^[A-Z0-9][A-Z0-9._-]{1,39}$'`, name: "marketing_campaign_code")
+  @@check(expression: sql`"referralCode" IS NULL OR "referralCode" ~ '^[A-Z0-9][A-Z0-9._-]{1,39}$'`, name: "marketing_campaign_referral")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "marketing_campaign_currency")
+  @@check(expression: sql`budget IS NULL OR budget >= 0`, name: "marketing_campaign_budget")
+  @@check(expression: sql`"endDate" IS NULL OR "endDate" >= "startDate"`, name: "marketing_campaign_dates")
+}
+
+model MarketingCampaignSpend {
+  id            Int @id @default(autoincrement())
+  campaignId    Int
+  campaign      MarketingCampaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  spendDate     Date
+  amount        Decimal(precision: 18, scale: 2)
+  currency      String(storage: char, length: 3) @default("LKR")
+  vendor        String
+  reference     String(storage: varchar, length: 80)?
+  note          String?
+  recordedById  Int
+  recordedBy    User @relation("MarketingSpendRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+  reversedAt    DateTime?
+  reversedById  Int?
+  reversedBy    User? @relation("MarketingSpendReverser", fields: [reversedById], references: [id], onDelete: Restrict)
+  reverseReason String?
+
+  @@index([campaignId, spendDate])
+  @@check(expression: sql`amount > 0`, name: "marketing_spend_amount")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "marketing_spend_currency")
+  @@check(expression: sql`("reversedAt" IS NULL) = ("reversedById" IS NULL) AND ("reversedAt" IS NULL) = ("reverseReason" IS NULL)`, name: "marketing_spend_reversal")
+}
+
+model MarketingTask {
+  id            Int @id @default(autoincrement())
+  campaignId    Int
+  campaign      MarketingCampaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  title         String
+  taskType      String
+  status        MarketingTaskStatus @default(todo)
+  dueDate       Date?
+  assigneeId    Int?
+  assignee      User? @relation("MarketingTaskAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  notes         String?
+  completedAt   DateTime?
+  completedById Int?
+  completedBy   User? @relation("MarketingTaskCompleter", fields: [completedById], references: [id], onDelete: Restrict)
+  createdById   Int
+  createdBy     User @relation("MarketingTaskCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now())
+  version       Int @default(0)
+
+  @@index([campaignId, status])
+  @@index([assigneeId, status])
+  @@check(expression: sql`status <> 'done' OR ("completedAt" IS NOT NULL AND "completedById" IS NOT NULL)`, name: "marketing_task_done")
+}
+
+// People & HR: strictly isolated HR profiles, leave approvals, transparent goals,
+// human work logs, independent quality-aware reviews, review appeals and incentives.
+
+enum HrEmploymentType {
+  @@type("pg/text@1")
+  full_time = "full_time"
+  part_time = "part_time"
+  contract  = "contract"
+  intern    = "intern"
+}
+
+enum HrLeaveKind {
+  @@type("pg/text@1")
+  annual   = "annual"
+  casual   = "casual"
+  sick     = "sick"
+  parental = "parental"
+  unpaid   = "unpaid"
+  other    = "other"
+}
+
+enum HrLeaveStatus {
+  @@type("pg/text@1")
+  submitted = "submitted"
+  approved  = "approved"
+  rejected  = "rejected"
+  cancelled = "cancelled"
+}
+
+enum HrGoalStatus {
+  @@type("pg/text@1")
+  active    = "active"
+  completed = "completed"
+  paused    = "paused"
+  cancelled = "cancelled"
+}
+
+enum HrReviewStatus {
+  @@type("pg/text@1")
+  draft        = "draft"
+  shared       = "shared"
+  acknowledged = "acknowledged"
+  appealed     = "appealed"
+  closed       = "closed"
+}
+
+enum HrAppealStatus {
+  @@type("pg/text@1")
+  open      = "open"
+  upheld    = "upheld"
+  dismissed = "dismissed"
+}
+
+enum HrIncentiveStatus {
+  @@type("pg/text@1")
+  proposed  = "proposed"
+  approved  = "approved"
+  rejected  = "rejected"
+  paid      = "paid"
+  cancelled = "cancelled"
+}
+
+model HrProfile {
+  id                 Int @id @default(autoincrement())
+  userId             Int @unique
+  user               User @relation("HrProfileUser", fields: [userId], references: [id], onDelete: Restrict)
+  employeeCode       String(storage: varchar, length: 30) @unique
+  jobTitle           String
+  employmentType     HrEmploymentType @default(full_time)
+  workLocation       String?
+  joinedOn           Date
+  managerId          Int?
+  manager            User? @relation("HrProfileManager", fields: [managerId], references: [id], onDelete: Restrict)
+  leaveAllowanceDays Int @default(14)
+  notes              String?
+  createdById        Int
+  createdBy          User @relation("HrProfileCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @default(now())
+  version            Int @default(0)
+
+  @@index([managerId])
+  @@check(expression: sql`"employeeCode" ~ '^[A-Z0-9][A-Z0-9._-]{1,29}$'`, name: "hr_profile_code")
+  @@check(expression: sql`"managerId" IS NULL OR "managerId" <> "userId"`, name: "hr_profile_not_self_manager")
+  @@check(expression: sql`"leaveAllowanceDays" >= 0 AND "leaveAllowanceDays" <= 90`, name: "hr_profile_leave_allowance")
+}
+
+model HrLeaveRequest {
+  id            Int @id @default(autoincrement())
+  userId        Int
+  user          User @relation("HrLeaveEmployee", fields: [userId], references: [id], onDelete: Restrict)
+  kind          HrLeaveKind
+  startDate     Date
+  endDate       Date
+  daysCount     Int
+  reason        String
+  status        HrLeaveStatus @default(submitted)
+  submittedById Int
+  submittedBy   User @relation("HrLeaveSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+  decidedById   Int?
+  decidedBy     User? @relation("HrLeaveDecider", fields: [decidedById], references: [id], onDelete: Restrict)
+  decidedAt     DateTime?
+  decisionNote  String?
+  version       Int @default(0)
+
+  @@index([userId, status, startDate])
+  @@index([status, startDate])
+  @@check(expression: sql`"endDate" >= "startDate" AND "daysCount" >= 1 AND "daysCount" <= 180`, name: "hr_leave_dates")
+  @@check(expression: sql`status = 'submitted' OR ("decidedById" IS NOT NULL AND "decidedAt" IS NOT NULL AND "decisionNote" IS NOT NULL)`, name: "hr_leave_decision")
+  @@check(expression: sql`status <> 'approved' OR "decidedById" <> "userId"`, name: "hr_leave_independent")
+}
+
+model HrGoal {
+  id             Int @id @default(autoincrement())
+  userId         Int
+  user           User @relation("HrGoalEmployee", fields: [userId], references: [id], onDelete: Restrict)
+  departmentId   Int?
+  department     Department? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  title          String
+  metricCriteria String
+  targetDate     Date
+  status         HrGoalStatus @default(active)
+  progressNote   String?
+  createdById    Int
+  createdBy      User @relation("HrGoalCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  version        Int @default(0)
+
+  @@index([userId, status])
+  @@index([departmentId, status])
+}
+
+model HrWorkLog {
+  id           Int @id @default(autoincrement())
+  userId       Int
+  user         User @relation("HrWorkLogEmployee", fields: [userId], references: [id], onDelete: Restrict)
+  workDate     Date
+  category     String
+  hoursWorked  Decimal(precision: 5, scale: 2)
+  summary      String
+  outcomeNote  String?
+  recordedById Int
+  recordedBy   User @relation("HrWorkLogRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+  createdAt    DateTime @default(now())
+
+  @@index([userId, workDate])
+  @@check(expression: sql`"hoursWorked" > 0 AND "hoursWorked" <= 24`, name: "hr_worklog_hours")
+}
+
+model HrReview {
+  id                  Int @id @default(autoincrement())
+  userId              Int
+  user                User @relation("HrReviewEmployee", fields: [userId], references: [id], onDelete: Restrict)
+  reviewerId          Int
+  reviewer            User @relation("HrReviewReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  cycleLabel          String
+  roleExpectations    String
+  strengths           String
+  growthAreas         String
+  qualitySummary      String
+  status              HrReviewStatus @default(draft)
+  sharedAt            DateTime?
+  acknowledgedAt      DateTime?
+  acknowledgementNote String?
+  closedAt            DateTime?
+  closedById          Int?
+  closedBy            User? @relation("HrReviewCloser", fields: [closedById], references: [id], onDelete: Restrict)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @default(now())
+  version             Int @default(0)
+  appeals             HrAppeal[]
+
+  @@index([userId, status])
+  @@index([reviewerId, status])
+  @@check(expression: sql`"reviewerId" <> "userId"`, name: "hr_review_independent")
+  @@check(expression: sql`status = 'draft' OR "sharedAt" IS NOT NULL`, name: "hr_review_shared")
+  @@check(expression: sql`status <> 'closed' OR ("closedAt" IS NOT NULL AND "closedById" IS NOT NULL)`, name: "hr_review_closed")
+}
+
+model HrAppeal {
+  id             Int @id @default(autoincrement())
+  reviewId       Int
+  review         HrReview @relation(fields: [reviewId], references: [id], onDelete: Restrict)
+  submittedById  Int
+  submittedBy    User @relation("HrAppealSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  reason         String
+  status         HrAppealStatus @default(open)
+  resolvedById   Int?
+  resolvedBy     User? @relation("HrAppealResolver", fields: [resolvedById], references: [id], onDelete: Restrict)
+  resolvedAt     DateTime?
+  resolutionNote String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  version        Int @default(0)
+
+  @@index([reviewId, status])
+  @@index([status, createdAt])
+  @@check(expression: sql`status = 'open' OR ("resolvedById" IS NOT NULL AND "resolvedAt" IS NOT NULL AND "resolutionNote" IS NOT NULL AND "resolvedById" <> "submittedById")`, name: "hr_appeal_resolution")
+}
+
+model HrIncentive {
+  id              Int @id @default(autoincrement())
+  userId          Int
+  user            User @relation("HrIncentiveEmployee", fields: [userId], references: [id], onDelete: Restrict)
+  periodLabel     String
+  title           String
+  basis           String
+  amount          Decimal(precision: 18, scale: 2)
+  currency        String(storage: char, length: 3) @default("LKR")
+  status          HrIncentiveStatus @default(proposed)
+  proposedById    Int
+  proposedBy      User @relation("HrIncentiveProposer", fields: [proposedById], references: [id], onDelete: Restrict)
+  createdAt       DateTime @default(now())
+  decidedById     Int?
+  decidedBy       User? @relation("HrIncentiveDecider", fields: [decidedById], references: [id], onDelete: Restrict)
+  decidedAt       DateTime?
+  decisionNote    String?
+  paidById        Int?
+  paidBy          User? @relation("HrIncentivePayer", fields: [paidById], references: [id], onDelete: Restrict)
+  paidAt          DateTime?
+  payoutReference String?
+  version         Int @default(0)
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+  @@check(expression: sql`amount > 0`, name: "hr_incentive_amount")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "hr_incentive_currency")
+  @@check(expression: sql`status = 'proposed' OR ("decidedById" IS NOT NULL AND "decidedAt" IS NOT NULL AND "decisionNote" IS NOT NULL)`, name: "hr_incentive_decision")
+  @@check(expression: sql`status NOT IN ('approved', 'paid') OR ("decidedById" <> "proposedById" AND "decidedById" <> "userId")`, name: "hr_incentive_independent")
+  @@check(expression: sql`status <> 'paid' OR ("paidAt" IS NOT NULL AND "paidById" IS NOT NULL AND "payoutReference" IS NOT NULL)`, name: "hr_incentive_paid")
 }

@@ -25,7 +25,10 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { SYSTEM_ICONS } from '@/components/workspace/system-icon';
-import { KODERNET_SYSTEMS } from '@/modules/workspace/systems';
+import {
+  KODERNET_SYSTEMS,
+  hasSystemRoleAccess,
+} from '@/modules/workspace/systems';
 import { AppSwitcher } from './app-switcher';
 import { CommandPalette } from './command-palette';
 import { ThemeToggle } from './theme-toggle';
@@ -92,7 +95,10 @@ function Navigation({
       : []),
     ...KODERNET_SYSTEMS.filter(
       (sys) =>
-        sys.id !== 'identity' && sys.id !== 'licensing' && sys.id !== 'finance',
+        sys.id !== 'identity' &&
+        sys.id !== 'licensing' &&
+        sys.id !== 'finance' &&
+        hasSystemRoleAccess(sys, employee.roles, employee.permissions),
     ).map((sys) => ({
       label: sys.shortName,
       url: sys.route,

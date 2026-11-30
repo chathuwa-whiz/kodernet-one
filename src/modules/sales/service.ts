@@ -361,12 +361,15 @@ export async function getLeadDetail(token: string | undefined, leadIdInput: unkn
           l."lostReason", l."ownerId", COALESCE(o.name, o.email) AS "ownerName",
           l."estimatedValue"::text AS "estimatedValue", l.currency::text AS currency,
           l."nextFollowUpOn"::text AS "nextFollowUpOn", l.notes,
-          l."customerId", cu."businessName" AS "customerBusinessName", l.version,
+          l."customerId", cu."businessName" AS "customerBusinessName",
+          l."campaignId", mc.code AS "campaignCode", mc.name AS "campaignName", l."attributionNote",
+          l.version,
           COALESCE(c.name, c.email) AS "createdByName", l."createdAt", l."updatedAt"
         FROM "SalesLead" l
         LEFT JOIN "User" o ON o.id = l."ownerId"
         LEFT JOIN "User" c ON c.id = l."createdById"
         LEFT JOIN "Customer" cu ON cu.id = l."customerId"
+        LEFT JOIN "MarketingCampaign" mc ON mc.id = l."campaignId"
         WHERE l.id = ${leadId}::int4
       `
         .returnsRow({
@@ -387,6 +390,10 @@ export async function getLeadDetail(token: string | undefined, leadIdInput: unkn
           notes: 'pg/text@1',
           customerId: 'pg/int4@1',
           customerBusinessName: 'pg/text@1',
+          campaignId: 'pg/int4@1',
+          campaignCode: 'pg/text@1',
+          campaignName: 'pg/text@1',
+          attributionNote: 'pg/text@1',
           version: 'pg/int4@1',
           createdByName: 'pg/text@1',
           createdAt: 'pg/timestamptz-date@1',

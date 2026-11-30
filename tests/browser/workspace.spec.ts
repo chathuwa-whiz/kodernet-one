@@ -201,7 +201,10 @@ test('interactive control center switches systems, probes health and fits every 
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: /Marketing & Growth/ }),
-  ).toHaveCount(0);
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /People & HR/ }),
+  ).toBeVisible();
   await ecosystem.getByRole('tab', { name: 'All' }).click();
 
   await page.getByLabel('Filter connected systems').fill('Licensing');
@@ -1453,8 +1456,7 @@ test('Inventory & Procurement manages suppliers, PO receipts, serialized stock a
   await dialog.locator('input[name="quantity"]').fill('1');
   await dialog.getByLabel(/Pre-assign serial numbers/).fill('SN-INV-001');
   await dialog.getByRole('button', { name: 'Reserve stock' }).click();
-  await expect(dialog.getByRole('status')).toContainText(/Created reservation/);
-  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
 
   await page.goto(orderPath);
   const orderInv = page.locator('[data-ui="order-inventory"]');
@@ -1489,6 +1491,335 @@ test('Inventory & Procurement manages suppliers, PO receipts, serialized stock a
       '/inventory?tab=suppliers',
       '/inventory?tab=movements',
       poPath,
+    ]) {
+      await page.goto(path);
+      await expect(page.locator('h1').first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow, `${path} at ${width}px`).toBe(false);
+    }
+  }
+});
+
+test('Marketing & Growth: campaign lifecycle, spend log, tasks, explicit lead attribution and ROI viewports', async ({
+  page,
+}) => {
+  await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
+
+  // 1. Create a prospect lead in Sales with an estimated pipeline value.
+  await page.goto('/sales');
+  await page.getByRole('button', { name: 'New lead' }).click();
+  let dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Business name').fill('E2E Growth Cafe');
+  await dialog.getByLabel('Contact person').fill('Amila Perera');
+  await dialog.getByLabel('Phone', { exact: true }).fill('+94 77 456 7890');
+  await dialog.getByLabel(/Estimated value/).fill('180000.00');
+  await dialog.getByRole('button', { name: 'Create lead' }).click();
+  await expect(page).toHaveURL(/\/sales\/leads\/\d+$/);
+  const leadPath = new URL(page.url()).pathname;
+
+  // 2. Navigate via sidebar Marketing link and create a QR campaign.
+  await page
+    .getByLabel('Workspace navigation')
+    .first()
+    .getByRole('link', { name: 'Marketing', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/marketing$/);
+
+  await page.locator('[data-ui="new-campaign"]').click();
+  dialog = page.getByRole('dialog', { name: 'New campaign' });
+  await dialog.getByLabel(/Campaign code/).fill('E2E-QR-CAMP');
+  await dialog.getByLabel('Campaign name').fill('Colombo QR Table Promo');
+  await dialog.getByLabel(/Budget/).fill('50000.00');
+  await dialog.getByLabel(/Referral \/ QR code/).fill('QR-CMB-01');
+  await dialog.getByRole('button', { name: 'Create campaign' }).click();
+  await expect(page).toHaveURL(/\/marketing\/campaigns\/\d+$/);
+  const campPath = new URL(page.url()).pathname;
+
+  // 3. Activate campaign, log spend, complete a task, and explicitly attribute the lead.
+  await page.locator('[data-ui="transition-campaign"]').click();
+  dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Next status').selectOption('active');
+  await dialog.getByRole('button', { name: 'Update status' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.locator('[data-ui="record-spend"]').first().click();
+  dialog = page.getByRole('dialog', { name: /Log spend/ });
+  await dialog.getByLabel(/Amount \(LKR\)/).fill('12000.00');
+  await dialog.getByLabel(/Vendor/).fill('Colombo Print Ltd');
+  await dialog.getByRole('button', { name: 'Record spend' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Colombo Print Ltd')).toBeVisible();
+
+  await page.locator('[data-ui="new-marketing-task"]').click();
+  dialog = page.getByRole('dialog', { name: 'New campaign task' });
+  await dialog.getByLabel('Title').fill('Design QR table cards');
+  await dialog.getByRole('button', { name: 'Create task' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Design QR table cards')).toBeVisible();
+
+  await page
+    .getByRole('row')
+    .filter({ hasText: 'Design QR table cards' })
+    .getByRole('button', { name: 'Update' })
+    .click();
+  dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Status').selectOption('done');
+  await dialog.getByRole('button', { name: 'Save task' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.locator('[data-ui="attribute-lead"]').click();
+  dialog = page.getByRole('dialog', { name: 'Attribute lead to campaign' });
+  const leadOpt = await dialog
+    .locator('select[name="leadId"] option', { hasText: 'E2E Growth Cafe' })
+    .getAttribute('value');
+  await dialog.locator('select[name="leadId"]').selectOption(leadOpt!);
+  await dialog.getByLabel(/Attribution evidence/).fill('Scanned QR-CMB-01 flyer');
+  await dialog.getByRole('button', { name: 'Save attribution' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('link', { name: /E2E Growth Cafe/ })).toBeVisible();
+
+  // Verify ROI card distinguishes measured collected cash (0.00) from pipeline estimate (180,000.00).
+  await expect(page.getByText('Unconfirmed estimate, excluded from ROI')).toBeVisible();
+  await expect(page.getByText('LKR 180,000.00').first()).toBeVisible();
+
+  // Verify Sales Lead Detail displays campaign link.
+  await page.goto(leadPath);
+  await expect(page.getByText('E2E-QR-CAMP · Colombo QR Table Promo')).toBeVisible();
+
+  // Responsive overflow checks across viewports.
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of [
+      '/marketing',
+      '/marketing?tab=tasks',
+      '/marketing?tab=attribution',
+      campPath,
+    ]) {
+      await page.goto(path);
+      await expect(page.locator('h1').first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow, `${path} at ${width}px`).toBe(false);
+    }
+  }
+});
+
+test('People & HR: strict isolation, profile, leave, goals, review/appeal and four-eyes incentive flow', async ({
+  page,
+  browser,
+}) => {
+  await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
+
+  // 1. Grant HR permissions onto role hr_e2e_dir, onboard restricted staff and independent HR director.
+  await page.goto('/roles');
+  const createRole = page
+    .locator('details')
+    .filter({ has: page.locator('summary', { hasText: 'Create role' }) });
+  await createRole.locator('summary').click();
+  await createRole.getByLabel('Role key').fill('hr_e2e_dir');
+  await createRole.getByLabel('Display name').fill('HR E2E Director');
+  await createRole.getByLabel('Reason').fill('Independent HR approver role');
+  await createRole.getByRole('button', { name: 'Create role' }).click();
+  await expect(createRole.getByText('Change saved.')).toBeVisible();
+
+  const permForm = page
+    .locator('details')
+    .filter({ has: page.locator('summary', { hasText: 'Change role permission' }) });
+  await permForm.locator('summary').click();
+  const roleDirRow = page.getByRole('row').filter({ hasText: 'hr_e2e_dir' });
+  for (const perm of ['people.read', 'people.manage', 'people.approve']) {
+    await permForm.getByLabel('Role key').fill('hr_e2e_dir');
+    await permForm.getByLabel('Permission').selectOption(perm);
+    await permForm.getByLabel('Reason').fill(`Grant ${perm}`);
+    const confirmPromise = page.waitForEvent('dialog').then((d) => d.accept());
+    await permForm.getByRole('button', { name: 'Change role permission' }).click();
+    await confirmPromise;
+    await expect(roleDirRow).toContainText(perm);
+  }
+
+  await page.goto('/users');
+  const approveBox = page
+    .locator('details')
+    .filter({ has: page.locator('summary', { hasText: 'Approve employee' }) });
+  await approveBox.locator('summary').click();
+
+  await approveBox.getByLabel('Employee name').fill('HR Restricted Staff');
+  await approveBox.getByLabel('Company email').fill('restricted.hr@kodernet.com');
+  await approveBox.getByLabel('Verified Google subject').fill('sub-e2e-restricted-hr');
+  await approveBox.getByLabel('Reason').fill('Restricted field staff');
+  await approveBox.getByRole('button', { name: 'Approve employee' }).click();
+  const staffRow = page.getByRole('row').filter({ hasText: 'restricted.hr@kodernet.com' });
+  await expect(staffRow).toBeVisible();
+  const staffId = (await staffRow.getByRole('cell').first().innerText()).trim();
+
+  await approveBox.getByLabel('Employee name').fill('HR Director Two');
+  await approveBox.getByLabel('Company email').fill('hr.dir.two@kodernet.com');
+  await approveBox.getByLabel('Verified Google subject').fill('sub-e2e-hr-dir');
+  await approveBox.getByLabel('Reason').fill('Independent HR director');
+  await approveBox.getByRole('button', { name: 'Approve employee' }).click();
+  const dirRow = page.getByRole('row').filter({ hasText: 'hr.dir.two@kodernet.com' });
+  await expect(dirRow).toBeVisible();
+
+  await dirRow.click();
+  const inspector = page.getByRole('complementary', {
+    name: 'Selected employee controls',
+  });
+  await expect(inspector.getByRole('heading', { name: 'HR Director Two' })).toBeVisible();
+  await inspector.getByLabel('Role', { exact: true }).selectOption('hr_e2e_dir');
+  await inspector.getByRole('button', { name: 'Role onboarding' }).click();
+  const assignConfirm = page.waitForEvent('dialog').then((d) => d.accept());
+  await inspector.getByRole('button', { name: 'Apply role change' }).click();
+  await assignConfirm;
+  await expect(dirRow).toContainText('hr_e2e_dir');
+
+  // Verify restricted staff (without HR permissions) is strictly denied on /people and lacks sidebar link.
+  const isolatedPage = await browser.newPage({ baseURL: 'http://127.0.0.1:3187' });
+  await googleSignIn(isolatedPage, 'sub-e2e-restricted-hr', 'restricted.hr@kodernet.com');
+  await expect(isolatedPage.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await expect(
+    isolatedPage
+      .getByLabel('Workspace navigation')
+      .first()
+      .getByRole('link', { name: 'People', exact: true }),
+  ).toHaveCount(0);
+  await isolatedPage.goto('/people');
+  await expect(isolatedPage).toHaveURL(/access-denied$/);
+  await isolatedPage.goto(`/people/${staffId}`);
+  await expect(isolatedPage).toHaveURL(/access-denied$/);
+  await isolatedPage.close();
+
+  // 2. Navigate via sidebar People link, create department, open staff HR 360 profile, leave, goals, logs, review & appeal.
+  await page
+    .getByLabel('Workspace navigation')
+    .first()
+    .getByRole('link', { name: 'People', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/people$/);
+
+  await page.locator('[data-ui="new-department"]').click();
+  let dialog = page.getByRole('dialog', { name: 'New department' });
+  await dialog.getByLabel('Department name').fill('Field Delivery');
+  await dialog.getByRole('button', { name: 'Create department' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole('link', { name: 'HR Restricted Staff' }).click();
+  const personPath = `/people/${staffId}`;
+  await expect(page).toHaveURL(new RegExp(`/people/${staffId}$`));
+
+  await page.locator('[data-ui="save-hr-profile"]').click();
+  dialog = page.getByRole('dialog', { name: /HR profile/ });
+  await dialog.getByLabel(/Employee code/).fill('EMP-E2E-09');
+  await dialog.getByLabel('Job title').fill('POS Deployment Specialist');
+  await dialog.getByRole('button', { name: 'Save HR profile' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('POS Deployment Specialist')).toBeVisible();
+
+  const personActions = page.locator('[data-ui="person-actions"]');
+
+  await personActions.locator('[data-ui="submit-leave"]').click();
+  dialog = page.getByRole('dialog', { name: 'Submit leave request' });
+  await dialog.getByLabel('Reason').fill('E2E medical appointment');
+  await dialog.getByRole('button', { name: 'Submit leave' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('E2E medical appointment')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Approve' }).filter({ visible: true }).first().click();
+  dialog = page.getByRole('dialog', { name: /Approve HR-LV-/ });
+  await dialog.getByRole('button', { name: 'Approve' }).click();
+  await expect(dialog).toBeHidden();
+
+  await personActions.locator('[data-ui="new-goal"]').click();
+  dialog = page.getByRole('dialog', { name: 'New role goal' });
+  await dialog.getByLabel('Goal title').fill('Zero handover defects');
+  await dialog
+    .getByLabel(/Transparent success/)
+    .fill('Complete all POS checkouts with zero callbacks.');
+  await dialog.getByRole('button', { name: 'Create goal' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Zero handover defects')).toBeVisible();
+
+  await personActions.locator('[data-ui="record-worklog"]').click();
+  dialog = page.getByRole('dialog', { name: 'Record work log' });
+  await dialog.getByLabel(/Hours/).fill('3.50');
+  await dialog.getByLabel('Summary of work').fill('On-site merchant cashier orientation.');
+  await dialog.getByRole('button', { name: 'Save work log' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('3.50 h')).toBeVisible();
+
+  await personActions.locator('[data-ui="new-review"]').click();
+  dialog = page.getByRole('dialog', { name: 'New quality-aware review' });
+  await dialog.getByLabel(/Cycle label/).fill('2026-Q4');
+  await dialog.getByLabel('Role expectations reviewed').fill('Deliver on-time terminal setups.');
+  await dialog.getByLabel('Strengths observed').fill('Clear customer documentation.');
+  await dialog.getByLabel(/Growth areas/).fill('Pre-check printer cables before dispatch.');
+  await dialog.getByLabel(/Quality & outcome summary/).fill('Strong Q4 site launch record.');
+  await dialog.getByRole('button', { name: 'Save draft review' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Strong Q4 site launch record.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Share with staff' }).filter({ visible: true }).first().click();
+  dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Share with staff' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole('button', { name: 'Appeal' }).filter({ visible: true }).first().click();
+  dialog = page.getByRole('dialog', { name: /Appeal HR-RV-/ });
+  await dialog.getByLabel(/Appeal reason/).fill('Cabling check completed on site checklist.');
+  await dialog.getByRole('button', { name: 'Submit appeal' }).click();
+  await expect(dialog).toBeHidden();
+
+  await personActions.locator('[data-ui="propose-incentive"]').click();
+  dialog = page.getByRole('dialog', { name: 'Propose incentive' });
+  await dialog.getByLabel(/Period label/).fill('2026-Q4');
+  await dialog.getByLabel('Title').fill('Q4 Handover Quality Bonus');
+  await dialog.getByLabel('Amount').fill('10000.00');
+  await dialog.getByLabel(/Transparent basis/).fill('Zero reopened site tickets in Q4.');
+  await dialog.getByRole('button', { name: 'Propose incentive' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Q4 Handover Quality Bonus')).toBeVisible();
+
+  // 3. Independent HR director resolves the appeal, closes the review, and approves + marks incentive paid.
+  const dirPage = await browser.newPage({ baseURL: 'http://127.0.0.1:3187' });
+  await googleSignIn(dirPage, 'sub-e2e-hr-dir', 'hr.dir.two@kodernet.com');
+  await dirPage.goto(personPath);
+  await dirPage.getByRole('button', { name: 'Uphold' }).first().click();
+  let dirDialog = dirPage.getByRole('dialog');
+  await dirDialog.getByLabel('Resolution note').fill('Verified site checklist attachment.');
+  await dirDialog.getByRole('button', { name: 'Uphold appeal' }).click();
+  await expect(dirDialog).toBeHidden();
+
+  await dirPage.getByRole('button', { name: 'Close review' }).first().click();
+  dirDialog = dirPage.getByRole('dialog');
+  await dirDialog.getByRole('button', { name: 'Close review' }).click();
+  await expect(dirDialog).toBeHidden();
+  await expect(dirPage.getByText('Closed', { exact: true }).first()).toBeVisible();
+
+  await dirPage.getByRole('button', { name: 'Approve' }).first().click();
+  dirDialog = dirPage.getByRole('dialog');
+  await dirDialog.getByRole('button', { name: 'Approve' }).click();
+  await expect(dirDialog).toBeHidden();
+
+  await dirPage.getByRole('button', { name: 'Mark paid' }).first().click();
+  dirDialog = dirPage.getByRole('dialog');
+  await dirDialog.getByLabel(/Payout reference/).fill('PAYROLL-E2E-01');
+  await dirDialog.getByRole('button', { name: 'Mark paid' }).click();
+  await expect(dirDialog).toBeHidden();
+  await expect(dirPage.getByText('Paid', { exact: true }).first()).toBeVisible();
+  await dirPage.close();
+
+  // 4. Responsive overflow check across viewports on /people tabs and detail page.
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of [
+      '/people',
+      '/people?tab=leave',
+      '/people?tab=goals',
+      '/people?tab=reviews',
+      '/people?tab=incentives',
+      personPath,
     ]) {
       await page.goto(path);
       await expect(page.locator('h1').first()).toBeVisible();

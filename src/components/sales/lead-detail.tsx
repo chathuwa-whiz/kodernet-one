@@ -36,6 +36,7 @@ export function LeadDetailPage({ view }: { view: LeadDetailView }) {
   const canManage = view.actorPermissions.includes('sales.manage');
   const canManageCustomers = view.actorPermissions.includes('customers.manage');
   const canReadCustomers = view.actorPermissions.includes('customers.read');
+  const canReadMarketing = view.actorPermissions.includes('marketing.read');
   const open = lead.stage !== 'won' && lead.stage !== 'lost';
   const followUpDue = open && lead.nextFollowUpOn !== null && lead.nextFollowUpOn <= view.today;
   const canQuote = canManage && lead.stage !== 'lost';
@@ -127,6 +128,25 @@ export function LeadDetailPage({ view }: { view: LeadDetailView }) {
                 )}
               </Fact>
               {lead.sourceDetail ? <Fact label="Source detail">{lead.sourceDetail}</Fact> : null}
+              {lead.campaignId ? (
+                <Fact label="Campaign attribution">
+                  {canReadMarketing ? (
+                    <Link
+                      href={`/marketing/campaigns/${lead.campaignId}`}
+                      className="font-medium text-foreground hover:underline"
+                    >
+                      {lead.campaignCode} · {lead.campaignName}
+                    </Link>
+                  ) : (
+                    <span>
+                      {lead.campaignCode} · {lead.campaignName}
+                    </span>
+                  )}
+                  {lead.attributionNote ? (
+                    <span className="block text-xs text-muted-foreground">{lead.attributionNote}</span>
+                  ) : null}
+                </Fact>
+              ) : null}
               <Fact label="Customer account">
                 {lead.customerId ? (
                   canReadCustomers ? (

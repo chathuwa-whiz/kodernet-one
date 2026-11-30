@@ -143,7 +143,9 @@ export function CommandPalette({ roles, permissions }: CommandPaletteProps) {
             },
           ]
         : []),
-      ...KODERNET_SYSTEMS.map((sys) => ({
+      ...KODERNET_SYSTEMS.filter(
+        (sys) => sys.id !== 'people' || permissions.includes('people.read'),
+      ).map((sys) => ({
         id: `sys-${sys.id}`,
         label: sys.name,
         description: sys.summary,

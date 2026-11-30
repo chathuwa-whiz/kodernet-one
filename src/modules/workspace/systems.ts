@@ -123,15 +123,15 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
     shortName: 'Marketing',
     summary: 'Campaigns, referrals and lead attribution.',
     purpose:
-      'Tracks campaign expenses, referral sources, QR and UTM attribution and conversion performance across Kodernet channels.',
-    status: 'planned',
-    phase: 'Phase 6',
+      'Tracks online and offline campaigns, UTM and referral/QR codes, content tasks, append-only manual spend entries and conversion ROI separated between measured revenue and pipeline estimates.',
+    status: 'live',
+    phase: 'Campaigns, attribution & ROI',
     ownerRoles: ['marketing', 'sales', 'management', 'administrator'],
     connectsTo: ['sales', 'customers', 'finance'],
     safeguards: [
-      'Separates measured closed revenue from pipeline estimates.',
-      'Records explicit attribution rules per campaign and referral partner.',
-      'Tracks marketing budgets and campaign spend cleanly.',
+      'Requires explicit campaign, UTM or referral attribution rather than guessing by name.',
+      'Separates measured closed orders and collected cash from estimated lead pipeline value.',
+      'Records campaign spend append-only so cost reversals preserve history.',
     ],
     route: '/marketing',
   },
@@ -141,15 +141,15 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
     shortName: 'People',
     summary: 'Teams, goals, leave and reviews.',
     purpose:
-      'Manages staff profiles, departments, goals, leave records and transparent role-specific performance reviews.',
-    status: 'planned',
-    phase: 'Phase 6',
+      'Manages confidential staff HR profiles, departments, leave approvals, transparent goals, human work logs, quality-aware performance reviews, appeals and structured incentives.',
+    status: 'live',
+    phase: 'Profiles, goals, leave & reviews',
     ownerRoles: ['hr', 'management', 'administrator'],
     connectsTo: ['identity', 'sales', 'support'],
     safeguards: [
-      'Keeps HR records and reviews strictly isolated from general workspace views.',
-      'Distinguishes employee identity accounts from performance records.',
-      'Supports structured goals and human-reviewed incentive workflows.',
+      'Isolates HR profiles, leave notes, reviews and incentives behind explicit HR permissions and sanitized audits.',
+      'Enforces independent approval on leave, performance reviews, appeals and financial incentives.',
+      'Uses transparent quality-aware review criteria rather than automated surveillance scores.',
     ],
     route: '/people',
   },
@@ -244,6 +244,12 @@ export function hasSystemRoleAccess(
     employeePermissions.includes('licensing.read')
   ) {
     return true;
+  }
+  if (system.id === 'marketing') {
+    return employeePermissions.includes('marketing.read');
+  }
+  if (system.id === 'people') {
+    return employeePermissions.includes('people.read');
   }
   return system.ownerRoles.some((role) => employeeRoles.includes(role));
 }

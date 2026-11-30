@@ -101,7 +101,9 @@ export function AppSwitcher({ roles, permissions }: AppSwitcherProps) {
             All modules
           </p>
           <div className="grid grid-cols-3 gap-1">
-            {KODERNET_SYSTEMS.map((sys) => {
+            {KODERNET_SYSTEMS.filter(
+              (sys) => sys.id !== 'people' || permissions.includes('people.read'),
+            ).map((sys) => {
               const Icon = SYSTEM_ICONS[sys.id];
               const isLive = sys.status === 'live';
               const accessible = hasSystemRoleAccess(sys, roles, permissions);
