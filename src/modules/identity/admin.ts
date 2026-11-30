@@ -1,6 +1,7 @@
 import 'server-only';
+import { departmentOptionsList } from '@/modules/people/service';
 import { db } from '@/prisma/db';
-import { audit, authorize, identityWrite, type Tx } from './store';
+import { audit, authorize, emailInUse, identityWrite, type Tx } from './store';
 import {
   AccessError,
   emailAddress,
@@ -53,7 +54,7 @@ async function enroll(tx: Tx, input: Enrollment) {
     }
     account = await tables.User.where({ id }).update({ approved: true, name });
   } else {
-    if (await tables.User.where({ email }).first())
+    if (await emailInUse(tx, email))
       throw new InputError(
         'Select the existing account by its ID to approve it.',
       );
@@ -119,9 +120,10 @@ export function bootstrap(input: Enrollment, operator: string) {
   });
 }
 
-export function repairAdministratorSubject(
+export function repairIdentity(
   input: IdentityRepair,
   operator: string,
+  target: 'administrator' | 'employee' = 'administrator',
 ) {
   return identityWrite(async (tx) => {
     const t = tx.orm.public;
@@ -134,47 +136,34 @@ export function repairAdministratorSubject(
     const actor = field(operator, 'operator');
 
     const user = await t.User.where({ id }).first();
-    if (!user || !user.approved || user.email.toLowerCase() !== email) {
-      throw new InputError(
-        'Select an approved administrator account matching this company email.',
-      );
-    }
-    const employee = await t.Employee.where({ userId: id }).first();
-    if (!employee || !employee.active) {
-      throw new InputError(
-        'Target administrator must have an active employee profile.',
-      );
-    }
-    if (
-      !(await t.UserRole.where({ userId: id, roleKey: 'administrator' }).first())
-    ) {
-      throw new AccessError('Target account is not an administrator.');
-    }
-    const current = await t.ExternalIdentity.where({ userId: id }).first();
-    if (!current || current.issuer !== issuer) {
-      throw new InputError(
-        'No managed Google identity is linked to this administrator.',
-      );
-    }
-    if (current.subject === subject) {
-      throw new InputError(
-        'This Google subject is already linked to the administrator.',
-      );
-    }
-    if (await t.ExternalIdentity.where({ issuer, subject }).first()) {
-      throw new InputError(
-        'This Google subject is already linked to another account.',
-      );
-    }
+    if (!user || user.email.toLowerCase() !== email)
+      throw new InputError('Select the existing user ID matching the verified address.');
+    const isAdmin = await t.UserRole.where({ userId: id, roleKey: 'administrator' }).first();
+    if (Boolean(isAdmin) !== (target === 'administrator'))
+      throw new AccessError('The target does not match the selected recovery operation.');
 
-    await t.ExternalIdentity.where({ id: current.id }).update({ subject });
+    const employee = await t.Employee.where({ userId: id }).first();
+    const current = await t.ExternalIdentity.where({ userId: id }).first();
+    const unlinkedLegacy = target === 'employee' && !user.approved && !employee && !current;
+    if (!unlinkedLegacy && (!employee?.active || !user.approved || current?.issuer !== issuer))
+      throw new InputError('Recovery requires an active linked employee or an unlinked legacy record.');
+    if (await t.ExternalIdentity.where({ issuer, subject }).first())
+      throw new InputError('This Google subject is already linked.');
+
+    if (current) {
+      await t.ExternalIdentity.where({ id: current.id }).update({ subject });
+    } else {
+      // Binding a legacy identity and authorizing its local access are separate decisions.
+      await t.Employee.create({ userId: id, active: false });
+      await t.ExternalIdentity.create({ userId: id, issuer, subject });
+    }
     await t.Session.where({ userId: id })
       .where((s) => s.revokedAt.isNull())
       .updateAndCount({ revokedAt: new Date() });
     await audit(
       tx,
       null,
-      'administrator.identity.repaired',
+      target + '.identity.repaired',
       String(id),
       `Operator: ${actor}; ${reason}`,
     );
@@ -183,13 +172,11 @@ export function repairAdministratorSubject(
 }
 
 type Command =
-  | { kind: 'approve'; input: Enrollment }
   | { kind: 'status'; id: number; state: 'active' | 'suspended' | 'inactive' }
   | { kind: 'membership'; id: number; role: string; grant: boolean }
   | { kind: 'role'; role: string; name: string }
   | { kind: 'permission'; role: string; permission: string; grant: boolean };
 const required: Record<Command['kind'], Permission> = {
-  approve: 'users.approve',
   status: 'users.suspend',
   membership: 'roles.assign',
   role: 'roles.manage',
@@ -208,12 +195,10 @@ export function administer(
     const admin = actor.roles.includes('administrator');
     let target: string;
     let action: string = command.kind;
-    if (command.kind === 'approve') {
-      target = String(await enroll(tx, command.input));
-    } else if (command.kind === 'status' || command.kind === 'membership') {
+    if (command.kind === 'status' || command.kind === 'membership') {
       const id = userId(command.id);
       const employee = await t.Employee.where({ userId: id }).first();
-      if (!employee) throw new InputError('Approve the employee first.');
+      if (!employee) throw new InputError('Employee profile unavailable.');
       // Self changes are prohibited. With serialized writes, the last administrator
       // cannot suspend themself or remove their own protected role.
       if (id === actor.id)
@@ -343,6 +328,7 @@ export interface DirectoryUserRecord {
   approved: boolean;
   status: 'pending' | 'suspended' | 'inactive' | 'active';
   department: string | null;
+  departmentId: number | null;
   roles: string[];
   activeSessions: number;
 }
@@ -357,7 +343,7 @@ export interface UsersWorkspaceView {
     departmentsCount: number;
   };
   roleOptions: { key: string; name: string }[];
-  departmentNames: string[];
+  departments: { id: number; label: string }[];
 }
 
 export function usersWorkspaceView(
@@ -375,7 +361,7 @@ export function usersWorkspaceView(
       'approved',
     )
       .include('employee', (e) =>
-        e.select('active').include('department', (d) => d.select('name')),
+        e.select('active', 'departmentId').include('department', (d) => d.select('name')),
       )
       .include('roles', (r) => r.select('roleKey'))
       .orderBy((u) => u.id.asc())
@@ -430,13 +416,8 @@ export function usersWorkspaceView(
             .toArray()
         : [];
 
-    const departmentNames = actor.permissions.includes('users.approve')
-      ? (
-          await tx.orm.public.Department.select('name')
-            .orderBy((d) => d.name.asc())
-            .all()
-            .toArray()
-        ).map((d) => d.name)
+    const departments = actor.permissions.includes('people.manage')
+      ? await departmentOptionsList(tx)
       : [];
 
     const users: DirectoryUserRecord[] = pageRows.map((u) => {
@@ -453,6 +434,7 @@ export function usersWorkspaceView(
         email: u.email,
         approved: u.approved,
         status,
+        departmentId: u.employee?.departmentId ?? null,
         department: u.employee?.department?.name ?? null,
         roles: u.roles.map((r) => r.roleKey),
         activeSessions: sessionCounts.get(u.id) ?? 0,
@@ -469,7 +451,7 @@ export function usersWorkspaceView(
         departmentsCount: 0,
       },
       roleOptions,
-      departmentNames,
+      departments,
     };
   });
 }

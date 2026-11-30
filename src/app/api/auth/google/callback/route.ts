@@ -1,6 +1,6 @@
 import { connection, NextRequest, NextResponse } from 'next/server';
 import {
-  callbackSubject,
+  callbackIdentity,
   consumeAttempt,
   cookieName,
   cookieOptions,
@@ -33,8 +33,8 @@ export async function GET(request: NextRequest) {
     );
     if (attempt) {
       knownAttempt = true;
-      const subject = await callbackSubject(request.nextUrl, attempt);
-      token = await signIn(subject);
+      const identity = await callbackIdentity(request.nextUrl, attempt);
+      token = await signIn(identity);
     }
   } catch (error) {
     const errorCode =

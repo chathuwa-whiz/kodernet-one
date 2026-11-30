@@ -115,11 +115,9 @@ test('statement entry validation rejects ambiguous or unsafe entries', () => {
 });
 
 test('finance statement form entry, duplicates, review workflow and RBAC on PostgreSQL', async (t) => {
-  await bootstrap(
-    { name: 'Finance Admin', email: 'fin-admin@kodernet.com', subject: 'sub-fin-admin', department: 'Management' },
-    'finance-fixture',
-  );
-  const adminToken = await signIn('sub-fin-admin');
+  const adminProfile = { name: 'Finance Admin', email: 'fin-admin@kodernet.com', subject: 'sub-fin-admin', department: 'Management' };
+  await bootstrap(adminProfile, 'finance-fixture');
+  const adminToken = await signIn(adminProfile);
   assert.ok(adminToken);
 
   async function staff(subject: string, email: string, roles: { key: string; grants: string[] }[]) {
@@ -131,17 +129,14 @@ test('finance statement form entry, duplicates, review workflow and RBAC on Post
         await administer(adminToken!, { kind: 'permission', role: role.key, permission, grant: true }, 'Fixture grant');
       }
     }
-    await administer(
-      adminToken!,
-      { kind: 'approve', input: { name: subject, email, subject, department: 'Finance' } },
-      'Fixture employee',
-    );
+    const profile = { name: subject, email, subject };
+    assert.ok(await signIn(profile));
     const user = await db.orm.public.User.where({ email }).first();
     assert.ok(user);
     for (const role of roles) {
       await administer(adminToken!, { kind: 'membership', id: user.id, role: role.key, grant: true }, 'Fixture membership');
     }
-    const token = await signIn(subject);
+    const token = await signIn(profile);
     assert.ok(token);
     return token;
   }

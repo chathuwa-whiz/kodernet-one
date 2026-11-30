@@ -35,11 +35,9 @@ const rejects = (promise: Promise<unknown>, pattern: RegExp) =>
   assert.rejects(promise, (e: unknown) => e instanceof Error && pattern.test(e.message), String(pattern));
 
 test('product catalogue: SKUs, price history, bundles and catalogue-linked quotations on PostgreSQL', async (t) => {
-  await bootstrap(
-    { name: 'Catalogue Admin', email: 'cat-admin@kodernet.com', subject: 'sub-cat-admin', department: 'Management' },
-    'catalogue-fixture',
-  );
-  const admin = (await signIn('sub-cat-admin'))!;
+  const adminProfile = { name: 'Catalogue Admin', email: 'cat-admin@kodernet.com', subject: 'sub-cat-admin', department: 'Management' };
+  await bootstrap(adminProfile, 'catalogue-fixture');
+  const admin = (await signIn(adminProfile))!;
   assert.ok(admin);
 
   async function staff(subject: string, email: string, key: string, grants: string[]) {
@@ -47,11 +45,12 @@ test('product catalogue: SKUs, price history, bundles and catalogue-linked quota
     for (const permission of grants) {
       await administer(admin, { kind: 'permission', role: key, permission, grant: true }, 'Fixture grant');
     }
-    await administer(admin, { kind: 'approve', input: { name: subject, email, subject, department: 'Product' } }, 'Fixture employee');
+    const profile = { name: subject, email, subject };
+    assert.ok(await signIn(profile));
     const user = await db.orm.public.User.where({ email }).first();
     assert.ok(user);
     await administer(admin, { kind: 'membership', id: user.id, role: key, grant: true }, 'Fixture membership');
-    const token = await signIn(subject);
+    const token = await signIn(profile);
     assert.ok(token);
     return { token, id: user.id };
   }

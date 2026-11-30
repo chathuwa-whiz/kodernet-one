@@ -1,6 +1,6 @@
 # Kodernet One
 
-Kodernet One is the internal employee workspace for Kodernet. Phase 1 provides managed Google sign-in, a protected dashboard, multi-role access, user and role administration, and an audit trail. The business modules shown under **Planned modules** have no operational routes.
+Kodernet One is the internal employee workspace for Kodernet. Google Cloud Identity authenticates the workforce. Kodernet One manages employee records, sessions, business roles, permissions and access audits.
 
 ## Run locally
 
@@ -9,8 +9,8 @@ Use npm with the committed lockfile. The verified development runtime is Node 22
 1. Run `npm ci`. For a new checkout copy `.env.example` to `.env` and supply the local values below. Preserve an existing `.env`.
 2. Run `docker compose up -d postgres` and `docker compose ps`. The Compose service binds to loopback on port 5432.
 3. Check the target and the path using `npx prisma migration status` and `npx prisma db migrate --show`. On an authorized local development database, run `npm run db:migrate`, then `npx prisma db verify`. Both a fresh database and an upgrade from the existing phone migration are supported. Existing users keep their IDs, contact data and pending access.
-4. Configure the Google web client, then run `npm run identity:bootstrap` once. Run `npm run dev -- --hostname localhost` and open [the local workspace](http://localhost:3000). The health endpoint is `GET /api/health/db`.
-5. Sign in with the approved managed account. Use **Administration → Users** for staff, and **Administration → Roles** for role definitions and grants. Both pages require explicit permissions.
+4. Configure the Google web client. Run `npm run dev -- --hostname localhost` and open [the local workspace](http://localhost:3000). The health endpoint is `GET /api/health/db`.
+5. Sign in with your managed Google account.
 
 | Server setting | Value |
 | --- | --- |
@@ -30,21 +30,29 @@ Use npm with the committed lockfile. The verified development runtime is Node 22
 
 [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) · [Internal audience settings](https://support.google.com/cloud/answer/15549945) · [OAuth client setup](https://developers.google.com/workspace/guides/create-credentials) · [Google two-step verification](https://support.google.com/a/answer/9176657)
 
-## First administrator and employee onboarding
+## Employee onboarding
 
-An operator with trusted database access runs `npm run identity:bootstrap` interactively. Check the database host and name printed by the command. Enter the owner-approved employee name, company email and independently verified Google subject. When approving a pre-existing local account also supply its numeric user ID. Leave the ID blank for a new account.
+1. An administrator creates the employee’s `@kodernet.com` account in Google Admin Console and provides their company email and initial password.
+2. The employee signs in to Google and completes the required account setup.
+3. The employee opens Kodernet One and selects **Continue with Google**. Their first successful sign-in creates their employee record and opens their dashboard.
 
-Obtain the stable account identifier through a trusted company directory administrator or an independently verified Google ID token for that employee. Confirm the identifier and managed address with that administrator. The verifier must check token signature, audience, issuer and expiry before using a token as evidence. Keep the token and credentials out of chat, tickets, shell arguments and logs. A display name, email address or user-submitted identifier by itself is insufficient evidence.
+## Managing employee access
 
-Bootstrap creates the initial roles, permission catalog, employee, identity binding and administrator assignment in one transaction. A persistent audit record prevents a second bootstrap. A failed transaction can be retried after correcting the input. Once signed in, an administrator uses **Approve employee** with the same identity verification procedure. Enter the explicit existing ID to link a legacy row. Each local account supports one managed Google identity. An email reassignment never transfers an existing binding. A replacement Google account needs independent operator review.
+New employees appear in **Users** with the role **Unassigned**. Select an employee to grant a role or assign a department. Configure departments in **People** and role permissions in **Roles**. Business modules require their respective permissions. Changing role membership revokes that employee’s sessions so the next sign-in reflects the change.
 
-An active, approved employee can see their own dashboard. Management, sales, marketing, finance, product, inventory, HR and support start without administration grants. Employees can hold several roles. Administrators can create roles and grant or remove the operation keys in the role directory. The built-in administrator role is protected. Administrators can manage other administrators. Self-modification is prohibited. Granting administrative capabilities through role definitions is reserved to administrators. Local status changes, role assignment changes and permission edits revoke sessions for affected employees. For a delegated admin UI grant, include the corresponding directory read permission.
+For offboarding, disable the managed Google account to prevent future Google authentication. An existing Kodernet One session can remain valid until its eight-hour expiry. To end local access immediately, select the employee in **Users**, choose **Suspend account** and save the access change. Suspension revokes all of the employee’s local sessions.
+
+## Exceptional identity operations
+
+The existing installation already has an administrator. On a fresh installation, a trusted database operator can initialize the first administrator and seed roles once with `npm run identity:bootstrap`, before that administrator’s first sign-in. The command requires an independently verified Google subject and records the operator. For a confirmed identity correction on an existing active administrator, `npm run identity:repair` preserves the user ID and roles, revokes sessions and records the reason.
+
+If an unfamiliar Google subject presents an email already present locally, sign-in is denied. An authorized operator must check the original employee record and the immutable Google identifiers with the company directory administrator. For a different person with a reassigned address, give the new employee a distinct managed address and preserve the previous employee’s account and history. For an independently verified same-person correction, the operator can run `npm run identity:repair -- --employee` with the existing employee ID, verified address, verified subject and reason. This operation can also bind a previously unlinked legacy record. That record stays restricted until an authorized administrator activates it in **Users**. The default repair mode is reserved for administrators. Keep identity evidence and tokens out of support tickets and logs.
 
 ## Session and authorization design
 
-Google verification runs in Node Route Handlers using `openid-client`. Sign-in binds a short-lived database attempt to an HttpOnly browser cookie, state, nonce and PKCE S256. The callback atomically consumes that attempt, verifies the signed ID token against Google keys, checks the issuer, audience, expiry, nonce, verified company email and hosted domain, then resolves the exact issuer and subject. No employee password, Google access token or refresh token is retained.
+Google verification runs in Node Route Handlers using `openid-client`. Sign-in binds a short-lived database attempt to an HttpOnly browser cookie, state, nonce and PKCE S256. The callback atomically consumes that attempt, verifies the signed ID token against Google keys, checks the issuer, audience, expiry, nonce, verified company email and hosted domain, then resolves the exact issuer and subject. A new binding is created only after a case-insensitive check for an existing email. User, employee, binding, provisioning audit and session writes commit together under the identity lock. Returning employees retain their local ID, roles and access status. No employee password, Google access token or refresh token is retained.
 
-The browser receives an opaque random session token. PostgreSQL holds its SHA-256 digest, issue time, absolute eight-hour expiration and revocation state. Cookies use SameSite=Lax, an explicit path and, on HTTPS, Secure and the host-only `__Host-` prefix. The loopback development origin supports HTTP. Logout requires a same-origin POST and revokes the database session. Offboarding requires an administrator to mark the local employee inactive or suspend the local account as well as suspending the managed Google account. Google-only suspension does not notify an existing Kodernet session in Phase 1.
+The browser receives an opaque random session token. PostgreSQL holds its SHA-256 digest, issue time, absolute eight-hour expiration and revocation state. Cookies use SameSite=Lax, an explicit path and, on HTTPS, Secure and the host-only `__Host-` prefix. The loopback development origin supports HTTP. Logout requires a same-origin POST and revokes the database session.
 
 The request-time identity lookup verifies session validity, approval, active employment and current grants in one query. The shell renders a permission-specific navigation, and each protected directory read and mutation enforces its own server-side permission. Privileged writes serialize using a PostgreSQL transaction-scoped advisory lock shared with sign-in and revocation. This makes concurrent role edits, last-administrator preservation and session issuance deterministic at startup scale. Audit records commit alongside sensitive changes. The application offers no audit edit or deletion operation. Operators should restrict database and audit access in each environment.
 
@@ -66,4 +74,4 @@ The database test scripts create a randomly named `kodernet_test_*` database on 
 
 Browser tests start the production build at `http://127.0.0.1:3187` with isolated credentials, a test-only signed Google response and synthetic employees. They exercise the actual initiation route, callback, cookies, protected pages, administration forms and logout. To use an installed Chrome on Windows, set `$env:PLAYWRIGHT_CHANNEL = 'chrome'` before running `npm run test:e2e`.
 
-For live acceptance, bootstrap the designated employee, sign in through Google in a browser, verify the dashboard and Administration links, then sign out and revisit a protected URL. Confirm the resulting sign-in/logout audit events with an authorized operator. Live acceptance needs the organization's web client, approved staff identity and MFA. Automated suites work without those credentials.
+For live acceptance, use a new managed test employee with the organization’s web client and MFA policy. Verify first sign-in, role assignment, sign-in after assignment and local suspension. Automated suites exercise the same callback using signed synthetic identities.

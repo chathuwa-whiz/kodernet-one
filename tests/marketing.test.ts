@@ -83,11 +83,9 @@ test('Marketing pure helpers: codes, references and measured-vs-estimated ROI ma
 });
 
 test('Marketing workflow, RBAC boundaries, append-only spend reversals, measured vs estimated ROI and PII-free audits', async () => {
-  await bootstrap(
-    { name: 'Admin Mkt', email: 'admin.mkt@kodernet.com', subject: 'sub-admin-mkt', department: 'Management' },
-    'test',
-  );
-  const adminToken = (await signIn('sub-admin-mkt'))!;
+  const adminProfile = { name: 'Admin Mkt', email: 'admin.mkt@kodernet.com', subject: 'sub-admin-mkt', department: 'Management' };
+  await bootstrap(adminProfile, 'test');
+  const adminToken = (await signIn(adminProfile))!;
   assert.ok(adminToken);
 
   async function staff(
@@ -109,11 +107,8 @@ test('Marketing workflow, RBAC boundaries, append-only spend reversals, measured
         );
       }
     }
-    await administer(
-      adminToken,
-      { kind: 'approve', input: { name: displayName, email, subject, department: 'Marketing' } },
-      'Fixture employee',
-    );
+    const profile = { name: displayName, email, subject };
+    assert.ok(await signIn(profile));
     const user = await db.orm.public.User.where({ email }).first();
     assert.ok(user);
     if (roleKey) {
@@ -123,7 +118,7 @@ test('Marketing workflow, RBAC boundaries, append-only spend reversals, measured
         'Fixture membership',
       );
     }
-    const token = await signIn(subject);
+    const token = await signIn(profile);
     assert.ok(token);
     return { token, id: user.id };
   }

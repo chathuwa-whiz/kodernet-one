@@ -88,11 +88,9 @@ test('Support pure helpers: reference formatting, warranty calendar end-dates an
 });
 
 test('Support & Field Ops: tickets, installations linked to PosInstallation, warranties, RBAC and constraints on PostgreSQL', async (t) => {
-  await bootstrap(
-    { name: 'Support Admin', email: 'sup-admin@kodernet.com', subject: 'sub-sup-admin', department: 'Management' },
-    'sup-fixture',
-  );
-  const admin = (await signIn('sub-sup-admin'))!;
+  const adminProfile = { name: 'Support Admin', email: 'sup-admin@kodernet.com', subject: 'sub-sup-admin', department: 'Management' };
+  await bootstrap(adminProfile, 'sup-fixture');
+  const admin = (await signIn(adminProfile))!;
   assert.ok(admin);
 
   async function staff(subject: string, email: string, roles: { key: string; grants: string[] }[]) {
@@ -104,17 +102,14 @@ test('Support & Field Ops: tickets, installations linked to PosInstallation, war
         await administer(admin, { kind: 'permission', role: role.key, permission, grant: true }, 'Fixture grant');
       }
     }
-    await administer(
-      admin,
-      { kind: 'approve', input: { name: subject, email, subject, department: 'Support' } },
-      'Fixture employee',
-    );
+    const profile = { name: subject, email, subject };
+    assert.ok(await signIn(profile));
     const user = await db.orm.public.User.where({ email }).first();
     assert.ok(user);
     for (const role of roles) {
       await administer(admin, { kind: 'membership', id: user.id, role: role.key, grant: true }, 'Fixture membership');
     }
-    const token = await signIn(subject);
+    const token = await signIn(profile);
     assert.ok(token);
     return { token, id: user.id };
   }

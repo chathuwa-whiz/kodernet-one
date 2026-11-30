@@ -98,11 +98,9 @@ test('calendar helpers work on dates, not instants', () => {
 });
 
 test('sales pipeline: leads, discount approval, orders and RBAC on PostgreSQL', async (t) => {
-  await bootstrap(
-    { name: 'Sales Admin', email: 'sales-admin@kodernet.com', subject: 'sub-sales-admin', department: 'Management' },
-    'sales-fixture',
-  );
-  const adminToken = await signIn('sub-sales-admin');
+  const adminProfile = { name: 'Sales Admin', email: 'sales-admin@kodernet.com', subject: 'sub-sales-admin', department: 'Management' };
+  await bootstrap(adminProfile, 'sales-fixture');
+  const adminToken = await signIn(adminProfile);
   assert.ok(adminToken);
 
   async function staff(subject: string, email: string, roles: { key: string; grants: string[] }[]) {
@@ -114,17 +112,14 @@ test('sales pipeline: leads, discount approval, orders and RBAC on PostgreSQL', 
         await administer(adminToken!, { kind: 'permission', role: role.key, permission, grant: true }, 'Fixture grant');
       }
     }
-    await administer(
-      adminToken!,
-      { kind: 'approve', input: { name: subject, email, subject, department: 'Sales' } },
-      'Fixture employee',
-    );
+    const profile = { name: subject, email, subject };
+    assert.ok(await signIn(profile));
     const user = await db.orm.public.User.where({ email }).first();
     assert.ok(user);
     for (const role of roles) {
       await administer(adminToken!, { kind: 'membership', id: user.id, role: role.key, grant: true }, 'Fixture membership');
     }
-    const token = await signIn(subject);
+    const token = await signIn(profile);
     assert.ok(token);
     return { token, id: user.id };
   }

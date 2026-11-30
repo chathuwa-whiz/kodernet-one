@@ -53,6 +53,7 @@ globalThis.fetch = async (input, init) => {
       hd: 'kodernet.com',
       email_verified: true,
       email: grant.email,
+      name: grant.name,
     };
     const part = (v) => Buffer.from(JSON.stringify(v)).toString('base64url');
     const jwt = part({ alg: 'RS256', kid: key.kid }) + '.' + part(claims);

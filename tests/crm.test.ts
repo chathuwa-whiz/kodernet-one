@@ -48,11 +48,9 @@ test('customer number formatting works', () => {
 });
 
 test('CRM Customer 360: contacts, lead conversion, licenses, RBAC and invariants on PostgreSQL', async (t) => {
-  await bootstrap(
-    { name: 'CRM Admin', email: 'crm-admin@kodernet.com', subject: 'sub-crm-admin', department: 'Management' },
-    'crm-fixture',
-  );
-  const admin = (await signIn('sub-crm-admin'))!;
+  const adminProfile = { name: 'CRM Admin', email: 'crm-admin@kodernet.com', subject: 'sub-crm-admin', department: 'Management' };
+  await bootstrap(adminProfile, 'crm-fixture');
+  const admin = (await signIn(adminProfile))!;
   assert.ok(admin);
 
   async function staff(subject: string, email: string, roles: { key: string; grants: string[] }[]) {
@@ -64,17 +62,14 @@ test('CRM Customer 360: contacts, lead conversion, licenses, RBAC and invariants
         await administer(admin, { kind: 'permission', role: role.key, permission, grant: true }, 'Fixture grant');
       }
     }
-    await administer(
-      admin,
-      { kind: 'approve', input: { name: subject, email, subject, department: 'Operations' } },
-      'Fixture employee',
-    );
+    const profile = { name: subject, email, subject };
+    assert.ok(await signIn(profile));
     const user = await db.orm.public.User.where({ email }).first();
     assert.ok(user);
     for (const role of roles) {
       await administer(admin, { kind: 'membership', id: user.id, role: role.key, grant: true }, 'Fixture membership');
     }
-    const token = await signIn(subject);
+    const token = await signIn(profile);
     assert.ok(token);
     return { token, id: user.id };
   }

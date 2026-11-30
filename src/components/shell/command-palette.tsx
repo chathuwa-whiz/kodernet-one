@@ -116,7 +116,7 @@ export function CommandPalette({ roles, permissions }: CommandPaletteProps) {
             {
               id: 'nav-users',
               label: 'Users directory',
-              description: 'Approve accounts, update status and assign roles',
+              description: 'Review employees, update status and assign roles',
               group: 'Workspace',
               badge: 'Live',
               icon: Users,

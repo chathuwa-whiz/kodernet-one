@@ -8,6 +8,7 @@ async function seed() {
   await bootstrap(
     {
       name: 'Browser Admin',
+      department: 'Operations',
       email: 'admin@kodernet.com',
       subject: 'browser-admin',
     },

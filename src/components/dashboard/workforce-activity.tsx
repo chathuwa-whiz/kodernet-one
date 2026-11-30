@@ -54,6 +54,8 @@ function formatActionLabel(action: string) {
       return 'Admin bootstrapped';
     case 'administrator.identity.repaired':
       return 'Admin identity repaired';
+    case 'employee.provisioned':
+      return 'Employee joined';
     case 'approve':
       return 'Employee approved';
     case 'role.created':
@@ -144,7 +146,7 @@ export function WorkforceActivity({
               <dd className="mt-0.5 font-medium text-foreground">
                 {employee.roles.length > 0
                   ? employee.roles.join(', ')
-                  : 'Standard employee'}
+                  : 'Unassigned'}
               </dd>
             </div>
             <div>

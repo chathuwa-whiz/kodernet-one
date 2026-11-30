@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 
-async function googleSignIn(page: Page, sub: string, email: string) {
+async function googleSignIn(page: Page, sub: string, email: string, name?: string) {
   await page.route('**/api/auth/google/start', async (route) => {
     const initiation = await route.fetch({ maxRedirects: 0 });
     expect(initiation.status()).toBe(303);
@@ -14,6 +14,7 @@ async function googleSignIn(page: Page, sub: string, email: string) {
     const grant = {
       sub,
       email,
+      name,
       nonce: query.get('nonce'),
       challenge: query.get('code_challenge'),
     };
@@ -32,13 +33,26 @@ async function googleSignIn(page: Page, sub: string, email: string) {
   await page.getByRole('button', { name: 'Continue with Google' }).click();
 }
 
-test('unknown managed employee is denied and anonymous requests are protected', async ({
+async function firstEmployeeSignIn(browser: Browser, sub: string, email: string, name: string) {
+  const employee = await browser.newPage({ baseURL: 'http://127.0.0.1:3187' });
+  try {
+    await googleSignIn(employee, sub, email, name);
+    await expect(employee).toHaveURL(/\/dashboard$/);
+    await expect(employee.getByText('Your employee account is ready')).toBeVisible();
+    await employee.goto('/sales');
+    await expect(employee).toHaveURL(/access-denied$/);
+  } finally {
+    await employee.close();
+  }
+}
+
+test('conflicting Google subject is denied and anonymous requests are protected', async ({
   page,
   request,
 }) => {
   await page.goto('/users');
   await expect(page).toHaveURL(/\/sign-in$/);
-  await googleSignIn(page, 'unlinked', 'unlinked@kodernet.com');
+  await googleSignIn(page, 'unlinked', 'admin@kodernet.com');
   await expect(
     page.getByRole('heading', { name: 'Access denied' }),
   ).toBeVisible();
@@ -51,7 +65,7 @@ test('unknown managed employee is denied and anonymous requests are protected', 
   ).toBe(403);
 });
 
-test('administrator onboards an employee, grants a role and signs out on mobile', async ({
+test('administrator assigns access after first Google sign-in and signs out on mobile', async ({
   page,
   browser,
 }) => {
@@ -74,31 +88,17 @@ test('administrator onboards an employee, grants a role and signs out on mobile'
   await createRole.getByRole('button', { name: 'Create role' }).click();
   await expect(createRole.getByText('Change saved.')).toBeVisible();
   await page.getByRole('link', { name: 'Users', exact: true }).click();
-  const form = page
-    .locator('details')
-    .filter({ has: page.locator('summary', { hasText: 'Approve employee' }) });
-  await form.locator('summary').click();
-  await form.getByLabel('Employee name').fill('Staff Member');
-  await form.getByLabel('Company email').fill('staff@kodernet.com');
-  await form.getByLabel('Verified Google subject').fill('browser-staff');
-  await form.getByLabel('Reason').fill('Approved employee');
-  await form.getByRole('button', { name: 'Approve employee' }).click();
-  await expect(form.getByText('Change saved.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open Google Admin Console' })).toHaveAttribute('href', 'https://admin.google.com/');
+  await firstEmployeeSignIn(browser, 'browser-staff', 'staff@kodernet.com', 'Staff Member');
+  await page.reload();
   const row = page.getByRole('row').filter({ hasText: 'staff@kodernet.com' });
-  const id = await row.getByRole('cell').first().innerText();
-  const membership = page
-    .locator('details')
-    .filter({
-      has: page.locator('summary', { hasText: 'Change role assignment' }),
-    });
-  await membership.locator('summary').click();
-  await membership.getByLabel('User ID').fill(id);
-  await membership.getByLabel('Role key').fill('installer');
-  await membership.getByLabel('Reason').fill('Installation work');
+  await expect(row).toContainText('Unassigned');
+  await row.click();
+  const inspector = page.getByLabel('Selected employee controls');
+  await inspector.getByLabel('Role', { exact: true }).selectOption('installer');
+  await inspector.getByRole('button', { name: 'Role onboarding' }).click();
   page.once('dialog', (d) => d.accept());
-  await membership
-    .getByRole('button', { name: 'Change role assignment' })
-    .click();
+  await inspector.getByRole('button', { name: 'Apply role change' }).click();
   await expect(row).toContainText('installer');
   const staff = await browser.newPage({ baseURL: 'http://127.0.0.1:3187' });
   await googleSignIn(staff, 'browser-staff', 'staff@kodernet.com');
@@ -115,6 +115,15 @@ test('administrator onboards an employee, grants a role and signs out on mobile'
   await staff.goto('/roles');
   await expect(staff).toHaveURL(/access-denied$/);
   await staff.goto('/licensing');
+  await expect(staff).toHaveURL(/access-denied$/);
+  await inspector.getByLabel('State', { exact: true }).selectOption('suspended');
+  await inspector.getByRole('button', { name: 'Offboarding' }).click();
+  page.once('dialog', (d) => d.accept());
+  await inspector.getByRole('button', { name: 'Update access status' }).click();
+  await expect(row).toContainText('Suspended');
+  await staff.goto('/dashboard');
+  await expect(staff).toHaveURL(/sign-in$/);
+  await googleSignIn(staff, 'browser-staff', 'staff@kodernet.com');
   await expect(staff).toHaveURL(/access-denied$/);
   await staff.close();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -280,7 +289,7 @@ test('interactive control center switches systems, probes health and fits every 
 });
 
 test('interactive users directory inspects, assigns roles via inspector and fits every viewport', async ({
-  page,
+  page, browser,
 }) => {
   const shotDir = process.env.SCREENSHOT_DIR;
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -289,19 +298,8 @@ test('interactive users directory inspects, assigns roles via inspector and fits
   await expect(page).toHaveURL(/\/users$/);
   await expect(page.getByRole('heading', { name: 'Users' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Onboard employee' }).click();
-  const onboard = page
-    .locator('details')
-    .filter({ has: page.locator('summary', { hasText: 'Approve employee' }) });
-  await expect(onboard).toHaveAttribute('open', '');
-  await onboard.getByLabel('Employee name').fill('Kasun Perera');
-  await onboard.getByLabel('Company email').fill('kasun@kodernet.com');
-  await onboard.getByLabel('Verified Google subject').fill('browser-kasun');
-  await onboard.getByLabel('Department (optional)').fill('Support');
-  await onboard.getByLabel('Reason').fill('New support hire');
-  await onboard.getByRole('button', { name: 'Approve employee' }).click();
-  await expect(onboard.getByText('Change saved.')).toBeVisible();
-
+  await firstEmployeeSignIn(browser, 'browser-kasun', 'kasun@kodernet.com', 'Kasun Perera');
+  await page.reload();
   const kasunRow = page.getByRole('row').filter({ hasText: 'kasun@kodernet.com' });
   await kasunRow.click();
 
@@ -315,6 +313,11 @@ test('interactive users directory inspects, assigns roles via inspector and fits
   await inspector.getByRole('button', { name: 'Apply role change' }).click();
   await expect(inspector.getByText('Change saved.')).toBeVisible();
   await expect(kasunRow).toContainText('sales');
+  await inspector.getByRole('button', { name: 'Department', exact: true }).click();
+  const department = page.getByRole('dialog', { name: 'Assign department' });
+  await department.getByRole('combobox', { name: 'Department', exact: true }).selectOption({ label: 'Operations' });
+  await department.getByRole('button', { name: 'Save department' }).click();
+  await expect(kasunRow).toContainText('Operations');
 
   if (shotDir) {
     await page.evaluate(() => {
@@ -1065,18 +1068,8 @@ test('Finance Expenses enforces independent approval, matches recorded debits an
   await expect(page.getByRole('row').filter({ hasText: /\bfinance\b/ })).toContainText('finance.review');
 
   await page.goto('/users');
-  await page.getByRole('button', { name: 'Onboard employee' }).click();
-  const onboard = page
-    .locator('details')
-    .filter({ has: page.locator('summary', { hasText: 'Approve employee' }) });
-  await onboard.getByLabel('Employee name').fill('Nimali Costa');
-  await onboard.getByLabel('Company email').fill('nimali@kodernet.com');
-  await onboard.getByLabel('Verified Google subject').fill('browser-nimali');
-  await onboard.getByLabel('Department (optional)').fill('Finance');
-  await onboard.getByLabel('Reason').fill('E2E expense reviewer');
-  await onboard.getByRole('button', { name: 'Approve employee' }).click();
-  await expect(onboard.getByText('Change saved.')).toBeVisible();
-
+  await firstEmployeeSignIn(browser, 'browser-nimali', 'nimali@kodernet.com', 'Nimali Costa');
+  await page.reload();
   const nimaliRow = page.getByRole('row').filter({ hasText: 'nimali@kodernet.com' });
   await expect(nimaliRow).toBeVisible();
   await nimaliRow.click();
@@ -1641,25 +1634,13 @@ test('People & HR: strict isolation, profile, leave, goals, review/appeal and fo
   }
 
   await page.goto('/users');
-  const approveBox = page
-    .locator('details')
-    .filter({ has: page.locator('summary', { hasText: 'Approve employee' }) });
-  await approveBox.locator('summary').click();
-
-  await approveBox.getByLabel('Employee name').fill('HR Restricted Staff');
-  await approveBox.getByLabel('Company email').fill('restricted.hr@kodernet.com');
-  await approveBox.getByLabel('Verified Google subject').fill('sub-e2e-restricted-hr');
-  await approveBox.getByLabel('Reason').fill('Restricted field staff');
-  await approveBox.getByRole('button', { name: 'Approve employee' }).click();
+  await firstEmployeeSignIn(browser, 'sub-e2e-restricted-hr', 'restricted.hr@kodernet.com', 'HR Restricted Staff');
+  await firstEmployeeSignIn(browser, 'sub-e2e-hr-dir', 'hr.dir.two@kodernet.com', 'HR Director Two');
+  await page.reload();
   const staffRow = page.getByRole('row').filter({ hasText: 'restricted.hr@kodernet.com' });
   await expect(staffRow).toBeVisible();
   const staffId = (await staffRow.getByRole('cell').first().innerText()).trim();
 
-  await approveBox.getByLabel('Employee name').fill('HR Director Two');
-  await approveBox.getByLabel('Company email').fill('hr.dir.two@kodernet.com');
-  await approveBox.getByLabel('Verified Google subject').fill('sub-e2e-hr-dir');
-  await approveBox.getByLabel('Reason').fill('Independent HR director');
-  await approveBox.getByRole('button', { name: 'Approve employee' }).click();
   const dirRow = page.getByRole('row').filter({ hasText: 'hr.dir.two@kodernet.com' });
   await expect(dirRow).toBeVisible();
 

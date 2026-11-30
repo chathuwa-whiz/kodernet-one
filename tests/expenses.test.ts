@@ -41,11 +41,9 @@ test('expenseState derives workflow and payment states accurately', () => {
 });
 
 test('Finance Expenses: submission, independent approval, bank debit matching and RBAC on PostgreSQL', async (t) => {
-  await bootstrap(
-    { name: 'Expenses Admin', email: 'exp-admin@kodernet.com', subject: 'sub-exp-admin', department: 'Management' },
-    'expenses-fixture',
-  );
-  const admin = (await signIn('sub-exp-admin'))!;
+  const adminProfile = { name: 'Expenses Admin', email: 'exp-admin@kodernet.com', subject: 'sub-exp-admin', department: 'Management' };
+  await bootstrap(adminProfile, 'expenses-fixture');
+  const admin = (await signIn(adminProfile))!;
   assert.ok(admin);
 
   async function staff(subject: string, email: string, roles: { key: string; grants: string[] }[]) {
@@ -57,17 +55,14 @@ test('Finance Expenses: submission, independent approval, bank debit matching an
         await administer(admin, { kind: 'permission', role: role.key, permission, grant: true }, 'Fixture grant');
       }
     }
-    await administer(
-      admin,
-      { kind: 'approve', input: { name: subject, email, subject, department: 'Finance' } },
-      'Fixture employee',
-    );
+    const profile = { name: subject, email, subject };
+    assert.ok(await signIn(profile));
     const user = await db.orm.public.User.where({ email }).first();
     assert.ok(user);
     for (const role of roles) {
       await administer(admin, { kind: 'membership', id: user.id, role: role.key, grant: true }, 'Fixture membership');
     }
-    const token = await signIn(subject);
+    const token = await signIn(profile);
     assert.ok(token);
     return { token, id: user.id };
   }

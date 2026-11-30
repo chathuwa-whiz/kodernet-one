@@ -20,22 +20,7 @@ export async function changeAccess(previous: string, form: FormData) {
     const token = await sessionToken();
     const reason = text('reason'),
       kind = text('kind');
-    if (kind === 'approve') {
-      await administer(
-        token,
-        {
-          kind,
-          input: {
-            name: text('name'),
-            email: text('email'),
-            subject: text('subject'),
-            department: text('department'),
-            legacyId: text('legacyId'),
-          },
-        },
-        reason,
-      );
-    } else if (kind === 'status') {
+    if (kind === 'status') {
       const state = text('state');
       if (state !== 'active' && state !== 'suspended' && state !== 'inactive')
         throw new InputError('Unknown access state.');

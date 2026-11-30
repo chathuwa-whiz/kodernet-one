@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { generateKeyPairSync, sign as rsaSign } from 'node:crypto';
+import { Client } from 'pg';
 import * as oidc from 'openid-client';
 import { consumeAttempt, exchange, origin } from '../src/modules/identity/google';
 import { db, normalizeCaPem, stripSslQueryParams } from '../src/prisma/db';
@@ -8,14 +9,14 @@ import {
   administer,
   bootstrap,
   directory,
-  repairAdministratorSubject,
+  repairIdentity,
   roleDirectory,
 } from '../src/modules/identity/admin';
 import {
   AccessError,
   InputError,
   issuer,
-  verifiedSubject,
+  verifiedGoogleIdentity,
 } from '../src/modules/identity/policy';
 import {
   digest,
@@ -44,31 +45,39 @@ test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) =
     bootstrap(first, 'fixture'),
   ]);
   assert.equal(result.filter((r) => r.status === 'fulfilled').length, 1);
-  const firstToken = await signIn(first.subject);
+  const firstToken = await signIn(first);
   assert.ok(firstToken);
   const firstActor = await principal(db, firstToken);
   assert.ok(firstActor);
-  assert.ok(firstActor.permissions.includes('users.approve'));
+  assert.ok(firstActor.permissions.includes('roles.assign'));
   const staff = {
     name: 'Sales Employee',
     email: 'sales@kodernet.com',
     subject: 'fixture-sales',
   };
-  await administer(
-    firstToken,
-    { kind: 'approve', input: staff },
-    'Approved synthetic employee',
-  );
+  const tokens = await Promise.all([signIn(staff), signIn(staff)]);
+  assert.ok(tokens[0] && tokens[1]);
+  assert.notEqual(tokens[0], tokens[1]);
   const user = await db.orm.public.User.where({
     email: staff.email,
   }).firstOrThrow();
-  const employeeToken = await signIn(staff.subject);
+  const employeeToken = await signIn(staff);
   assert.ok(employeeToken);
+  assert.deepEqual(await principal(db, employeeToken), {
+    id: user.id, name: staff.name, email: staff.email, roles: [], permissions: [],
+  });
+  for (const token of tokens) assert.equal((await principal(db, token!))?.id, user.id);
+  const tbs = db.orm.public;
+  assert.equal((await tbs.Employee.where({ userId: user.id }).all()).length, 1);
+  assert.equal((await tbs.ExternalIdentity.where({ userId: user.id }).all()).length, 1);
+  assert.equal((await tbs.AuditLog.where({ action: 'employee.provisioned', target: String(user.id) }).all()).length, 1);
+  assert.equal(await tbs.AuditLog.where({ action: 'employee.provisioned', target: String(firstActor.id) }).first(), null);
+
 
   await t.test(
     'unknown subject using a reassigned company email cannot authenticate',
     async () => {
-      assert.equal(await signIn('different-person'), null);
+      assert.equal(await signIn({ ...staff, subject: 'different-person' }), null);
       assert.equal(await principal(db, secret()), null);
       await assert.rejects(directory(undefined, 1), AccessError);
       await assert.rejects(directory(employeeToken, 1), AccessError);
@@ -134,7 +143,7 @@ test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) =
         },
         'Directory access',
       );
-      const token = await signIn(staff.subject);
+      const token = await signIn(staff);
       assert.ok(token);
       assert.deepEqual((await principal(db, token))?.roles.sort(), [
         'sales',
@@ -164,18 +173,18 @@ test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) =
           { kind: 'status', id: user.id, state },
           'Offboarding test',
         );
-        assert.equal(await signIn(staff.subject), null);
+        assert.equal(await signIn(staff), null);
         await administer(
           firstToken,
           { kind: 'status', id: user.id, state: 'active' },
           'Return to workforce',
         );
       }
-      const token = await signIn(staff.subject);
+      const token = await signIn(staff);
       assert.ok(token);
       await revoke(token);
       assert.equal(await principal(db, token), null);
-      const expired = await signIn(staff.subject);
+      const expired = await signIn(staff);
       assert.ok(expired);
       await db.orm.public.Session.where({ digest: digest(expired) }).update({
         expiresAt: new Date(0),
@@ -191,7 +200,7 @@ test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) =
         { kind: 'membership', id: user.id, role: 'administrator', grant: true },
         'Second administrator',
       );
-      const other = await signIn(staff.subject);
+      const other = await signIn(staff);
       assert.ok(other);
       const outcomes = await Promise.allSettled([
         administer(
@@ -228,20 +237,20 @@ test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) =
     async () => {
       const activeIsFirst = Boolean(await principal(db, firstToken));
       const activeAdmin = activeIsFirst
-        ? { id: firstActor.id, email: first.email, subject: first.subject }
-        : { id: user.id, email: staff.email, subject: staff.subject };
+        ? { id: firstActor.id, ...first }
+        : { id: user.id, ...staff };
       const suspendedAdmin = activeIsFirst
-        ? { id: user.id, email: staff.email, subject: staff.subject }
-        : { id: firstActor.id, email: first.email, subject: first.subject };
+        ? { id: user.id, ...staff }
+        : { id: firstActor.id, ...first };
 
-      const currentAdmin = await signIn(activeAdmin.subject);
+      const currentAdmin = await signIn(activeAdmin);
       assert.ok(currentAdmin);
       const actorBefore = await principal(db, currentAdmin);
       assert.ok(actorBefore);
       assert.equal(actorBefore.id, activeAdmin.id);
 
       await assert.rejects(
-        repairAdministratorSubject(
+        repairIdentity(
           {
             id: suspendedAdmin.id,
             email: suspendedAdmin.email,
@@ -253,7 +262,7 @@ test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) =
         InputError,
       );
       await assert.rejects(
-        repairAdministratorSubject(
+        repairIdentity(
           {
             id: activeAdmin.id,
             email: 'wrong@kodernet.com',
@@ -265,7 +274,7 @@ test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) =
         InputError,
       );
       await assert.rejects(
-        repairAdministratorSubject(
+        repairIdentity(
           {
             id: activeAdmin.id,
             email: activeAdmin.email,
@@ -277,7 +286,7 @@ test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) =
         InputError,
       );
       await assert.rejects(
-        repairAdministratorSubject(
+        repairIdentity(
           {
             id: activeAdmin.id,
             email: activeAdmin.email,
@@ -294,16 +303,12 @@ test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) =
         email: 'support@kodernet.com',
         subject: 'fixture-support',
       };
-      await administer(
-        currentAdmin,
-        { kind: 'approve', input: nonAdmin },
-        'Approve non-admin for repair guard test',
-      );
+      assert.ok(await signIn(nonAdmin));
       const nonAdminUser = await db.orm.public.User.where({
         email: nonAdmin.email,
       }).firstOrThrow();
       await assert.rejects(
-        repairAdministratorSubject(
+        repairIdentity(
           {
             id: nonAdminUser.id,
             email: nonAdmin.email,
@@ -315,7 +320,15 @@ test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) =
         AccessError,
       );
 
-      const repairedId = await repairAdministratorSubject(
+      await assert.rejects(
+        repairIdentity(
+          { id: activeAdmin.id, email: activeAdmin.email, subject: 'wrong-mode', reason: 'Mode check' },
+          'fixture-operator', 'employee',
+        ),
+        AccessError,
+      );
+
+      const repairedId = await repairIdentity(
         {
           id: activeAdmin.id,
           email: activeAdmin.email,
@@ -326,9 +339,9 @@ test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) =
       );
       assert.equal(repairedId, activeAdmin.id);
       assert.equal(await principal(db, currentAdmin), null);
-      assert.equal(await signIn(activeAdmin.subject), null);
+      assert.equal(await signIn(activeAdmin), null);
 
-      const repairedToken = await signIn('repaired-admin-subject');
+      const repairedToken = await signIn({ ...activeAdmin, subject: 'repaired-admin-subject' });
       assert.ok(repairedToken);
       const actorAfter = await principal(db, repairedToken);
       assert.ok(actorAfter);
@@ -349,6 +362,47 @@ test('workforce lifecycle and authorization on migrated PostgreSQL', async (t) =
       assert.ok(auditEntry.reason.includes('Correct wrong bootstrap Google subject'));
     },
   );
+});
+
+test('legacy emails and racing subjects cannot silently bind to an existing account', async () => {
+  const profile = { name: 'New hire', email: 'legacy@kodernet.com', subject: 'legacy-claim' };
+  const legacy = await db.orm.public.User.create({ email: 'Legacy@Kodernet.com' });
+  assert.equal(await signIn(profile), null);
+  assert.equal(await db.orm.public.ExternalIdentity.where({ userId: legacy.id }).first(), null);
+  assert.equal((await db.orm.public.User.where({ id: legacy.id }).first())?.approved, false);
+
+  const repair = { ...profile, id: legacy.id, reason: 'Independently verified legacy owner' };
+  await repairIdentity(repair, 'fixture-operator', 'employee');
+  assert.equal(await signIn(profile), null);
+  assert.equal((await db.orm.public.ExternalIdentity.where({ issuer, subject: profile.subject }).first())?.userId, legacy.id);
+  assert.equal((await db.orm.public.Employee.where({ userId: legacy.id }).first())?.active, false);
+  assert.ok(await db.orm.public.AuditLog.where({ action: 'employee.identity.repaired', target: String(legacy.id) }).first());
+
+  const fresh = { ...profile, email: 'contested@kodernet.com' };
+  const tokens = await Promise.all(['one', 'two'].map((subject) => signIn({ ...fresh, subject })));
+  assert.equal(tokens.filter(Boolean).length, 1);
+});
+
+test('a failure issuing the session rolls back the entire first sign-in', async () => {
+  const profile = { name: 'Rollback', email: 'rollback@kodernet.com', subject: 'rollback' };
+  const fixture = new Client({ connectionString: process.env.DATABASE_URL });
+  await fixture.connect();
+  try {
+    // The suite owns this isolated database. Fail the last audit write after session insertion.
+    await fixture.query(`ALTER TABLE "AuditLog" ADD CONSTRAINT fixture_session_failure
+      CHECK (action <> 'signin.accepted') NOT VALID`);
+    const counts = () => fixture.query(`SELECT
+      (SELECT count(*) FROM "User") AS users, (SELECT count(*) FROM "Employee") AS employees,
+      (SELECT count(*) FROM "ExternalIdentity") AS bindings, (SELECT count(*) FROM "Session") AS sessions,
+      (SELECT count(*) FROM "AuditLog") AS audits`);
+    const before = await counts();
+    await assert.rejects(signIn(profile));
+    assert.deepEqual((await counts()).rows, before.rows);
+  } finally {
+    await fixture.query('ALTER TABLE "AuditLog" DROP CONSTRAINT IF EXISTS fixture_session_failure');
+    await fixture.end();
+  }
+  assert.ok(await signIn(profile));
 });
 
 test('a browser attempt is consumed at most once and expires', async () => {
@@ -433,7 +487,13 @@ test('OIDC code exchange enforces signed claims and browser binding', async (t) 
       id_token: body + '.' + signature,
     });
   };
-  assert.equal(await exchange(config, callback, attempt), 'subject');
+  assert.deepEqual(await exchange(config, callback, attempt), {
+    subject: 'subject', email: base.email, name: base.email,
+  });
+  claims = { ...base, email: 'STAFF@KODERNET.COM', name: 'Staff Member' };
+  assert.deepEqual(await exchange(config, callback, attempt), {
+    subject: 'subject', email: base.email, name: 'Staff Member',
+  });
   for (const [key, value] of Object.entries({
     iss: 'https://wrong.invalid',
     aud: 'other',
@@ -441,7 +501,7 @@ test('OIDC code exchange enforces signed claims and browser binding', async (t) 
     nonce: 'wrong',
     hd: 'wrong.invalid',
     email_verified: false,
-    email: 'staff@other.invalid',
+    email: 'personal@gmail.com',
   })) {
     await t.test('rejects invalid ' + key, async () => {
       claims = { ...base, [key]: value };
@@ -454,7 +514,10 @@ test('OIDC code exchange enforces signed claims and browser binding', async (t) 
   );
   invalidSignature = true;
   await assert.rejects(exchange(config, callback, attempt));
-  assert.throws(() => verifiedSubject({ ...base, hd: undefined }));
+  assert.throws(() => verifiedGoogleIdentity({ ...base, hd: undefined }));
+  for (const email of ['a@@kodernet.com', 'a@kodernet.com.invalid', '..@kodernet.com', 'a<b>@kodernet.com']) {
+    assert.throws(() => verifiedGoogleIdentity({ ...base, email }));
+  }
 });
 
 test('origin() and TLS CA helpers normalize Vercel and Aiven settings safely', () => {

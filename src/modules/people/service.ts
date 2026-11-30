@@ -152,7 +152,7 @@ async function employeeOptionsList(tx: Pick<Tx, 'query' | 'raw'>): Promise<Peopl
   );
 }
 
-async function departmentOptionsList(tx: Pick<Tx, 'query' | 'raw'>): Promise<PeopleOption[]> {
+export async function departmentOptionsList(tx: Pick<Tx, 'query' | 'raw'>): Promise<PeopleOption[]> {
   return tx.query(
     tx.raw.sql`
       SELECT id, name AS label

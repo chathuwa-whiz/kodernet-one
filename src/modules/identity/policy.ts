@@ -3,7 +3,6 @@ export const sessionSeconds = 8 * 60 * 60;
 export const attemptSeconds = 10 * 60;
 export const permissions = [
   'users.read',
-  'users.approve',
   'users.suspend',
   'roles.read',
   'roles.assign',
@@ -60,7 +59,11 @@ export function field(value: unknown, label: string, max = 120) {
 }
 export function emailAddress(value: unknown) {
   const email = field(value, 'company email', 254).toLowerCase();
-  if (!/^[^\s@]+@kodernet\.com$/.test(email))
+  const local = email.split('@')[0];
+  if (
+    !/^[a-z0-9!#$%&'*+/=?^_`{|}~.-]+@kodernet\.com$/.test(email) ||
+    local.length > 64 || local.startsWith('.') || local.endsWith('.') || local.includes('..')
+  )
     throw new InputError('Use a kodernet.com email address.');
   return email;
 }
@@ -76,7 +79,7 @@ export function userId(value: unknown) {
     throw new InputError('Invalid user ID.');
   return id;
 }
-export function verifiedSubject(claims: Record<string, unknown> | undefined) {
+export function verifiedGoogleIdentity(claims: Record<string, unknown> | undefined) {
   if (
     !claims ||
     claims.iss !== issuer ||
@@ -85,6 +88,12 @@ export function verifiedSubject(claims: Record<string, unknown> | undefined) {
   ) {
     throw new AccessError('Google identity rejected.');
   }
-  emailAddress(claims.email);
-  return subjectId(claims.sub);
+  const email = emailAddress(claims.email);
+  const subject = subjectId(claims.sub);
+  if (subject !== claims.sub) throw new AccessError('Invalid Google identity.');
+  return {
+    subject,
+    email,
+    name: typeof claims.name === 'string' && claims.name.trim() ? claims.name.trim() : email,
+  };
 }

@@ -9,6 +9,7 @@ import {
   permissions,
   sessionSeconds,
   type Permission,
+  type verifiedGoogleIdentity,
 } from './policy';
 
 export type Tx = PostgresTransactionContext<Contract>;
@@ -95,45 +96,51 @@ export async function authorize(
     throw new AccessError('Access denied.');
   return actor;
 }
-export async function signIn(subject: string) {
+// Compare legacy addresses with their original casing intact.
+export async function emailInUse(tx: Tx, email: string) {
+  const rows = await tx.query(
+    tx.raw.sql`SELECT id FROM "User" WHERE lower(email) = ${email} LIMIT 1`
+      .returnsRow({ id: 'pg/int4@1' })
+      .build(),
+  );
+  return rows.length > 0;
+}
+
+export async function signIn(profile: ReturnType<typeof verifiedGoogleIdentity>) {
   return identityWrite(async (tx) => {
-    const identity = await tx.orm.public.ExternalIdentity.where({
-      issuer,
-      subject,
-    }).first();
-    const user =
-      identity &&
-      (await tx.orm.public.User.where({
-        id: identity.userId,
-        approved: true,
-      }).first());
-    const employee =
-      user &&
-      (await tx.orm.public.Employee.where({
-        userId: user.id,
-        active: true,
-      }).first());
-    if (!user || !employee) {
-      await audit(
-        tx,
-        null,
-        'signin.denied',
-        'workforce',
-        'Unapproved identity or inactive staff',
-      );
-      return null;
+    const { User, Employee, ExternalIdentity } = tx.orm.public;
+    const { subject, email, name } = profile;
+    const binding = await ExternalIdentity.where({ issuer, subject }).first();
+    let userId: number;
+    if (binding) {
+      const account = await User.where({ id: binding.userId }).include('employee').first();
+      if (!account?.approved || !account.employee?.active) {
+        await audit(tx, null, 'signin.denied', 'workforce', 'Restricted local account');
+        return null;
+      }
+      userId = binding.userId;
+    } else {
+      if (await emailInUse(tx, email)) {
+        await audit(tx, null, 'signin.denied', 'workforce', 'Email conflict requires identity review');
+        return null;
+      }
+      const user = await User.create({ email, name, approved: true });
+      userId = user.id;
+      await Employee.create({ userId, active: true });
+      await ExternalIdentity.create({ userId, issuer, subject });
+      await audit(tx, userId, 'employee.provisioned', String(userId), 'First verified Google sign-in');
     }
     const token = secret();
     await tx.orm.public.Session.create({
-      userId: user.id,
+      userId,
       digest: digest(token),
       expiresAt: new Date(Date.now() + sessionSeconds * 1000),
     });
     await audit(
       tx,
-      user.id,
+      userId,
       'signin.accepted',
-      String(user.id),
+      String(userId),
       'Verified managed account',
     );
     return token;

@@ -1,7 +1,7 @@
 import 'server-only';
 import * as oidc from 'openid-client';
 import { db } from '@/prisma/db';
-import { attemptSeconds, issuer, verifiedSubject } from './policy';
+import { attemptSeconds, issuer, verifiedGoogleIdentity } from './policy';
 import { digest, identityWrite, secret } from './store';
 
 export function origin() {
@@ -104,9 +104,9 @@ export async function exchange(
     pkceCodeVerifier: attempt.verifier,
     idTokenExpected: true,
   });
-  return verifiedSubject(response.claims());
+  return verifiedGoogleIdentity(response.claims());
 }
-export async function callbackSubject(
+export async function callbackIdentity(
   url: URL,
   attempt: { state: string; nonce: string; verifier: string },
 ) {

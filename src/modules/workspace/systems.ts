@@ -31,7 +31,7 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
     id: 'identity',
     name: 'Workforce & Access',
     shortName: 'Access',
-    summary: 'Google OIDC staff login, approvals, roles and session control.',
+    summary: 'Managed Google sign-in, employee roles and session control.',
     purpose:
       'Governs who can enter Kodernet One using managed @kodernet.com Google accounts, enforces role permissions and audits every access change.',
     status: 'live',
@@ -39,7 +39,7 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
     ownerRoles: ['administrator', 'management'],
     connectsTo: ['people', 'finance', 'licensing', 'support'],
     safeguards: [
-      'Only pre-approved, active employees on @kodernet.com may sign in.',
+      'Verified @kodernet.com employees join on first sign-in with no assigned roles.',
       'Role and access updates revoke active sessions immediately.',
       'All onboarding, role grants and sign-in denials write to the audit trail.',
     ],

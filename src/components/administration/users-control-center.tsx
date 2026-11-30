@@ -8,7 +8,7 @@ import {
   KeyRound,
   Search,
   ShieldCheck,
-  UserPlus,
+  ExternalLink,
   X,
 } from 'lucide-react';
 import { cn } from 'cn';
@@ -31,6 +31,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AssignDepartmentDialog } from '@/components/people/people-forms';
 import { Pagination } from '@/components/shell/admin-fields';
 import { changeAccess } from '@/modules/identity/actions';
 import type {
@@ -59,7 +60,7 @@ const STATUS_META: Record<
     badgeClass: 'bg-brand/15 text-brand-ink',
   },
   pending: {
-    label: 'Pending approval',
+    label: 'Unlinked',
     dotClass: 'bg-muted-foreground',
     badgeClass: 'bg-background text-muted-foreground',
   },
@@ -90,6 +91,7 @@ function UserInspectorBody({
   canAssignRoles,
   canSuspendUsers,
   roleOptions,
+  departments,
   inSheet = false,
 }: {
   user: DirectoryUserRecord;
@@ -97,6 +99,7 @@ function UserInspectorBody({
   canAssignRoles: boolean;
   canSuspendUsers: boolean;
   roleOptions: { key: string; name: string }[];
+  departments: UsersWorkspaceView['departments'] | null;
   inSheet?: boolean;
 }) {
   const isSelf = user.id === actorId;
@@ -108,9 +111,7 @@ function UserInspectorBody({
   const stateSelectId = `${baseId}-state`;
   const stateReasonId = `${baseId}-state-reason`;
 
-  const [roleKey, setRoleKey] = useState(
-    () => roleOptions[0]?.key ?? 'sales',
-  );
+  const [roleKey, setRoleKey] = useState('');
   const [roleOp, setRoleOp] = useState<'grant' | 'remove'>('grant');
   const [roleReason, setRoleReason] = useState('');
   const [statusValue, setStatusValue] = useState<
@@ -126,7 +127,7 @@ function UserInspectorBody({
 
   const selectedRoleValue = roleOptions.some((r) => r.key === roleKey)
     ? roleKey
-    : (roleOptions[0]?.key ?? '');
+    : '';
 
   return (
     <div className="space-y-6">
@@ -224,10 +225,18 @@ function UserInspectorBody({
           </div>
         ) : (
           <p className="text-xs text-muted-foreground">
-            No roles assigned yet.
+            Unassigned
           </p>
         )}
       </div>
+
+      {departments && user.status !== 'pending' && (
+        <AssignDepartmentDialog
+          userId={user.id}
+          currentDepartmentId={user.departmentId}
+          departments={departments}
+        />
+      )}
 
       {isSelf ? (
         <p className="rounded-xl bg-background px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
@@ -236,11 +245,7 @@ function UserInspectorBody({
         </p>
       ) : user.status === 'pending' ? (
         <p className="rounded-xl bg-background px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
-          This legacy record is pending approval. Use{' '}
-          <strong className="font-medium text-foreground">
-            Approve employee
-          </strong>{' '}
-          below with existing user ID {user.id} to link their Google account.
+          Contact an authorized operator to review this legacy account and verify its identity.
         </p>
       ) : (
         <div className="space-y-5">
@@ -271,10 +276,12 @@ function UserInspectorBody({
                   <select
                     id={roleSelectId}
                     name="role"
+                    required
                     value={selectedRoleValue}
                     onChange={(e) => setRoleKey(e.target.value)}
                     className="h-9 min-w-0 rounded-xl border border-input bg-background px-2.5 text-sm text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
                   >
+                    <option value="">Select a role</option>
                     {roleOptions.map((r) => (
                       <option key={r.key} value={r.key}>
                         {r.name}
@@ -476,7 +483,7 @@ export function UsersControlCenter({
   );
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
 
-  const canApprove = actor.permissions.includes('users.approve');
+  const canAssignDepartments = actor.permissions.includes('people.manage');
   const canAssignRoles = actor.permissions.includes('roles.assign');
   const canSuspendUsers = actor.permissions.includes('users.suspend');
   const canReadRoles = actor.permissions.includes('roles.read');
@@ -514,22 +521,9 @@ export function UsersControlCenter({
     }
   }
 
-  function jumpToOnboarding() {
-    const panel = document.getElementById(
-      'approve-employee-panel',
-    ) as HTMLDetailsElement | null;
-    if (!panel) return;
-    panel.open = true;
-    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const nameInput = panel.querySelector(
-      'input[name="name"]',
-    ) as HTMLInputElement | null;
-    nameInput?.focus();
-  }
-
   const authoritySummary =
     [
-      canApprove ? 'Approve' : null,
+      canAssignDepartments ? 'Assign departments' : null,
       canAssignRoles ? 'Assign roles' : null,
       canSuspendUsers ? 'Manage status' : null,
     ]
@@ -554,7 +548,7 @@ export function UsersControlCenter({
                 className="size-4 shrink-0 text-brand-ink"
                 strokeWidth={1.8}
               />
-              <span>{view.counts.approvedActiveStaff} approved</span>
+              <span>{view.counts.approvedActiveStaff} active</span>
             </p>
             <p className="text-xs tabular-nums text-muted-foreground">
               {view.counts.totalUsers} total accounts
@@ -563,7 +557,7 @@ export function UsersControlCenter({
 
           <div className="space-y-1">
             <p className="text-xs font-medium text-muted-foreground">
-              Restricted or pending
+              Restricted or unlinked
             </p>
             <p className="text-base font-medium tabular-nums text-foreground">
               {view.counts.pendingOrRestricted} accounts
@@ -585,7 +579,7 @@ export function UsersControlCenter({
               <span>{view.counts.departmentsCount} configured</span>
             </p>
             <p className="text-xs text-muted-foreground">
-              Assigned during onboarding
+              Managed in People &amp; HR
             </p>
           </div>
 
@@ -607,6 +601,9 @@ export function UsersControlCenter({
         aria-label="Workforce directory"
         className="space-y-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 motion-safe:delay-75"
       >
+        <p className="text-sm text-muted-foreground">
+          Employees appear here after their first successful Google sign-in. Select an employee to manage access.
+        </p>
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Tabs
@@ -645,29 +642,26 @@ export function UsersControlCenter({
             </div>
           </div>
 
-          {(canApprove || canReadRoles) && (
-            <div className="flex flex-wrap items-center gap-2">
-              {canApprove && (
-                <Button
-                  type="button"
-                  onClick={jumpToOnboarding}
-                  className="h-9 gap-2 rounded-xl bg-brand px-3.5 text-brand-foreground hover:bg-brand/90"
-                >
-                  <UserPlus className="size-4" />
-                  Onboard employee
-                </Button>
-              )}
-              {canReadRoles && (
-                <Link
-                  href="/roles"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border bg-background px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-                >
-                  Role matrix
-                  <ArrowRight className="size-4" />
-                </Link>
-              )}
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="https://admin.google.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 items-center gap-2 rounded-xl bg-brand px-3.5 text-sm font-medium text-brand-foreground hover:bg-brand/90"
+            >
+              Open Google Admin Console
+              <ExternalLink className="size-4" aria-hidden="true" />
+            </a>
+            {canReadRoles && (
+              <Link
+                href="/roles"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border bg-background px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                Role matrix
+                <ArrowRight className="size-4" />
+              </Link>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
@@ -739,11 +733,9 @@ export function UsersControlCenter({
                               </span>
                               {u.department && <span>· {u.department}</span>}
                             </div>
-                            {u.roles.length > 0 && (
-                              <p className="text-xs text-muted-foreground">
-                                Roles: {u.roles.join(', ')}
-                              </p>
-                            )}
+                            <p className="text-xs text-muted-foreground">
+                              Roles: {u.roles.join(', ') || 'Unassigned'}
+                            </p>
                           </div>
                         </div>
                         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
@@ -803,9 +795,16 @@ export function UsersControlCenter({
                                     </AvatarFallback>
                                   </Avatar>
                                   <div className="min-w-0">
-                                    <p className="truncate font-medium text-foreground">
+                                    <button
+                                      type="button"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        selectUser(u.id, true);
+                                      }}
+                                      className="block max-w-full truncate text-left font-medium text-foreground"
+                                    >
                                       {u.name || 'Unnamed user'}
-                                    </p>
+                                    </button>
                                     <p className="truncate text-xs text-muted-foreground">
                                       {u.email}
                                     </p>
@@ -828,7 +827,7 @@ export function UsersControlCenter({
                                 </span>
                               </TableCell>
                               <TableCell className="truncate py-3 text-muted-foreground">
-                                {u.roles.join(', ') || '—'}
+                                {u.roles.join(', ') || 'Unassigned'}
                               </TableCell>
                             </TableRow>
                           );
@@ -848,7 +847,7 @@ export function UsersControlCenter({
                   </p>
                   <p className="truncate text-xs text-muted-foreground">
                     {STATUS_META[selectedUser.status].label} ·{' '}
-                    {selectedUser.roles.join(', ') || 'No roles'}
+                    {selectedUser.roles.join(', ') || 'Unassigned'}
                   </p>
                 </div>
                 <Button
@@ -883,6 +882,7 @@ export function UsersControlCenter({
                 canAssignRoles={canAssignRoles}
                 canSuspendUsers={canSuspendUsers}
                 roleOptions={view.roleOptions}
+                departments={canAssignDepartments ? view.departments : null}
               />
             </aside>
           )}
@@ -905,6 +905,7 @@ export function UsersControlCenter({
               canAssignRoles={canAssignRoles}
               canSuspendUsers={canSuspendUsers}
               roleOptions={view.roleOptions}
+              departments={canAssignDepartments ? view.departments : null}
               inSheet
             />
           </SheetContent>

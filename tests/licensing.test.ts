@@ -24,9 +24,9 @@ import {
 } from '@/modules/licensing/service';
 import { db } from '@/prisma/db';
 
-async function createSessionForSubject(subject: string): Promise<string> {
-  const token = await signIn(subject);
-  assert.ok(token, `Could not sign in subject ${subject}`);
+async function createSession(profile: Parameters<typeof signIn>[0]): Promise<string> {
+  const token = await signIn(profile);
+  assert.ok(token);
   return token;
 }
 
@@ -40,7 +40,7 @@ test('licensing lifecycle, POS wire protocol compatibility, concurrency and RBAC
     department: 'Management',
   };
   await bootstrap(adminInput, 'licensing-fixture');
-  const adminToken = await createSessionForSubject(adminInput.subject);
+  const adminToken = await createSession(adminInput);
   const adminActor = await principal(db, adminToken);
   assert.ok(adminActor);
   assert.ok(adminActor.permissions.includes('licensing.read'));
@@ -98,19 +98,12 @@ test('licensing lifecycle, POS wire protocol compatibility, concurrency and RBAC
     'Grant command permission',
   );
 
-  await administer(
-    adminToken,
-    {
-      kind: 'approve',
-      input: {
-        name: 'Support Viewer',
-        email: 'lic-viewer@kodernet.com',
-        subject: 'sub-lic-viewer',
-        department: 'Support',
-      },
-    },
-    'Onboard viewer',
-  );
+  const viewerProfile = {
+    name: 'Support Viewer',
+    email: 'lic-viewer@kodernet.com',
+    subject: 'sub-lic-viewer',
+  };
+  await createSession(viewerProfile);
   const viewerUser = await db.orm.public.User.where({
     email: 'lic-viewer@kodernet.com',
   }).first();
@@ -126,19 +119,12 @@ test('licensing lifecycle, POS wire protocol compatibility, concurrency and RBAC
     'Assign viewer role',
   );
 
-  await administer(
-    adminToken,
-    {
-      kind: 'approve',
-      input: {
-        name: 'Device Commander',
-        email: 'lic-commander@kodernet.com',
-        subject: 'sub-lic-commander',
-        department: 'Support',
-      },
-    },
-    'Onboard commander',
-  );
+  const commanderProfile = {
+    name: 'Device Commander',
+    email: 'lic-commander@kodernet.com',
+    subject: 'sub-lic-commander',
+  };
+  await createSession(commanderProfile);
   const commanderUser = await db.orm.public.User.where({
     email: 'lic-commander@kodernet.com',
   }).first();
@@ -154,23 +140,15 @@ test('licensing lifecycle, POS wire protocol compatibility, concurrency and RBAC
     'Assign commander role',
   );
 
-  await administer(
-    adminToken,
-    {
-      kind: 'approve',
-      input: {
-        name: 'No Licensing Access',
-        email: 'no-lic@kodernet.com',
-        subject: 'sub-no-lic',
-        department: 'Sales',
-      },
-    },
-    'Onboard unprivileged user',
-  );
+  const noAccessProfile = {
+    name: 'No Licensing Access',
+    email: 'no-lic@kodernet.com',
+    subject: 'sub-no-lic',
+  };
 
-  const viewerToken = await createSessionForSubject('sub-lic-viewer');
-  const commanderToken = await createSessionForSubject('sub-lic-commander');
-  const noAccessToken = await createSessionForSubject('sub-no-lic');
+  const viewerToken = await createSession(viewerProfile);
+  const commanderToken = await createSession(commanderProfile);
+  const noAccessToken = await createSession(noAccessProfile);
 
   let oneYearKey = '';
   let oneYearId = 0;

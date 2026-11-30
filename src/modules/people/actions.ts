@@ -74,6 +74,8 @@ export const assignEmployeeDepartmentAction = guarded(async (form, token) => {
     userId: readText(form, 'userId'),
     departmentId: readText(form, 'departmentId'),
   });
+  revalidatePath('/users');
+  revalidatePath('/dashboard');
   return res.departmentId ? 'Employee department updated.' : 'Employee department cleared.';
 });
 

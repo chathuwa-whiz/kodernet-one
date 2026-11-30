@@ -47,7 +47,7 @@ export default function SignIn({
       <div className={`${enter} mt-8 motion-safe:delay-200`}>
         <GoogleSignIn />
         <p className="mt-3 text-xs text-muted-foreground">
-          Only approved @kodernet.com accounts can sign in.
+          Your first sign-in creates your employee account.
         </p>
       </div>
 
@@ -59,10 +59,9 @@ export default function SignIn({
           <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
         </summary>
         <ul className="mt-3 grid gap-2.5 text-sm leading-relaxed text-muted-foreground">
-          <li>Use your @kodernet.com account, not a personal Gmail address.</li>
+          <li>Use your company-managed @kodernet.com account.</li>
           <li>
-            New team members need an administrator to approve their account
-            before the first sign-in.
+            New team members should finish setting up their company account in Google first.
           </li>
           <li>Still stuck? Ask a Kodernet administrator to check your access.</li>
         </ul>

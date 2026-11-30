@@ -39,10 +39,19 @@ async function DashboardContent() {
         initialHealth={snapshot.health}
       />
 
-      <ControlCenter
-        roles={snapshot.employee.roles}
-        permissions={snapshot.employee.permissions}
-      />
+      {snapshot.employee.roles.length === 0 ? (
+        <section className="space-y-1 rounded-2xl bg-muted/40 p-5">
+          <h2 className="text-base font-medium">Your employee account is ready</h2>
+          <p className="text-sm text-muted-foreground">
+            Business modules become available once an administrator assigns you a role.
+          </p>
+        </section>
+      ) : (
+        <ControlCenter
+          roles={snapshot.employee.roles}
+          permissions={snapshot.employee.permissions}
+        />
+      )}
 
       <WorkforceActivity
         employee={snapshot.employee}

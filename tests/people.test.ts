@@ -78,11 +78,9 @@ test('People & HR pure helpers: references, inclusive leave days, hours worked a
 });
 
 test('People & HR isolation, DB independence constraints, review appeals, incentives and PII-free audits', async () => {
-  await bootstrap(
-    { name: 'Admin HR', email: 'admin.hr@kodernet.com', subject: 'sub-admin-hr', department: 'Management' },
-    'test',
-  );
-  const adminToken = (await signIn('sub-admin-hr'))!;
+  const adminProfile = { name: 'Admin HR', email: 'admin.hr@kodernet.com', subject: 'sub-admin-hr', department: 'Management' };
+  await bootstrap(adminProfile, 'test');
+  const adminToken = (await signIn(adminProfile))!;
   assert.ok(adminToken);
 
   async function staff(
@@ -104,11 +102,8 @@ test('People & HR isolation, DB independence constraints, review appeals, incent
         );
       }
     }
-    await administer(
-      adminToken,
-      { kind: 'approve', input: { name: displayName, email, subject, department: 'Operations' } },
-      'Fixture employee',
-    );
+    const profile = { name: displayName, email, subject };
+    assert.ok(await signIn(profile));
     const user = await db.orm.public.User.where({ email }).first();
     assert.ok(user);
     if (roleKey) {
@@ -118,7 +113,7 @@ test('People & HR isolation, DB independence constraints, review appeals, incent
         'Fixture membership',
       );
     }
-    const token = await signIn(subject);
+    const token = await signIn(profile);
     assert.ok(token);
     return { token, id: user.id };
   }

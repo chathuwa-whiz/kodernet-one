@@ -47,11 +47,9 @@ test('payment state is derived from verified collections, never stored', () => {
 });
 
 test('receivables: invoices, payment claims and verification on PostgreSQL', async (t) => {
-  await bootstrap(
-    { name: 'Receivables Admin', email: 'rec-admin@kodernet.com', subject: 'sub-rec-admin', department: 'Management' },
-    'receivables-fixture',
-  );
-  const admin = (await signIn('sub-rec-admin'))!;
+  const adminProfile = { name: 'Receivables Admin', email: 'rec-admin@kodernet.com', subject: 'sub-rec-admin', department: 'Management' };
+  await bootstrap(adminProfile, 'receivables-fixture');
+  const admin = (await signIn(adminProfile))!;
   assert.ok(admin);
 
   async function staff(subject: string, email: string, key: string, grants: string[]) {
@@ -59,11 +57,12 @@ test('receivables: invoices, payment claims and verification on PostgreSQL', asy
     for (const permission of grants) {
       await administer(admin, { kind: 'permission', role: key, permission, grant: true }, 'Fixture grant');
     }
-    await administer(admin, { kind: 'approve', input: { name: subject, email, subject, department: 'Sales' } }, 'Fixture employee');
+    const profile = { name: subject, email, subject };
+    assert.ok(await signIn(profile));
     const user = await db.orm.public.User.where({ email }).first();
     assert.ok(user);
     await administer(admin, { kind: 'membership', id: user.id, role: key, grant: true }, 'Fixture membership');
-    const token = await signIn(subject);
+    const token = await signIn(profile);
     assert.ok(token);
     return { token, id: user.id };
   }
