@@ -5,6 +5,7 @@ import { catalogueOptions, loadQuotableProducts } from '@/modules/catalog/servic
 import { InputError } from '@/modules/identity/policy';
 import { audit, authorize, type Tx } from '@/modules/identity/store';
 import { orderInvoiceSummary } from '@/modules/finance/receivables';
+import { orderInventorySummary } from '@/modules/inventory/service';
 import { db } from '@/prisma/db';
 import { priceQuotation, type PricedQuotation } from './pricing';
 import {
@@ -353,6 +354,7 @@ export async function getOrderDetail(token: string | undefined, idInput: unknown
       },
       lines: lines.map((l) => ({ ...l, kind: l.kind as LineKind })),
       invoice: await orderInvoiceSummary(tx, id),
+      inventory: actor.permissions.includes('inventory.read') ? await orderInventorySummary(tx, id) : null,
       today: colomboToday(),
     };
   });
@@ -920,6 +922,18 @@ export async function cancelOrder(
         .build(),
     );
     if (invoice) throw new InputError('Void this order’s invoice before cancelling the order.');
+    const [activeRes] = await tx.query(
+      tx.raw.sql`
+        SELECT id FROM "InventoryReservation"
+        WHERE "orderId" = ${id}::int4 AND status IN ('reserved', 'fulfilled')
+        LIMIT 1
+      `
+        .returnsRow({ id: 'pg/int4@1' })
+        .build(),
+    );
+    if (activeRes) {
+      throw new InputError('Release this order’s stock reservations before cancelling the order.');
+    }
     await tx.execute(
       tx.raw.sql`
         UPDATE "SalesOrder" SET status = 'cancelled', "cancelledById" = ${actor.id}::int4, "cancelledAt" = now(),

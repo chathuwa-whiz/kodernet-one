@@ -106,8 +106,8 @@ export const KODERNET_SYSTEMS: KodernetSystem[] = [
     summary: 'Stock, suppliers, purchasing and serial numbers.',
     purpose:
       'Tracks POS hardware stock movements, supplier purchase orders, serialized devices, order reservations and returns.',
-    status: 'planned',
-    phase: 'Phase 6',
+    status: 'live',
+    phase: 'Suppliers, POs, stock & reservations',
     ownerRoles: ['inventory', 'product', 'management', 'administrator'],
     connectsTo: ['products', 'sales', 'support'],
     safeguards: [
@@ -234,6 +234,9 @@ export function hasSystemRoleAccess(
     return true;
   }
   if (system.id === 'support' && employeePermissions.includes('support.read')) {
+    return true;
+  }
+  if (system.id === 'inventory' && employeePermissions.includes('inventory.read')) {
     return true;
   }
   if (

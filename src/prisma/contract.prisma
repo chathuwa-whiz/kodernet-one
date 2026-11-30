@@ -148,6 +148,7 @@ model PosInstallation {
   supportTickets SupportTicket[]
   supportInstallations SupportInstallationJob[]
   supportWarranties SupportWarranty[]
+  inventorySerials InventorySerialUnit[]
 
   @@index([lastSeenAt])
   @@index([licenseKey])
@@ -604,6 +605,7 @@ model SalesOrder {
   version       Int @default(0)
   lines         SalesOrderLine[]
   invoices      FinanceInvoice[]
+  inventoryReservations InventoryReservation[]
 
   @@index([status, createdAt])
   @@index([leadId])
@@ -627,6 +629,7 @@ model SalesOrderLine {
   product     Product? @relation(fields: [productId], references: [id], onDelete: Restrict)
   sku         String(storage: varchar, length: 40)?
   unitCost    Decimal(precision: 18, scale: 2)?
+  inventoryReservations InventoryReservation[]
 
   @@unique([orderId, position])
   @@check(expression: sql`("productId" IS NULL) = (sku IS NULL) AND ("unitCost" IS NULL OR "productId" IS NOT NULL)`, name: "sales_order_line_product")
@@ -803,9 +806,14 @@ model Product {
   prices         ProductPrice[]
   components     ProductBundleItem[] @relation("BundleOf")
   includedIn     ProductBundleItem[] @relation("ComponentOf")
-  quotationLines SalesQuotationLine[]
-  orderLines     SalesOrderLine[]
-  invoiceLines   FinanceInvoiceLine[]
+  quotationLines        SalesQuotationLine[]
+  orderLines            SalesOrderLine[]
+  invoiceLines          FinanceInvoiceLine[]
+  inventoryStock        InventoryStock?
+  purchaseOrderLines    InventoryPurchaseOrderLine[]
+  serialUnits           InventorySerialUnit[]
+  inventoryReservations InventoryReservation[]
+  inventoryMovements    InventoryMovement[]
 
   @@index([status, kind])
   @@index([name])
@@ -1150,4 +1158,233 @@ model SupportTicketEvent {
   createdAt  DateTime @default(now())
 
   @@index([ticketId, createdAt])
+}
+
+// Inventory & Procurement: suppliers, purchase orders, stock balances with non-negative
+// invariants, serialized hardware units, atomic order reservations and immutable movements.
+
+enum SupplierStatus {
+  @@type("pg/text@1")
+  active   = "active"
+  inactive = "inactive"
+}
+
+enum InventoryPurchaseOrderStatus {
+  @@type("pg/text@1")
+  draft              = "draft"
+  ordered            = "ordered"
+  partially_received = "partially_received"
+  received           = "received"
+  cancelled          = "cancelled"
+}
+
+enum InventorySerialStatus {
+  @@type("pg/text@1")
+  in_stock   = "in_stock"
+  reserved   = "reserved"
+  dispatched = "dispatched"
+  returned   = "returned"
+  retired    = "retired"
+}
+
+enum InventoryReservationStatus {
+  @@type("pg/text@1")
+  reserved  = "reserved"
+  fulfilled = "fulfilled"
+  released  = "released"
+}
+
+enum InventoryMovementKind {
+  @@type("pg/text@1")
+  po_receipt     = "po_receipt"
+  adjustment_in  = "adjustment_in"
+  adjustment_out = "adjustment_out"
+  reserved       = "reserved"
+  released       = "released"
+  dispatched     = "dispatched"
+  returned       = "returned"
+}
+
+model InventorySupplier {
+  id             Int @id @default(autoincrement())
+  code           String(storage: varchar, length: 40) @unique
+  name           String
+  contactName    String?
+  phone          String?
+  email          String?
+  address        String?
+  currency       String(storage: char, length: 3) @default("LKR")
+  leadTimeDays   Int?
+  status         SupplierStatus @default(active)
+  notes          String?
+  createdById    Int
+  createdBy      User @relation("InventorySupplierCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  version        Int @default(0)
+  purchaseOrders InventoryPurchaseOrder[]
+
+  @@index([status, name])
+  @@check(expression: sql`code ~ '^[A-Z0-9][A-Z0-9._-]{1,39}$'`, name: "inv_supplier_code")
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "inv_supplier_currency")
+  @@check(expression: sql`"leadTimeDays" IS NULL OR ("leadTimeDays" >= 0 AND "leadTimeDays" <= 365)`, name: "inv_supplier_lead_days")
+}
+
+model InventoryStock {
+  id             Int @id @default(autoincrement())
+  productId      Int @unique
+  product        Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  requiresSerial Boolean @default(false)
+  onHandQty      Int @default(0)
+  reservedQty    Int @default(0)
+  reorderLevel   Int @default(0)
+  updatedAt      DateTime @default(now())
+  version        Int @default(0)
+
+  @@check(expression: sql`"onHandQty" >= 0 AND "reservedQty" >= 0 AND "reorderLevel" >= 0`, name: "inv_stock_non_negative")
+  @@check(expression: sql`"reservedQty" <= "onHandQty"`, name: "inv_stock_reserved_within_hand")
+}
+
+model InventoryPurchaseOrder {
+  id            Int @id @default(autoincrement())
+  supplierId    Int
+  supplier      InventorySupplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  status        InventoryPurchaseOrderStatus @default(draft)
+  currency      String(storage: char, length: 3) @default("LKR")
+  expectedOn    Date?
+  reference     String(storage: varchar, length: 80)?
+  notes         String?
+  subtotal      Decimal(precision: 18, scale: 2) @default(0)
+  createdById   Int
+  createdBy     User @relation("InventoryPOCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+  orderedById   Int?
+  orderedBy     User? @relation("InventoryPOOrderer", fields: [orderedById], references: [id], onDelete: Restrict)
+  orderedAt     DateTime?
+  cancelledById Int?
+  cancelledBy   User? @relation("InventoryPOCanceller", fields: [cancelledById], references: [id], onDelete: Restrict)
+  cancelledAt   DateTime?
+  cancelReason  String?
+  updatedAt     DateTime @default(now())
+  version       Int @default(0)
+  lines         InventoryPurchaseOrderLine[]
+  movements     InventoryMovement[]
+
+  @@index([status, expectedOn])
+  @@index([supplierId, createdAt])
+  @@check(expression: sql`currency ~ '^[A-Z]{3}$'`, name: "inv_po_currency")
+  @@check(expression: sql`subtotal >= 0`, name: "inv_po_subtotal")
+  @@check(expression: sql`status NOT IN ('ordered', 'partially_received', 'received') OR ("orderedById" IS NOT NULL AND "orderedAt" IS NOT NULL)`, name: "inv_po_ordered")
+  @@check(expression: sql`status <> 'cancelled' OR ("cancelledById" IS NOT NULL AND "cancelledAt" IS NOT NULL AND "cancelReason" IS NOT NULL)`, name: "inv_po_cancelled")
+}
+
+model InventoryPurchaseOrderLine {
+  id               Int @id @default(autoincrement())
+  purchaseOrderId  Int
+  purchaseOrder    InventoryPurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  position         Int
+  productId        Int
+  product          Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  sku              String(storage: varchar, length: 40)
+  description      String
+  quantityOrdered  Int
+  quantityReceived Int @default(0)
+  unitCost         Decimal(precision: 18, scale: 2)
+  lineTotal        Decimal(precision: 18, scale: 2)
+  serialUnits      InventorySerialUnit[]
+
+  @@unique([purchaseOrderId, position])
+  @@unique([purchaseOrderId, productId])
+  @@index([productId])
+  @@check(expression: sql`"quantityOrdered" > 0 AND "quantityOrdered" <= 100000 AND "quantityReceived" >= 0 AND "quantityReceived" <= "quantityOrdered"`, name: "inv_po_line_qty")
+  @@check(expression: sql`"unitCost" >= 0 AND "lineTotal" = "quantityOrdered" * "unitCost"`, name: "inv_po_line_amounts")
+}
+
+model InventoryReservation {
+  id            Int @id @default(autoincrement())
+  orderId       Int
+  order         SalesOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  orderLineId   Int?
+  orderLine     SalesOrderLine? @relation(fields: [orderLineId], references: [id], onDelete: Restrict)
+  productId     Int
+  product       Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity      Int
+  status        InventoryReservationStatus @default(reserved)
+  notes         String?
+  reservedById  Int
+  reservedBy    User @relation("InventoryReservationCreator", fields: [reservedById], references: [id], onDelete: Restrict)
+  createdAt     DateTime @default(now())
+  fulfilledById Int?
+  fulfilledBy   User? @relation("InventoryReservationFulfiller", fields: [fulfilledById], references: [id], onDelete: Restrict)
+  fulfilledAt   DateTime?
+  releasedById  Int?
+  releasedBy    User? @relation("InventoryReservationReleaser", fields: [releasedById], references: [id], onDelete: Restrict)
+  releasedAt    DateTime?
+  releaseReason String?
+  version       Int @default(0)
+  serialUnits   InventorySerialUnit[]
+  movements     InventoryMovement[]
+
+  @@index([orderId, status])
+  @@index([productId, status])
+  @@index([orderLineId])
+  @@check(expression: sql`quantity > 0 AND quantity <= 100000`, name: "inv_reservation_qty")
+  @@check(expression: sql`status <> 'fulfilled' OR ("fulfilledById" IS NOT NULL AND "fulfilledAt" IS NOT NULL)`, name: "inv_reservation_fulfilled")
+  @@check(expression: sql`status <> 'released' OR ("releasedById" IS NOT NULL AND "releasedAt" IS NOT NULL AND "releaseReason" IS NOT NULL)`, name: "inv_reservation_released")
+}
+
+model InventorySerialUnit {
+  id                  Int @id @default(autoincrement())
+  productId           Int
+  product             Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  serialNumber        String(storage: varchar, length: 80) @unique
+  status              InventorySerialStatus @default(in_stock)
+  purchaseOrderLineId Int?
+  purchaseOrderLine   InventoryPurchaseOrderLine? @relation(fields: [purchaseOrderLineId], references: [id], onDelete: Restrict)
+  reservationId       Int?
+  reservation         InventoryReservation? @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+  machineId           String?
+  installation        PosInstallation? @relation(fields: [machineId], references: [machineId], onDelete: Restrict)
+  notes               String?
+  receivedById        Int
+  receivedBy          User @relation("InventorySerialReceiver", fields: [receivedById], references: [id], onDelete: Restrict)
+  receivedAt          DateTime @default(now())
+  dispatchedAt        DateTime?
+  updatedAt           DateTime @default(now())
+  version             Int @default(0)
+
+  @@index([productId, status])
+  @@index([reservationId])
+  @@index([machineId])
+  @@index([purchaseOrderLineId])
+  @@check(expression: sql`status <> 'reserved' OR "reservationId" IS NOT NULL`, name: "inv_serial_reserved")
+  @@check(expression: sql`status NOT IN ('in_stock', 'returned', 'retired') OR "reservationId" IS NULL`, name: "inv_serial_unreserved")
+  @@check(expression: sql`status <> 'dispatched' OR "dispatchedAt" IS NOT NULL`, name: "inv_serial_dispatched")
+}
+
+model InventoryMovement {
+  id              Int @id @default(autoincrement())
+  productId       Int
+  product         Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  kind            InventoryMovementKind
+  onHandDelta     Int
+  reservedDelta   Int @default(0)
+  onHandAfter     Int
+  reservedAfter   Int
+  purchaseOrderId Int?
+  purchaseOrder   InventoryPurchaseOrder? @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  reservationId   Int?
+  reservation     InventoryReservation? @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+  serialNumber    String(storage: varchar, length: 80)?
+  note            String
+  actorId         Int
+  actor           User @relation("InventoryMovementActor", fields: [actorId], references: [id], onDelete: Restrict)
+  createdAt       DateTime @default(now())
+
+  @@index([productId, createdAt])
+  @@index([kind, createdAt])
+  @@index([purchaseOrderId])
+  @@index([reservationId])
+  @@check(expression: sql`"onHandDelta" <> 0 OR "reservedDelta" <> 0`, name: "inv_movement_nonzero")
+  @@check(expression: sql`"onHandAfter" >= 0 AND "reservedAfter" >= 0 AND "reservedAfter" <= "onHandAfter"`, name: "inv_movement_balances")
 }

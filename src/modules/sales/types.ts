@@ -3,6 +3,7 @@
 
 import type { CatalogueOption } from '@/modules/catalog/types';
 import type { OrderInvoiceSummary } from '@/modules/finance/receivables-types';
+import type { OrderInventorySummary } from '@/modules/inventory/types';
 
 export const LEAD_SOURCES = ['referral', 'walk_in', 'website', 'campaign', 'phone', 'other'] as const;
 export type LeadSource = (typeof LEAD_SOURCES)[number];
@@ -356,6 +357,8 @@ export interface OrderDetailView {
   lines: QuoteLineRecord[];
   /** The live (non-void) invoice for this order, if one has been issued. */
   invoice: OrderInvoiceSummary | null;
+  /** Warehouse stock reservations for this order (populated when viewer holds inventory.read). */
+  inventory?: OrderInventorySummary | null;
   /** Today's Colombo calendar date, for invoice due-date bounds. */
   today: string;
 }

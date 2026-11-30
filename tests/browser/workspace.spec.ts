@@ -198,6 +198,9 @@ test('interactive control center switches systems, probes health and fits every 
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: /Inventory & Stock/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /Marketing & Growth/ }),
   ).toHaveCount(0);
   await ecosystem.getByRole('tab', { name: 'All' }).click();
 
@@ -1313,6 +1316,180 @@ test('Support & Field Ops manages tickets, PosInstallation handovers, warranties
   for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ['/support', '/support?tab=installations', '/support?tab=warranties', ticketPath, installPath]) {
+      await page.goto(path);
+      await expect(page.locator('h1').first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow, `${path} at ${width}px`).toBe(false);
+    }
+  }
+});
+
+test('Inventory & Procurement manages suppliers, PO receipts, serialized stock and order reservations across viewports', async ({
+  page,
+}) => {
+  await googleSignIn(page, 'browser-admin', 'admin@kodernet.com');
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // 1. Add a physical hardware SKU in /products and create a confirmed Sales Order for it.
+  await page.goto('/products');
+  await page.locator('[data-ui="add-product"]').click();
+  let dialog = page.getByRole('dialog', { name: 'Add product' });
+  await dialog.getByLabel('SKU').fill('INV-E2E-TERM');
+  await dialog.getByLabel('Kind').selectOption('hardware');
+  await dialog.getByLabel('Name').fill('E2E Inventory Terminal');
+  await dialog.getByLabel('Currency').fill('LKR');
+  await dialog.getByLabel('List price (before tax)').fill('120000.00');
+  await dialog.getByLabel('Unit cost (optional)').fill('85000.00');
+  await dialog.getByRole('button', { name: 'Add product' }).click();
+  await expect(page).toHaveURL(/\/products\/\d+$/);
+
+  await page.goto('/sales');
+  await page.getByRole('button', { name: 'New lead' }).click();
+  dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Business name').fill('E2E Inventory Store');
+  await dialog.getByLabel('Contact person').fill('Dilshan Jay');
+  await dialog.getByLabel('Phone', { exact: true }).fill('+94 77 888 9900');
+  await dialog.getByRole('button', { name: 'Create lead' }).click();
+  await expect(page).toHaveURL(/\/sales\/leads\/\d+$/);
+
+  await page.getByRole('link', { name: 'New quotation' }).click();
+  const invOpt = await page
+    .locator('[data-ui="add-from-catalogue"] option', { hasText: 'INV-E2E-TERM' })
+    .getAttribute('value');
+  await page.locator('[data-ui="add-from-catalogue"]').selectOption(invOpt!);
+  await page.getByRole('button', { name: 'Remove line 1' }).click();
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page).toHaveURL(/\/sales\/quotations\/\d+$/);
+
+  const actions = page.locator('[data-ui="quotation-actions"]');
+  await actions.getByRole('button', { name: 'Submit' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Submit' }).click();
+  await actions.getByRole('button', { name: 'Mark accepted' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Mark accepted' }).click();
+  await actions.getByRole('button', { name: 'Confirm order' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirm order' }).click();
+  await expect(page).toHaveURL(/\/sales\/orders\/\d+$/);
+  const orderPath = new URL(page.url()).pathname;
+
+  // 2. Navigate via sidebar Inventory link, create supplier & PO, place and receive serialized hardware.
+  await page
+    .getByLabel('Workspace navigation')
+    .first()
+    .getByRole('link', { name: 'Inventory', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/inventory$/);
+  await expect(page.locator('[data-ui="inventory-summary"]')).toBeVisible();
+
+  await page.locator('[data-ui="new-supplier"]').click();
+  dialog = page.getByRole('dialog', { name: 'New supplier' });
+  await dialog.getByLabel(/Supplier code/).fill('SUP-CEYLON');
+  await dialog.getByLabel('Supplier name').fill('Ceylon E2E Imports');
+  await dialog.getByLabel('Currency').fill('LKR');
+  await dialog.getByRole('button', { name: 'Create supplier' }).click();
+  await expect(dialog.getByRole('status')).toContainText(/Created supplier/);
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  await page.locator('[data-ui="new-po"]').click();
+  dialog = page.getByRole('dialog', { name: 'New purchase order' });
+  const supOpt = await dialog
+    .locator('select[name="supplierId"] option', { hasText: 'SUP-CEYLON' })
+    .getAttribute('value');
+  await dialog.locator('select[name="supplierId"]').selectOption(supOpt!);
+  const prodOpt = await dialog
+    .locator('select[name="productId"] option', { hasText: 'INV-E2E-TERM' })
+    .getAttribute('value');
+  await dialog.locator('select[name="productId"]').selectOption(prodOpt!);
+  await dialog.getByLabel('Quantity').fill('2');
+  await dialog.getByLabel(/Unit cost/).fill('85000.00');
+  await dialog.getByRole('button', { name: 'Create draft PO' }).click();
+  await expect(page).toHaveURL(/\/inventory\/purchase-orders\/\d+$/);
+  const poPath = new URL(page.url()).pathname;
+
+  await page.locator('[data-ui="po-submit"]').click();
+  dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Place order' }).click();
+  await expect(page.getByText('Ordered', { exact: true }).first()).toBeVisible();
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  await page.locator('[data-ui="po-lines"] button', { hasText: 'Receive' }).first().click();
+  dialog = page.getByRole('dialog', { name: /Receive INV-E2E-TERM/ });
+  await dialog.getByLabel('Quantity received').fill('2');
+  await dialog.getByLabel(/Enable serial tracking/).check();
+  await dialog.getByLabel(/Serial numbers/).fill('SN-INV-001\nSN-INV-002');
+  await dialog.getByRole('button', { name: 'Confirm receipt' }).click();
+  await expect(page.locator('[data-ui="po-serials"]')).toContainText('SN-INV-001');
+  await expect(page.locator('[data-ui="po-serials"]')).toContainText('SN-INV-002');
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  // 3. Duplicate serial guard via Adjust stock dialog.
+  await page.goto('/inventory');
+  await expect(page.locator('[data-ui="inventory-stock"]')).toContainText('INV-E2E-TERM');
+  await page.locator('[data-ui="adjust-stock"]').click();
+  dialog = page.getByRole('dialog', { name: 'Adjust warehouse stock' });
+  const adjOpt = await dialog
+    .locator('select[name="productId"] option', { hasText: 'INV-E2E-TERM' })
+    .getAttribute('value');
+  await dialog.locator('select[name="productId"]').selectOption(adjOpt!);
+  await dialog.getByLabel('Quantity').fill('1');
+  await dialog.getByLabel(/Serial numbers/).fill('SN-INV-001');
+  await dialog.getByLabel('Reason').fill('Duplicate test');
+  await dialog.getByRole('button', { name: 'Save adjustment' }).click();
+  await expect(dialog.getByRole('status')).toContainText(/already registered/i);
+  await page.keyboard.press('Escape');
+
+  // 4. Reserve stock for E2E Inventory Store, inspect on Sales Order, dispatch and process customer return.
+  await page.locator('[data-ui="reserve-stock"]').click();
+  dialog = page.getByRole('dialog', { name: 'Reserve stock for sales order' });
+  const ordOpt = await dialog
+    .locator('select[name="orderId"] option', { hasText: 'E2E Inventory Store' })
+    .getAttribute('value');
+  await dialog.locator('select[name="orderId"]').selectOption(ordOpt!);
+  const resProdOpt = await dialog
+    .locator('select[name="productId"] option', { hasText: 'INV-E2E-TERM' })
+    .getAttribute('value');
+  await dialog.locator('select[name="productId"]').selectOption(resProdOpt!);
+  await dialog.locator('input[name="quantity"]').fill('1');
+  await dialog.getByLabel(/Pre-assign serial numbers/).fill('SN-INV-001');
+  await dialog.getByRole('button', { name: 'Reserve stock' }).click();
+  await expect(dialog.getByRole('status')).toContainText(/Created reservation/);
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  await page.goto(orderPath);
+  const orderInv = page.locator('[data-ui="order-inventory"]');
+  await expect(orderInv).toContainText('INV-E2E-TERM');
+  await expect(orderInv).toContainText('SN-INV-001');
+
+  await page.goto('/inventory?tab=reservations');
+  await page.locator('[data-ui^="res-fulfill-"]').first().click();
+  dialog = page.getByRole('dialog', { name: /Dispatch RES-/ });
+  await dialog.getByRole('button', { name: 'Dispatch stock' }).click();
+  await expect(page.locator('[data-ui="inventory-reservations"]')).toContainText('Fulfilled');
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  await page.goto('/inventory?tab=serials');
+  const sRow = page.getByRole('row').filter({ hasText: 'SN-INV-001' });
+  await expect(sRow).toContainText('Dispatched');
+  await sRow.getByRole('button', { name: 'Return' }).click();
+  dialog = page.getByRole('dialog', { name: /Process return: SN-INV-001/ });
+  await dialog.getByLabel(/Return reason/).fill('Customer upgraded unit');
+  await dialog.getByRole('button', { name: 'Process return' }).click();
+  await expect(sRow).toContainText('In stock');
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  // 5. Responsive overflow check across desktop, tablet and mobile viewports.
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of [
+      '/inventory',
+      '/inventory?tab=purchase_orders',
+      '/inventory?tab=reservations',
+      '/inventory?tab=serials',
+      '/inventory?tab=suppliers',
+      '/inventory?tab=movements',
+      poPath,
+    ]) {
       await page.goto(path);
       await expect(page.locator('h1').first()).toBeVisible();
       const overflow = await page.evaluate(

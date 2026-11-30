@@ -22,6 +22,8 @@ export const permissions = [
   'customers.manage',
   'products.read',
   'products.manage',
+  'inventory.read',
+  'inventory.manage',
   'support.read',
   'support.manage',
 ] as const;

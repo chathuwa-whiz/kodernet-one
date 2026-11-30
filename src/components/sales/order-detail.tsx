@@ -20,6 +20,7 @@ import { decimalToCents } from '@/lib/money';
 import { addCalendarDays, formatCalendarDate, formatColomboInstant, formatMoney } from '@/lib/format';
 import { IssueInvoiceDialog } from '@/components/finance/receivables-forms';
 import { PaymentStateBadge } from '@/components/finance/receivables-ui';
+import { OrderInventoryPanel } from '@/components/inventory/order-inventory-panel';
 import { DEFAULT_DUE_DAYS, MAX_DUE_DAYS, invoiceNumber } from '@/modules/finance/receivables-types';
 import { CancelOrderDialog } from './sales-forms';
 import { Fact, OrderStatusBadge, PanelHeading } from './sales-ui';
@@ -193,6 +194,8 @@ export function OrderDetailPage({ view }: { view: OrderDetailView }) {
           ) : null}
         </section>
       </div>
+
+      {view.inventory && <OrderInventoryPanel inventory={view.inventory} />}
     </div>
   );
 }
