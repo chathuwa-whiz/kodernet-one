@@ -12,6 +12,19 @@ import { db } from '@/prisma/db';
 
 export async function GET(request: NextRequest) {
   await connection();
+  let appOrigin: string;
+  try {
+    appOrigin = origin();
+  } catch {
+    console.error('Google sign-in callback origin configuration invalid', {
+      correlationId: crypto.randomUUID(),
+    });
+    return Response.json(
+      { error: 'Sign-in configuration unavailable.' },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+
   let token: string | null = null;
   let knownAttempt = false;
   try {
@@ -23,7 +36,11 @@ export async function GET(request: NextRequest) {
       const subject = await callbackSubject(request.nextUrl, attempt);
       token = await signIn(subject);
     }
-  } catch {
+  } catch (error) {
+    const errorCode =
+      error && typeof error === 'object' && 'code' in error
+        ? String((error as { code?: unknown }).code)
+        : undefined;
     if (knownAttempt) {
       try {
         await db.transaction((tx) =>
@@ -38,15 +55,18 @@ export async function GET(request: NextRequest) {
       } catch {
         console.error('Sign-in audit unavailable', {
           correlationId: crypto.randomUUID(),
+          errorCode,
         });
       }
-    } else
+    } else {
       console.error('Sign-in attempt lookup unavailable', {
         correlationId: crypto.randomUUID(),
+        errorCode,
       });
+    }
   }
   const response = NextResponse.redirect(
-    new URL(token ? '/dashboard' : '/access-denied', origin()),
+    new URL(token ? '/dashboard' : '/access-denied', appOrigin),
     303,
   );
   response.headers.set('Cache-Control', 'no-store');

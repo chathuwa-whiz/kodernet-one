@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { generateKeyPairSync, sign as rsaSign } from 'node:crypto';
 import * as oidc from 'openid-client';
-import { db } from '../src/prisma/db';
+import { consumeAttempt, exchange, origin } from '../src/modules/identity/google';
+import { db, normalizeCaPem, stripSslQueryParams } from '../src/prisma/db';
 import {
   administer,
   bootstrap,
@@ -10,7 +11,6 @@ import {
   repairAdministratorSubject,
   roleDirectory,
 } from '../src/modules/identity/admin';
-import { consumeAttempt, exchange } from '../src/modules/identity/google';
 import {
   AccessError,
   InputError,
@@ -455,4 +455,53 @@ test('OIDC code exchange enforces signed claims and browser binding', async (t) 
   invalidSignature = true;
   await assert.rejects(exchange(config, callback, attempt));
   assert.throws(() => verifiedSubject({ ...base, hd: undefined }));
+});
+
+test('origin() and TLS CA helpers normalize Vercel and Aiven settings safely', () => {
+  const prevOrigin = process.env.APP_ORIGIN;
+  const prevVercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  try {
+    process.env.APP_ORIGIN = ' https://kodernet-one.vercel.app/ ';
+    delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    assert.equal(origin(), 'https://kodernet-one.vercel.app');
+
+    delete process.env.APP_ORIGIN;
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = 'kodernet-one.vercel.app/';
+    assert.equal(origin(), 'https://kodernet-one.vercel.app');
+
+    process.env.APP_ORIGIN = 'http://kodernet-one.vercel.app';
+    assert.throws(() => origin(), /Invalid APP_ORIGIN/);
+
+    delete process.env.APP_ORIGIN;
+    delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    assert.throws(() => origin(), /APP_ORIGIN is required/);
+  } finally {
+    if (prevOrigin === undefined) delete process.env.APP_ORIGIN;
+    else process.env.APP_ORIGIN = prevOrigin;
+    if (prevVercelProd === undefined) delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    else process.env.VERCEL_PROJECT_PRODUCTION_URL = prevVercelProd;
+  }
+
+  assert.equal(
+    normalizeCaPem('-----BEGIN CERTIFICATE-----\\nABC\\n-----END CERTIFICATE-----'),
+    '-----BEGIN CERTIFICATE-----\nABC\n-----END CERTIFICATE-----',
+  );
+  const b64 = Buffer.from('-----BEGIN CERTIFICATE-----\nXYZ\n-----END CERTIFICATE-----').toString('base64');
+  assert.equal(
+    normalizeCaPem(b64),
+    '-----BEGIN CERTIFICATE-----\nXYZ\n-----END CERTIFICATE-----',
+  );
+  assert.throws(() => normalizeCaPem('not-a-cert'), /Invalid DATABASE_SSL_CA/);
+
+  const cleaned = stripSslQueryParams(
+    'postgresql://u:p@db.aivencloud.com:12345/defaultdb?sslmode=require&sslrootcert=ca.pem&application_name=app',
+  );
+  assert.equal(cleaned.sslDisabled, false);
+  assert.equal(
+    cleaned.connectionString,
+    'postgresql://u:p@db.aivencloud.com:12345/defaultdb?application_name=app',
+  );
+
+  const disabled = stripSslQueryParams('postgresql://u:p@localhost:5432/db?sslmode=disable');
+  assert.equal(disabled.sslDisabled, true);
 });

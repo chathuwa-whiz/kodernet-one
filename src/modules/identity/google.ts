@@ -5,7 +5,11 @@ import { attemptSeconds, issuer, verifiedSubject } from './policy';
 import { digest, identityWrite, secret } from './store';
 
 export function origin() {
-  const value = process.env.APP_ORIGIN;
+  const raw = process.env.APP_ORIGIN?.trim().replace(/\/+$/, '');
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+    .replace(/^https?:\/\//, '')
+    .replace(/\/+$/, '');
+  const value = raw || (vercelProd ? `https://${vercelProd}` : '');
   if (!value) throw new Error('APP_ORIGIN is required.');
   const url = new URL(value);
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);

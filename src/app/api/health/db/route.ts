@@ -10,9 +10,14 @@ export async function GET() {
       { status: 'ok', database: 'connected' },
       { headers: { 'Cache-Control': 'no-store' } },
     );
-  } catch {
+  } catch (error) {
     console.error('Database health probe failed', {
       correlationId: crypto.randomUUID(),
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+      errorCode:
+        error && typeof error === 'object' && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : undefined,
     });
     return Response.json(
       { status: 'error', database: 'disconnected' },
