@@ -1,0 +1,49 @@
+
+name: Repository Mirror Sync
+
+on:
+  push:
+  delete:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/30 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.repository == 'chathuwa-whiz/kodernet-one'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Synchronize repository
+        env:
+          SOURCE_TOKEN: ${{ github.token }}
+          MIRROR_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+          DESTINATION: Koder-net/kodernet-one
+        run: |
+          SOURCE_AUTH=$(printf 'x-access-token:%s' "$SOURCE_TOKEN" | base64 -w0)
+          MIRROR_AUTH=$(printf 'x-access-token:%s' "$MIRROR_TOKEN" | base64 -w0)
+
+          echo "::add-mask::$SOURCE_AUTH"
+          echo "::add-mask::$MIRROR_AUTH"
+
+          git init --bare mirror.git
+          cd mirror.git
+
+          git -c http.extraHeader="Authorization: Basic $SOURCE_AUTH" \
+            fetch --no-tags \
+            "https://github.com/${GITHUB_REPOSITORY}.git" \
+            '+refs/heads/*:refs/heads/*' \
+            '+refs/tags/*:refs/tags/*'
+
+          git -c http.extraHeader="Authorization: Basic $MIRROR_AUTH" \
+            push --prune \
+            "https://github.com/${DESTINATION}.git" \
+            '+refs/heads/*:refs/heads/*' \
+            '+refs/tags/*:refs/tags/*'
